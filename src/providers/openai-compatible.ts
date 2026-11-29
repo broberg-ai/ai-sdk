@@ -51,6 +51,10 @@ export interface OpenAICompatibleConfig {
   /** F074.3 — this provider accepts `reasoning_effort` (Mistral). Anywhere else a
    *  reasoningEffort is REFUSED, like `prefix`: a dropped flag reads as obeyed. */
   supportsReasoningEffort?: boolean;
+  /** F101 — this provider takes reasoning as an OBJECT, `reasoning:{effort}` or
+   *  `reasoning:{enabled:false}` (OpenRouter), not Mistral's flat `reasoning_effort`.
+   *  A reasoningEffort is mapped onto it instead of being refused. */
+  reasoningObject?: boolean;
 }
 
 /** Models that think before answering unless told not to (F074.3). Default sent: "low"
@@ -64,6 +68,19 @@ export interface OpenAICompatibleConfig {
  *  moves an alias such as mistral-large-latest onto one of these, add the alias here —
  *  catching that move is F071.3's job. */
 const REASONS_BY_DEFAULT = new Set(["mistral-large-4", "mistral-large-4-0"]);
+
+/** F101 — DeepSeek V4 FLASH on OpenRouter thinks before answering and the thinking is charged
+ *  to max_tokens, so a small budget can be spent entirely on thoughts and no answer starts.
+ *  Measured 2026-11-29 on deepseek-v4-flash-0731 via eu.openrouter.ai, max_tokens 900, 10 calls
+ *  per setting, same question over a 40-line tool result: no setting 2/10 empty (cardmem's own
+ *  run) · effort "medium" 5/10 · effort "low" 7/10 · thinking OFF (`enabled:false`) 0/10.
+ *  "low" does NOT fix it (it looked fine on cardmem's shorter context), so the default for the
+ *  flash family is thinking off; a caller who wants thoughts asks with reasoningEffort and a
+ *  budget to match. Pro is unmeasured and left alone. A prefix: every dated flash id behaves the
+ *  same; a non-reasoning model ignores the field. */
+function openrouterDefaultReasoning(model: string): "none" | undefined {
+  return model.startsWith("deepseek/deepseek-v4") && model.includes("flash") ? "none" : undefined;
+}
 
 /** A stable cache key derived from the fixed part of the prompt (F039.2).
  *
@@ -94,7 +111,7 @@ interface OAToolCall {
 interface OAResponse {
   /** F071.2 — the model that ANSWERED (may differ from the alias we asked for). */
   model?: string;
-  choices?: { message?: { content?: string | null; tool_calls?: OAToolCall[] } }[];
+  choices?: { message?: { content?: string | null; tool_calls?: OAToolCall[]; reasoning?: unknown; reasoning_details?: unknown[] } }[];
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
@@ -264,7 +281,7 @@ export function assertPrefixUsage(
  *  streaming path only, so a test's fake fetch was bypassed and the real API called.) */
 export function buildChatBody(
   req: ChatRequest,
-  config: Pick<OpenAICompatibleConfig, "name" | "supportsPrefix" | "supportsPromptCacheKey" | "supportsReasoningEffort" | "costFromResponseField">,
+  config: Pick<OpenAICompatibleConfig, "name" | "supportsPrefix" | "supportsPromptCacheKey" | "supportsReasoningEffort" | "reasoningObject" | "costFromResponseField">,
 ): Record<string, unknown> {
   assertPrefixUsage(req.messages, config);
   const body: Record<string, unknown> = {
@@ -275,12 +292,19 @@ export function buildChatBody(
   if (req.maxTokens !== undefined) body.max_tokens = req.maxTokens;
   if (req.temperature !== undefined) body.temperature = req.temperature;
   if (req.responseFormat === "json") body.response_format = { type: "json_object" };
-  if (req.reasoningEffort !== undefined && !config.supportsReasoningEffort) {
-    throw new Error(`${config.name} adapter: reasoningEffort is a Mistral option and is not supported here`);
+  if (req.reasoningEffort !== undefined && !config.supportsReasoningEffort && !config.reasoningObject) {
+    throw new Error(`${config.name} adapter: reasoningEffort is a Mistral/OpenRouter option and is not supported here`);
   }
-  const effort =
-    req.reasoningEffort ?? (config.supportsReasoningEffort && REASONS_BY_DEFAULT.has(req.spec.model) ? "low" : undefined);
-  if (effort !== undefined) body.reasoning_effort = effort;
+  if (config.reasoningObject) {
+    // F101 — OpenRouter: {effort} bounds the thinking, {enabled:false} switches it off.
+    const eff = req.reasoningEffort ?? openrouterDefaultReasoning(req.spec.model);
+    if (eff === "none") body.reasoning = { enabled: false };
+    else if (eff !== undefined) body.reasoning = { effort: eff };
+  } else {
+    const effort =
+      req.reasoningEffort ?? (config.supportsReasoningEffort && REASONS_BY_DEFAULT.has(req.spec.model) ? "low" : undefined);
+    if (effort !== undefined) body.reasoning_effort = effort;
+  }
   // F039: Mistral caches a shared prefix at 10% of the input rate, but ONLY when the
   // request carries a cache key. Measured 2026-08-27: without it, an identical
   // 8,810-token prefix reported cached_tokens 0 at every size up to 57k; with it, the
@@ -334,6 +358,16 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
     const toolCalls: ToolCall[] | undefined = msg?.tool_calls?.map((tc) =>
       fromProviderToolCall(tc, "openai"),
     );
+    // F101 — thinking that ate the whole budget is NOT an answer. A reasoning model that
+    // streamed/returned only thoughts, with no text and no tool call, used to come back as a
+    // successful empty string (measured by cardmem: completion_tokens == max_tokens, text "").
+    if (text.length === 0 && !(toolCalls && toolCalls.length > 0) && hasReasoning(msg)) {
+      throw new Error(
+        `${config.name} chat: the model spent its whole output budget thinking and returned no answer ` +
+          `(${data.usage?.completion_tokens ?? "?"} completion tokens, empty content). ` +
+          `Raise maxTokens, or bound the thinking with reasoningEffort ("low" or "none").`,
+      );
+    }
     const cachedIn = data.usage?.prompt_tokens_details?.cached_tokens;
     const usage = freshUsage({
       provider: config.name,
@@ -401,6 +435,8 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
     // index → accumulated tool call (id/name set once, arguments concatenated).
     const toolAcc = new Map<number, { id: string; name: string; args: string }>();
     let finishReason: string | null = null;
+    let sawReasoning = false; // F101
+    let emittedText = false; // F101
 
     for await (const data of stream) {
       let chunk: OAStreamChunk;
@@ -412,6 +448,7 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
       const choice = chunk.choices?.[0];
       if (choice) {
         const delta = choice.delta ?? {};
+        if (hasReasoning(delta)) sawReasoning = true;
         // F098 — a reasoning model (Mistral Large 4) streams delta.content as a LIST:
         // thinking parts, then a part {type:"text", text:"Fly hosts"}, then plain strings.
         // Reading only strings dropped that first text part (measured 2026-11-26). Same
@@ -420,7 +457,10 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
         if (piece.length > 0) {
           // F049 — the prefix is echoed back as the first deltas; strip before yielding.
           const out = stripStreamPrefix(piece);
-          if (out.length > 0) yield { type: "text", delta: out };
+          if (out.length > 0) {
+            emittedText = true;
+            yield { type: "text", delta: out };
+          }
         }
         for (const tc of delta.tool_calls ?? []) {
           const idx = tc.index ?? 0;
@@ -466,7 +506,10 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
       }
       yield { type: "tool_call", id: t.id, name: t.name, args };
     }
-    yield { type: "finish", reason: mapFinishReason(finishReason) };
+    // F101 — only thoughts, no text, no tool call: the budget went to thinking. Say so
+    // ("length") instead of a "stop" that reads as a finished, empty answer.
+    const reason = mapFinishReason(finishReason);
+    yield { type: "finish", reason: sawReasoning && !emittedText && toolAcc.size === 0 && reason !== "tool_calls" ? "length" : reason };
   }
 
   return {
@@ -484,6 +527,8 @@ interface OAStreamChunk {
   choices?: {
     delta?: {
       content?: string | null | unknown[]; // F098 — reasoning models stream a list of parts
+      reasoning?: unknown; // F101 — OpenRouter: the thinking, streamed while content stays ""
+      reasoning_details?: unknown[];
       tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[];
     };
     finish_reason?: string | null;
@@ -513,6 +558,14 @@ function contentToText(content: unknown): string {
       .join("");
   }
   return "";
+}
+
+/** F101 — does this message/delta carry the model's thinking (OpenRouter: `reasoning` /
+ *  `reasoning_details`)? Empty strings and empty arrays do not count. */
+function hasReasoning(m: { reasoning?: unknown; reasoning_details?: unknown[] } | undefined): boolean {
+  if (!m) return false;
+  if (typeof m.reasoning === "string" && m.reasoning.length > 0) return true;
+  return Array.isArray(m.reasoning_details) && m.reasoning_details.length > 0;
 }
 
 /** Map OpenAI finish_reason → the SDK's ChatStreamEvent finish reason. */

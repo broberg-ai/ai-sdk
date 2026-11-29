@@ -48,6 +48,8 @@ export function openrouterAdapter(config: OpenRouterAdapterConfig = {}): Provide
     // OpenRouter returns ground-truth usage.cost (USD) when usage:{include:true}
     // is set — use it over the local pricing-table estimate (F010).
     costFromResponseField: true,
+    // F101 — OpenRouter takes reasoning as an object ({effort} / {enabled:false}).
+    reasoningObject: true,
   });
 
   async function image(req: ImageRequest): Promise<ImageResult> {

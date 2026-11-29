@@ -745,6 +745,19 @@ const { url, usage } = await ai.image({
   The style is the model's interpretation; "flat illustration" came back photographic.
 - **BYOK:** `createAI({ byok: true, providers: { mistral: byokAdapter(mistralAdapter, { apiKey }) } })`.
 
+### Reasoning models on OpenRouter — `reasoningEffort` and the empty answer (F101, v0.78.6)
+
+A reasoning model's thinking is charged to `maxTokens`. On a small budget it can spend all of it
+thinking and never start the answer — up to v0.78.5 that came back as a **successful, empty** reply.
+
+- `reasoningEffort` now reaches OpenRouter as `reasoning: { effort }` (`"none"` → `{ enabled: false }`);
+  it no longer throws "a Mistral option". Mistral keeps its flat `reasoning_effort`.
+- **DeepSeek V4 flash defaults to thinking OFF.** Measured 2026-11-29 on `deepseek-v4-flash-0731`
+  (EU, `maxTokens` 900, 10 calls per setting): default 2/10 empty · `"medium"` 5/10 · `"low"` 7/10 ·
+  off 0/10. Ask for thoughts with `reasoningEffort` and a budget to match. Pro is unmeasured and unchanged.
+- **Never a silent empty success.** `chatStream` that saw only thoughts ends with finish `"length"`;
+  `chat` throws an error that names the budget. A normal answer is untouched.
+
 ### Batch — `ai.batch.*` (Mistral, F016.1)
 
 Async chat at half price: submit a list of prompts, poll, read the results. Each result carries
