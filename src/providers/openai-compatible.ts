@@ -67,7 +67,8 @@ export interface OpenAICompatibleConfig {
  *  REJECTS the field ("reasoning_effort is not enabled for this model"). When Mistral
  *  moves an alias such as mistral-large-latest onto one of these, add the alias here —
  *  catching that move is F071.3's job. */
-const REASONS_BY_DEFAULT = new Set(["mistral-large-4", "mistral-large-4-0"]);
+// F085.2 — mistral-large-latest joined Large 4 on 12/11 (measured on /v1/models 2026-11-29).
+const REASONS_BY_DEFAULT = new Set(["mistral-large-4", "mistral-large-4-0", "mistral-large-latest"]);
 
 /** F101 — DeepSeek V4 FLASH on OpenRouter thinks before answering and the thinking is charged
  *  to max_tokens, so a small budget can be spent entirely on thoughts and no answer starts.

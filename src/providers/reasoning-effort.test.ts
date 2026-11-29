@@ -18,12 +18,16 @@ test("an explicit 'high' wins over the default", () => {
   expect(buildChatBody(req("mistral-large-4", "high"), MISTRAL).reasoning_effort).toBe("high");
 });
 
-test("Large 3 / -latest carry NO reasoning_effort by default (Mistral rejects it there)", () => {
+test("Large 3 carries NO reasoning_effort by default (Mistral rejects it there)", () => {
   // Negative control: measured 2026-10-08, mistral-large-2512 answers
   // "reasoning_effort is not enabled for this model" to any value.
-  for (const m of ["mistral-large-latest", "mistral-large-2512", "mistral-small-latest"]) {
+  for (const m of ["mistral-large-2512", "mistral-small-latest"]) {
     expect(buildChatBody(req(m), MISTRAL)).not.toHaveProperty("reasoning_effort");
   }
+});
+
+test("F085.2 mistral-large-latest is Large 4 since 12/11 (measured /v1/models 2026-11-29) → bounded 'low' by default", () => {
+  expect(buildChatBody(req("mistral-large-latest"), MISTRAL).reasoning_effort).toBe("low");
 });
 
 test("a provider without the option REFUSES reasoningEffort rather than dropping it", () => {

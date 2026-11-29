@@ -97,9 +97,10 @@ describe("cached tokens bill at 10% of the input rate", () => {
   });
 
   test("the discount is real, computed not read from the table", () => {
-    // mistral-large: input $0.5/1M, cache-read $0.05/1M, output $1.5/1M.
-    const uncached = computeCost("mistral", "mistral-large-latest", 8810, 4, 0);
-    const cached = computeCost("mistral", "mistral-large-latest", 26, 4, 8784);
+    // Large 3 (the model the 2026-08-27 measurement ran on): $0.5 / $0.05 cached / $1.5 per 1M.
+    // Pinned to the dated id — mistral-large-latest became Large 4 on 12/11 (F085.2).
+    const uncached = computeCost("mistral", "mistral-large-2512", 8810, 4, 0);
+    const cached = computeCost("mistral", "mistral-large-2512", 26, 4, 8784);
     expect(uncached).toBeCloseTo(8810 * 0.5e-6 + 4 * 1.5e-6, 12);
     expect(cached).toBeCloseTo(26 * 0.5e-6 + 8784 * 0.05e-6 + 4 * 1.5e-6, 12);
     expect(cached).toBeLessThan(uncached);

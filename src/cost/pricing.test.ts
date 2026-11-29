@@ -84,10 +84,11 @@ test("Mistral Large 4 is priced at its new LIST price, Large 3 unchanged (F074.1
     expect(computeCost("mistral", id, 1_000_000, 1_000_000)).toBeCloseTo(2.8, 9);
     expect(getPrice("mistral", id)?.cacheReadPer1M).toBe(0.07);
   }
-  // `-latest` still answers as Large 3 (2512) until Mistral moves it on 2026-11-12 (F085.2).
-  for (const id of ["mistral-large-latest", "mistral-large-2512"]) {
-    expect(computeCost("mistral", id, 1_000_000, 1_000_000)).toBeCloseTo(2.0, 9);
-  }
+  // F085.2 — `-latest` moved to Large 4 on 2026-11-12 (measured on /v1/models 2026-11-29);
+  // the dated Large 3 id keeps its price.
+  expect(computeCost("mistral", "mistral-large-latest", 1_000_000, 1_000_000)).toBeCloseTo(2.8, 9);
+  expect(getPrice("mistral", "mistral-large-latest")?.cacheReadPer1M).toBe(0.07);
+  expect(computeCost("mistral", "mistral-large-2512", 1_000_000, 1_000_000)).toBeCloseTo(2.0, 9);
 });
 
 test("every model Anthropic lists for our key is priced (F075, list read 2026-10-08)", () => {

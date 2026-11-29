@@ -235,7 +235,9 @@ export const PRICING: Record<string, PricingEntry> = {
   // GDPR-safe provider for client/personal-data workloads (see F015). NB:
   // medium-3.5 is the premium "Vibe" coding tier ($1.5/$7.5); Large 3 ($0.5/$1.5)
   // is the cheaper frontier general-purpose model despite the higher number.
-  "mistral:mistral-large-latest": { inputPer1M: 0.5, cacheReadPer1M: 0.05, outputPer1M: 1.5, version: MS },
+  // F085.2 — measured 2026-11-29 on api.mistral.ai/v1/models: mistral-large-latest is an alias of
+  // mistral-large-4 / -4-0 (reasoning: true). It moved off Large 3 on 12/11, so it is priced as Large 4.
+  "mistral:mistral-large-latest": { inputPer1M: 0.7, cacheReadPer1M: 0.07, outputPer1M: 2.1, version: "2026-11-29-mistral-v1-models-alias" },
   "mistral:mistral-large-2512": { inputPer1M: 0.5, cacheReadPer1M: 0.05, outputPer1M: 1.5, version: MS },
   // Large 4 (F074.1), measured 2026-10-08 on docs.mistral.ai/models/mistral-large-4:
   // LIST price. The page also shows a 50% "Public Preview" sale ($0.68/$0.07/$2.09)
