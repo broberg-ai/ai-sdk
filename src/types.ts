@@ -419,7 +419,9 @@ export interface TranscribeRequest {
   /** Audio length in seconds — enables per-minute cost (Whisper). Omit → cost 0. */
   durationSec?: number;
   /** Bias recognition toward these brand/jargon terms (Azure phraseList, F029.3).
-   *  Providers without biasing support (Voxtral/Whisper) ignore it. */
+   *  BEST-EFFORT: measured 2026-11-29 it did NOT change the transcript on da-DK (weights 1.5–20)
+   *  or en-US — the field is sent and accepted, the effect is unproven. Providers without
+   *  biasing support (Voxtral/Whisper) ignore it. */
   phrases?: string[];
   /** Request timestamps (F036). The client normalizes the input to this array.
    *  Adapters without timestamp support ignore it (result omits words/segments). */

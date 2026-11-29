@@ -1297,7 +1297,9 @@ monthly inventory refresh). Prices are as-of `pricingGeneratedAt()` — if it's 
   transcription on a regional EU host (`{region}.api.cognitive.microsoft.com`),
   reusing `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`; cost is per audio-minute from
   the response's real duration. Azure transcribes Danish prose cleanly; brand/jargon
-  terms benefit from a `phraseList` bias (not wired yet).
+  terms can be passed as `phrases` (sent as Azure's `phraseList`, F029.3) — **but measured 2026-11-29 it did not
+  change the transcript**: "cardmem" stayed "carteen" (da-DK, biasing weight 1.5/5/10/20) and "cardamom" (en-US, weight 5),
+  identical to the run without phrases. The field is accepted and sent; treat it as best-effort, not a guarantee.
 - **Persistent / shared budget.** By default `BudgetGuard`'s rolling total is
   in-memory (per `createAI` instance). For a budget that survives restarts and is
   shared across processes/instances, pass a persistent store:
