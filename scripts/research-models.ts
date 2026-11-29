@@ -13,6 +13,7 @@ import { fetchFullCatalogue, NO_LIST_API } from "../src/catalogue/fetchers.js";
 import { diffCatalogue, type CatalogueDiff } from "../src/catalogue/diff.js";
 import { aliasMoves, aliasTargets, newSinceLastRun, nextAliasTargets, nextSeen, renderAliasMoves, type AliasTargets, type SeenLists } from "../src/catalogue/seen.js";
 import { comparePrices, fetchAnthropicPrices, fetchMistralPrices, renderPriceFindings, uncheckedRows, withAliases, type DirectPrice } from "../src/catalogue/direct-prices.js";
+import { BFL_SEEN_KEY, fetchBflPaths, newBflPaths, renderBflSection } from "../src/catalogue/bfl-paths.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const json = process.argv.includes("--json");
@@ -46,18 +47,30 @@ const priceLines = renderPriceFindings(
   uncheckedRows(directPrices, ["anthropic", "mistral"].filter((p) => !directFailed[p])),
 );
 
+// F079.5 — BFL's public OpenAPI paths (no newsletter, no RSS): new paths since last run.
+let bflPaths: string[] | undefined;
+let bflError: string | undefined;
+try {
+  bflPaths = await fetchBflPaths();
+} catch (e) {
+  bflError = e instanceof Error ? e.message : String(e);
+}
+const bflAdded = bflPaths ? newBflPaths(bflPaths, seen[BFL_SEEN_KEY]) : [];
+
 // F071.3 — which dated model each "-latest" alias meant last run, so a move shows.
 const ALIAS_FILE = "catalogue-aliases.json";
 const prevAliases: AliasTargets = existsSync(ALIAS_FILE) ? (JSON.parse(readFileSync(ALIAS_FILE, "utf8")) as AliasTargets) : {};
 const nowAliases = aliasTargets(models);
 const moves = aliasMoves(prevAliases, nowAliases);
 if (!process.argv.includes("--dry")) {
-  writeFileSync(SEEN_FILE, JSON.stringify(nextSeen(models, fetched, seen), null, 2) + "\n");
+  const nextSeenLists = nextSeen(models, fetched, seen);
+  if (bflPaths) nextSeenLists[BFL_SEEN_KEY] = bflPaths; // a failed fetch keeps last run's list
+  writeFileSync(SEEN_FILE, JSON.stringify(nextSeenLists, null, 2) + "\n");
   writeFileSync(ALIAS_FILE, JSON.stringify(nextAliasTargets(nowAliases, fetched, prevAliases), null, 2) + "\n");
 }
 
 if (json) {
-  console.log(JSON.stringify({ fetched, errors, missingKeys, modelCount: models.length, diff, aliasMoves: moves, priceFindings, directFailed }, null, 2));
+  console.log(JSON.stringify({ fetched, errors, missingKeys, modelCount: models.length, diff, aliasMoves: moves, priceFindings, directFailed, bfl: { added: bflAdded, error: bflError } }, null, 2));
 } else {
   // F014.5 — loud drift alert when a priced model has vanished upstream (we'd keep
   // pricing a model that no longer exists).
@@ -69,9 +82,10 @@ if (json) {
   if (moved.length) console.log(moved.join("\n"));
   if (priceLines.length) console.log(priceLines.join("\n"));
   console.log(renderReport(diff, { models: models.length, fetched, errors, missingKeys, unknownTotal }));
+  console.log(renderBflSection({ paths: bflPaths, added: bflAdded, error: bflError }).join("\n"));
 }
 
-const driftCount = diff.added.length + diff.missingPrice.length + diff.priceChanged.length + diff.removedUpstream.length + moves.length + priceFindings.length + Object.keys(directFailed).length;
+const driftCount = diff.added.length + diff.missingPrice.length + diff.priceChanged.length + diff.removedUpstream.length + moves.length + priceFindings.length + Object.keys(directFailed).length + bflAdded.length + (bflError ? 1 : 0);
 process.exit(driftCount > 0 ? 1 : 0);
 
 function num(n: number | undefined): string {
