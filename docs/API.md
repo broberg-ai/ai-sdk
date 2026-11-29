@@ -433,22 +433,26 @@ pass `allowFloating: true`; `strictPinning` refuses it.
 > 2026-10-22, so every `ai.animate` without an override failed from that date
 > (measured 2026-11-17: 404).** Take v0.75+. Veo is still reachable on Vertex.
 
+> The example below is the **Veo-on-Vertex override** (`override:{ provider:"vertex" }`) — its `durationSec` and cost
+> are Veo's. The **default BFL route needs no override**, takes `durationSec` **5–20** (anything else throws before the
+> upload, `src/providers/bfl.ts`), and costs $0.15/s at hd.
+
 ```ts
 import { readFileSync } from "node:fs";
 const { url, bytes, mimeType, usage } = await ai.animate({
   image: readFileSync("portrait.jpg"),        // URL or bytes
   prompt: "the subject pours coffee and smiles warmly, gentle natural movement, cinematic",
-  durationSec: 8,                              // Veo: 4 | 6 | 8
+  durationSec: 8,                              // Veo (override): 4 | 6 | 8 — BFL default: 5–20
   resolution: "1080p",                         // 720p | 1080p (same price) | 4k
 });
-// Veo returns an auth-gated file URI → the SDK downloads the bytes for you (in `bytes`);
+// On the Veo route: it returns an auth-gated file URI → the SDK downloads the bytes for you (in `bytes`);
 // `url` is the Google file URI. usage.costUsd = real per-second rate ($0.40/s standard).
 ```
 
 - **Cost** — Veo 3.1 Standard **$0.40/s** (720p/1080p), Fast **$0.10/s**, Lite **$0.05/s** (official). 8s standard ≈ $3.20. Switch tier via `override:{ model:"veo-3.1-fast-generate-preview" }`.
 - **fal aggregator** for other models (Kling, Seedance) or fal-hosted Veo: `override:{ provider:"fal", model:"fal-ai/veo3.1/image-to-video" }`. fal returns a public URL (no `bytes`).
-- **Governance (F024)** — US-hosted: consent-gated. Generate a person's likeness only with their sign-off; other figures in the clip are fictional. EU-preferred when a managed route exists (deferred — none verified today).
-- **Audio default** — every `ai.animate` prompt is appended with a directive: **no generated speech** (it's the weak link, esp. non-English), but **ambient sounds matched to the scene** (Veo 3.1 generates audio by default; this steers it to environment sound, not dialogue). Just describe the scene; the SDK adds the audio guidance.
+- **Governance (F024)** — the default route (BFL FLUX 3 Video) is EU-hosted (`api.eu.bfl.ai`). The US/CN routes (fal, Veo via Gemini) are consent-gated: generate a person's likeness only with their sign-off; other figures in the clip are fictional.
+- **Audio default** — every prompt sent to an **audio-capable route** (Veo, fal-hosted Veo, FLUX 3 Video) is appended with a directive: **no generated speech** (it's the weak link, esp. non-English), but **ambient sounds matched to the scene** (Veo 3.1 generates audio by default; this steers it to environment sound, not dialogue). Just describe the scene; the SDK adds the audio guidance. **Silent routes (Kling, Seedance, Wan) get no directive** (`routeHasAudio`, `src/client.ts`).
 - **Verified live** — bytesBase64Encoded image field + numeric `durationSeconds` (Google's own docs were wrong on both; the live smoke caught them).
 
 ### EU video, from text or an image — FLUX 3 Video on BFL (F079, v0.64+)
