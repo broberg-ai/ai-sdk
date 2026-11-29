@@ -284,7 +284,12 @@ export function geminiAdapter(
       ...splitCached(data.usageMetadata),
       outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
     });
-    usage.costUsd = config.pricePerImage ?? getMediaPrice("gemini", req.spec.model)?.usd ?? 0;
+    // F033.5 — say HOW the number was arrived at; a per-image price left the token table's
+    // "unpriced" standing next to a real $0.039 (measured 2026-11-29).
+    const listPrice = getMediaPrice("gemini", req.spec.model)?.usd;
+    usage.costUsd = config.pricePerImage ?? listPrice ?? 0;
+    if (config.pricePerImage !== undefined) usage.costBasis = "computed";
+    else if (listPrice !== undefined) usage.costBasis = "estimated";
     return { url, usage };
   }
 

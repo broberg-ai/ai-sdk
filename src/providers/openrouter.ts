@@ -120,8 +120,13 @@ export function openrouterAdapter(config: OpenRouterAdapterConfig = {}): Provide
       inputTokens: 0,
       outputTokens: 0,
     });
-    usage.costUsd =
-      data.usage?.cost ?? config.pricePerImage ?? getMediaPrice("openrouter", req.spec.model)?.usd ?? 0;
+    // F033.5 — the basis follows the source: OpenRouter's own figure, our configured rate, or the
+    // per-image list estimate. Only no source at all stays "unpriced" (with costUsd 0).
+    const listPrice = getMediaPrice("openrouter", req.spec.model)?.usd;
+    usage.costUsd = data.usage?.cost ?? config.pricePerImage ?? listPrice ?? 0;
+    if (typeof data.usage?.cost === "number") usage.costBasis = "reported";
+    else if (config.pricePerImage !== undefined) usage.costBasis = "computed";
+    else if (listPrice !== undefined) usage.costBasis = "estimated";
     return { url: `data:${first.media_type ?? "image/png"};base64,${first.b64_json}`, usage };
   }
 
