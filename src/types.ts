@@ -412,6 +412,14 @@ export interface SegmentTimestamp {
   end: number;
 }
 
+/** F102 — one consumer-owned fix applied to a transcript AFTER the provider answered. */
+export interface TranscriptCorrection {
+  /** What the provider wrote (one spelling or several). Whole word, case-insensitive. */
+  from: string | string[];
+  /** What it should say, exactly as written here. */
+  to: string;
+}
+
 export interface TranscribeRequest {
   /** Raw audio bytes (the client resolves a URL to bytes before calling). */
   audio: Uint8Array;
@@ -435,6 +443,9 @@ export interface TranscribeResult {
   words?: WordTimestamp[];
   /** Segment (phrase/sentence) timing — present when any timestamps were requested. */
   segments?: SegmentTimestamp[];
+  /** F102 — present ONLY when a `corrections` entry changed the text: how many times each
+   *  `to` was written. Lets a changed transcript be read back afterwards. */
+  correctionsApplied?: { to: string; count: number }[];
   usage: Usage;
 }
 

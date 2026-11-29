@@ -13,7 +13,7 @@ import { buildVisionMessages, VISION_DEFAULT_TIER } from "./capabilities/vision.
 import { buildVideoMessages, VIDEO_DEFAULT_TIER } from "./capabilities/video.js";
 import { buildTranslateMessages, TRANSLATE_DEFAULT_TIER } from "./capabilities/translate.js";
 import { EMBEDDING_DEFAULT_TIER } from "./capabilities/embedding.js";
-import { DEFAULT_TRANSCRIBE_SPEC, resolveAudio } from "./capabilities/transcribe.js";
+import { DEFAULT_TRANSCRIBE_SPEC, applyTranscriptCorrections, resolveAudio } from "./capabilities/transcribe.js";
 import { MISTRAL_TTS_DEFAULT_MODEL } from "./providers/mistral.js";
 import { makeContracts } from "./capabilities/contracts/index.js";
 import { runSecondOpinion } from "./capabilities/second-opinion.js";
@@ -1044,7 +1044,8 @@ export function createAI(config: AiConfig = {}): AiClient {
               : Array.isArray(input.timestamps)
                 ? input.timestamps
                 : [input.timestamps];
-          return adapter.transcribe({ audio, language: input.language, durationSec: input.durationSec, phrases: input.phrases, timestamps, spec });
+          const r = await adapter.transcribe({ audio, language: input.language, durationSec: input.durationSec, phrases: input.phrases, timestamps, spec });
+          return applyTranscriptCorrections(r, input.corrections); // F102
         },
       });
     },

@@ -745,6 +745,33 @@ const { url, usage } = await ai.image({
   The style is the model's interpretation; "flat illustration" came back photographic.
 - **BYOK:** `createAI({ byok: true, providers: { mistral: byokAdapter(mistralAdapter, { apiKey }) } })`.
 
+### Brand names in speech-to-text — `corrections` (F102, v0.78.7)
+
+Azure mishears names and `phrases` does not change that (measured 2026-11-29, see F029.3). So fix what
+the provider wrote **after** it answers, with a list you own:
+
+```ts
+const { text, correctionsApplied } = await ai.transcribe({
+  audio, language: "da", override: { provider: "azure" },
+  corrections: [
+    { from: ["umetrix", "upmetrix"], to: "Upmetrics" },
+    { from: "broberg iid", to: "Broberg ID" },
+  ],
+});
+// "Vi bruger umetrix og broberg iid …" → "Vi bruger Upmetrics og Broberg ID …"
+// correctionsApplied: [{ to: "Upmetrics", count: 1 }, { to: "Broberg ID", count: 1 }]
+```
+
+- **Whole words, any case.** A letter or digit next to the match (æøå included) means it is another
+  word. A hyphen is a boundary, so `cardamom-agenter` is caught.
+- **One pass, longest `from` first, no chains** (A→B and B→C gives B for A). `from` is literal text,
+  never a pattern. The first entry wins on a repeated spelling.
+- Applied to `text`, `segments[].text` and `words[].word`; works on **every** provider (it runs in the client).
+- `correctionsApplied` is on the result **only when something changed**, so an edited transcript can be read back.
+- **You own the list, and a wrong entry rewrites real words.** Measured: Azure wrote «kaffen» for «cardmem»;
+  mapping «kaffen» → «cardmem» fixes that clip and would also rewrite a sentence about coffee. Prefer spellings
+  that are not words.
+
 ### Reasoning models on OpenRouter — `reasoningEffort` and the empty answer (F101, v0.78.6)
 
 A reasoning model's thinking is charged to `maxTokens`. On a small budget it can spend all of it

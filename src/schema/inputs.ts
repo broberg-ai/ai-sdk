@@ -46,6 +46,7 @@ export const INPUT_LIMITS = {
   stateItems: 10_000,
   scriptLines: 10_000,
   pronunciations: 10_000,
+  corrections: 10_000,
 } as const;
 const L = INPUT_LIMITS;
 
@@ -262,6 +263,11 @@ export const embeddingInputSchema = z.object({
   ...callOptions,
 });
 
+const correctionSchema = z.object({
+  from: z.union([z.string().min(1).max(200), z.array(z.string().min(1).max(200)).min(1).max(100)]),
+  to: z.string().min(1).max(200),
+});
+
 export const transcribeInputSchema = z.object({
   /** Audio URL or raw bytes. */
   audio: z.union([z.string(), z.instanceof(Uint8Array)]),
@@ -270,6 +276,9 @@ export const transcribeInputSchema = z.object({
   durationSec: z.number().positive().optional(),
   /** Bias toward brand/jargon terms (Azure phraseList, F029.3); others ignore it. */
   phrases: z.array(z.string()).max(L.phrases).optional(),
+  /** F102 — fix what the provider mis-hears, AFTER it answers: whole-word, case-insensitive,
+   *  consumer-owned. Works on every provider. `phrases` is only best-effort (measured no effect). */
+  corrections: z.array(correctionSchema).max(L.corrections).optional(),
   /** Opt-in timestamps (F036) — a single granularity or an array. Omit → the
    *  current { text, usage } shape, unchanged. Pass ["word","segment"] for both.
    *  Supported by Whisper (openai) + Azure fast-transcription (F036.1); other
