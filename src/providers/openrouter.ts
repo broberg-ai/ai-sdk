@@ -21,6 +21,24 @@ interface OpenRouterImageResponse {
   error?: { message?: string } | string;
 }
 
+/** F033.4 — the image sizes a Recraft model ACCEPTS, measured against OpenRouter /api/v1/images.
+ *  OpenRouter's catalogue lists `supported_parameters: []` for these, so the list cannot be fetched;
+ *  it can only be measured. A model NOT in this table is not blocked (fail-open): a guessed list
+ *  would refuse sizes that work.
+ *  - recraft/recraft-v4.1-vector — measured 2026-10-21 (beacon task). Refused, among others:
+ *    1365x1024, 2048x1024, 1820x1024, 1792x1024, 1536x1024, 1536x640/672 (no 21:9 exists).
+ *  - recraft/recraft-v4.1 (raster), -pro, -pro-vector — NOT MEASURED, so deliberately absent. */
+export const RECRAFT_SIZES: Readonly<Record<string, { sizes: readonly string[]; measured: string }>> = {
+  "recraft/recraft-v4.1-vector": { sizes: ["1024x1024", "1344x768", "768x1344", "1152x896", "896x1152"], measured: "2026-10-21" },
+};
+
+/** F033.4 — refuse a size the model is measured NOT to take, before any bytes leave. */
+export function assertRecraftSize(model: string, size: string | undefined): void {
+  const known = RECRAFT_SIZES[model];
+  if (!known || size === undefined || known.sizes.includes(size)) return;
+  throw new Error(`${model} accepts only ${known.sizes.join(", ")} (measured ${known.measured}). Got ${size}.`);
+}
+
 export interface OpenRouterAdapterConfig {
   apiKey?: string;
   baseUrl?: string;
@@ -61,6 +79,7 @@ export function openrouterAdapter(config: OpenRouterAdapterConfig = {}): Provide
     if (req.width !== undefined && req.height !== undefined) {
       body.size = `${req.width}x${req.height}`;
     }
+    assertRecraftSize(req.spec.model, body.size as string | undefined); // F033.4 — before fetch
     // OpenRouter's Image API takes top-level `seed` (reproducibility) and
     // `output_format` (png/jpeg/webp) — forward the ImageRequest fields the
     // rest of the SDK exposes (matches bfl.ts) instead of silently dropping them.

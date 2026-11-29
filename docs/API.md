@@ -1325,7 +1325,9 @@ monthly inventory refresh). Prices are as-of `pricingGeneratedAt()` — if it's 
   a hosted URL); priced per image ($0.039 for nano-banana models, `pricePerImage` overrides).
 - **Recraft V4.1 via OpenRouter** (F033.1) — `ai.image({ override:{ provider:"openrouter", model:"recraft/recraft-v4.1", transport:"http" } })`
   for brand illustrations, or `model:"recraft/recraft-v4.1-vector"` for scalable
-  **SVG logo** output. OpenRouter's unified Image API (`POST /images`, distinct from
+  **SVG logo** output. **Vector takes only five sizes** (measured 2026-10-21): `1024x1024`, `1344x768`,
+  `768x1344`, `1152x896`, `896x1152` — there is **no 21:9**; any other `width`×`height` is refused before
+  the call with that list (F033.4). The raster model's sizes are not measured and are not checked. OpenRouter's unified Image API (`POST /images`, distinct from
   `/chat/completions`) returns base64 image data (`data[].b64_json`, `data[].media_type`
   for SVG) plus ground-truth `usage.cost` (raster $0.035/img, vector $0.08/img,
   falls back to a local estimate if the response omits it). **US-hosted — brand

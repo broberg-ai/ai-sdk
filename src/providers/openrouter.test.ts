@@ -1,5 +1,5 @@
 import { expect, test, afterEach } from "bun:test";
-import { openrouterAdapter } from "./openrouter.js";
+import { assertRecraftSize, openrouterAdapter, RECRAFT_SIZES } from "./openrouter.js";
 import type { ChatRequest } from "../types.js";
 
 const realFetch = globalThis.fetch;
@@ -155,4 +155,32 @@ test("F091 OpenRouter's own usage.cost is booked with costBasis reported", async
   });
   expect(res.usage.costUsd).toBe(0.0042);
   expect(res.usage.costBasis).toBe("reported");
+});
+
+// F033.4 — measured 2026-10-21: recraft-v4.1-vector takes five sizes; seven calls with others
+// came back 400 "doesn't support WxH image size" and sat as failed rows in Upmetrics.
+
+test("F033.4 an unmeasured-legal size for recraft vector is refused BEFORE fetch, naming the allowed list", async () => {
+  let calls = 0;
+  const f = (async () => { calls++; return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
+  const a = openrouterAdapter({ apiKey: "k", fetch: f });
+  let msg = "";
+  try {
+    await a.image!({ prompt: "logo", width: 2048, height: 1024, spec: { provider: "openrouter", model: "recraft/recraft-v4.1-vector", transport: "http" } } as never);
+  } catch (e) { msg = (e as Error).message; }
+  expect(calls).toBe(0);
+  expect(msg).toBe("recraft/recraft-v4.1-vector accepts only 1024x1024, 1344x768, 768x1344, 1152x896, 896x1152 (measured 2026-10-21). Got 2048x1024.");
+});
+
+test("F033.4 an allowed size is sent unchanged; unmeasured models (raster) are never blocked", async () => {
+  const sent: Record<string, unknown>[] = [];
+  const f = (async (_u: string, init?: RequestInit) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return new Response(JSON.stringify({ data: [{ b64_json: "aGk=", media_type: "image/svg+xml" }], usage: { cost: 0.08 } }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const a = openrouterAdapter({ apiKey: "k", fetch: f });
+  await a.image!({ prompt: "logo", width: 1344, height: 768, spec: { provider: "openrouter", model: "recraft/recraft-v4.1-vector", transport: "http" } } as never);
+  expect(sent[0]!.size).toBe("1344x768");
+  expect(() => assertRecraftSize("recraft/recraft-v4.1", "2048x1024")).not.toThrow(); // not measured → not checked
+  expect(Object.keys(RECRAFT_SIZES)).toEqual(["recraft/recraft-v4.1-vector"]); // one source, only what was measured
 });
