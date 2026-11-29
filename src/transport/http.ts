@@ -30,7 +30,35 @@ export async function httpTransport(req: TransportRequest): Promise<HttpResponse
   } catch {
     json = undefined;
   }
-  return { ok: res.ok, status: res.status, json, text };
+  const out: HttpResponse = { ok: res.ok, status: res.status, json, text };
+  const ra = parseRetryAfter(res.headers?.get?.("retry-after") ?? null);
+  if (ra !== undefined) out.retryAfterMs = ra;
+  return out;
+}
+
+/** F089 — Retry-After is either delta-seconds or an HTTP date (RFC 9110). Anything else
+ *  (or a date in the past) is "not stated", never a guessed number. */
+export function parseRetryAfter(v: string | null, now = Date.now()): number | undefined {
+  if (v === null || v.trim() === "") return undefined;
+  const t = v.trim();
+  if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t) * 1000);
+  const at = Date.parse(t);
+  if (Number.isNaN(at)) return undefined;
+  const ms = at - now;
+  return ms >= 0 ? ms : undefined;
+}
+
+/** F089 — an HTTP error from a provider, carrying what runCapability needs to decide on a
+ *  retry: the status and the server's own Retry-After. The message is unchanged. */
+export class ProviderHttpError extends Error {
+  readonly status: number;
+  readonly retryAfterMs?: number;
+  constructor(message: string, status: number, retryAfterMs?: number) {
+    super(message);
+    this.name = "ProviderHttpError";
+    this.status = status;
+    if (retryAfterMs !== undefined) this.retryAfterMs = retryAfterMs;
+  }
 }
 
 /** Render a provider error body for an exception message, without ever throwing.

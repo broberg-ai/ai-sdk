@@ -111,6 +111,11 @@ const DEFAULT_TRAINSTYLE_SPEC: TierSpec = {
  *  BFL serves only "latest", so the default floats: one warning per process,
  *  usage.floating = true, and strictPinning refuses it (pass allowFloating to accept).
  *  Override to fal/kling (US, $0.07/s, silent) or vertex/veo (EU, needs project access). */
+/** F089 — the one retry on HTTP 429: never wait longer than this (a caller must not sit for a
+ *  minute), and wait this long when the provider states no Retry-After. */
+const RETRY_429_CAP_MS = 10_000;
+const RETRY_429_DEFAULT_MS = 2_000;
+
 const DEFAULT_ANIMATE_SPEC: TierSpec = {
   provider: "bfl",
   model: "flux-3-video",
@@ -484,10 +489,12 @@ export function createAI(config: AiConfig = {}): AiClient {
     purpose?: string;
     labels?: Record<string, string>;
     allowFloating?: boolean;
+    retryOn429?: boolean;
     estIn: number;
     estOut: number;
     invoke: (spec: TierSpec) => Promise<R>;
   }): Promise<R> {
+    const retry429 = opts.retryOn429 ?? cfg.retryOn429 ?? true; // F089
     const routes: TierSpec[] = [
       applyAvailability(opts.primary),
       ...(opts.fallback ?? []).map((f) =>
@@ -499,6 +506,7 @@ export function createAI(config: AiConfig = {}): AiClient {
       const spec = routes[i]!;
       const floating = checkPinning(spec, opts.allowFloating);
       await preflight(spec, opts.estIn, opts.estOut); // BudgetExceededError propagates
+      for (let attempt = 0; attempt < 2; attempt++) {
       const t0 = performance.now();
       try {
         const res = await opts.invoke(spec);
@@ -525,9 +533,27 @@ export function createAI(config: AiConfig = {}): AiClient {
         );
         // F090 — the caller's own timeout/abort is not an outage: never retry it elsewhere.
         if (isCallerAbort(e)) throw e;
+        // F089 — a 429 is a burst against a quota: wait what the provider asks (capped) and
+        // try the SAME route once. Over the cap, or a second 429, goes on as before.
+        const wait = attempt === 0 && retry429 ? retryWaitFor429(e) : undefined;
+        if (wait !== undefined) {
+          await new Promise((r) => setTimeout(r, wait));
+          continue;
+        }
+        break;
+      }
       }
     }
     throw lastErr;
+  }
+
+  /** F089 — how long to wait before the one retry on a 429, or undefined for "do not
+   *  retry" (not a 429, or the provider asks for longer than RETRY_429_CAP_MS). */
+  function retryWaitFor429(e: unknown): number | undefined {
+    const err = e as { status?: number; retryAfterMs?: number } | null;
+    if (err?.status !== 429) return undefined;
+    const ms = err.retryAfterMs ?? RETRY_429_DEFAULT_MS;
+    return ms <= RETRY_429_CAP_MS ? ms : undefined;
   }
 
   /** Whether a pre-first-token streaming error should fall back to the next
@@ -650,6 +676,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         capability: "chat",
         tier,
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn,
@@ -678,6 +705,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         capability: "vision",
         tier,
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: estTokens(input.prompt) + 1000, // prompt + ~1k image payload
@@ -700,6 +728,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         capability: "video",
         tier,
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: estTokens(input.prompt) + 4000, // prompt + video tokens (native video ≈ frames)
@@ -724,6 +753,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         capability: "translate",
         tier,
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn,
@@ -764,6 +794,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "image",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: 0, // image cost is not token-based
@@ -801,6 +832,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "animate",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: 0, // video cost is per-second, not token-based
@@ -839,6 +871,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "trainStyle",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: 0, // training is priced flat by fal, not token-based
@@ -866,6 +899,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "ocr",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: 0, // OCR cost is per-page, not token-based
@@ -886,6 +920,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "moderation",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: items.reduce((n, s) => n + estTokens(s), 0),
@@ -911,6 +946,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "judge",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: estTokens(stateText) + estTokens(JSON.stringify(input.questions)),
@@ -930,6 +966,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "vectorize",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         estIn: 0,
         estOut: 0,
@@ -960,6 +997,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "podcast",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: chars, // per-character cost (not token-based)
@@ -983,6 +1021,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "tts",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: input.text.length, // per-character cost
@@ -1008,6 +1047,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         capability: "embedding",
         tier,
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: text.reduce((n, t) => n + estTokens(t), 0),
@@ -1031,6 +1071,7 @@ export function createAI(config: AiConfig = {}): AiClient {
         fallback: input.fallback,
         capability: "transcribe",
         purpose: input.purpose,
+        retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
         estIn: 0,

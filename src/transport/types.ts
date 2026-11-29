@@ -37,6 +37,9 @@ export interface HttpResponse {
    *  holds what the server actually said, which is the only useful thing to show on a
    *  gateway error. */
   text: string;
+  /** F089 — the server's Retry-After, in ms (seconds or an HTTP date). Absent when the
+   *  header was not sent or could not be read. */
+  retryAfterMs?: number;
 }
 
 /** Subprocess transport result — already normalized from the `claude -p` JSON.

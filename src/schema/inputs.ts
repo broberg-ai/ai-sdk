@@ -130,6 +130,9 @@ const callOptions = {
   /** Consumer-defined attribution dimensions (e.g. {tenantId}) ridden into the
    *  cost sink for per-tenant/per-customer cost breakdown (F011). */
   labels: z.record(z.string(), z.string()).optional(),
+  /** F089 — on HTTP 429 wait the provider's Retry-After (cap 10 s, 2 s if unstated) and try
+   *  the SAME route once more before any fallback. Default on; false turns it off. */
+  retryOn429: z.boolean().optional(),
 } as const;
 
 // ── The 5 capability inputs ────────────────────────────────────────────────
@@ -414,6 +417,8 @@ export const availabilitySchema = z.object({
 });
 
 export const aiConfigSchema = z.object({
+  /** F089 — client-wide default for the one retry on HTTP 429 (default on). */
+  retryOn429: z.boolean().optional(),
   /** F069.1 — customer-key mode. Every provider must be built with byokAdapter(), so no
    *  call can fall back to the fleet's env keys; createAI throws at setup otherwise. */
   byok: z.boolean().optional(),

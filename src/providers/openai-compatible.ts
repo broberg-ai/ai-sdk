@@ -2,7 +2,7 @@
 // and OpenRouter (F4.4) all speak this wire format — only base URL, key and a
 // couple of headers differ. The adapter uses httpTransport (F2.4) for the wire
 // I/O and the F4.5 tool contract for tool round-tripping.
-import { httpTransport, errorBody } from "../transport/http.js";
+import { httpTransport, errorBody, ProviderHttpError } from "../transport/http.js";
 import { streamTransport } from "../transport/stream.js";
 import { toolCallArgs, toProviderTools, fromProviderToolCall } from "./tools.js";
 import { freshUsage } from "../cost/usage.js";
@@ -344,7 +344,7 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
       },
     });
     if (!res.ok) {
-      throw new Error(`${config.name} ${res.status}: ${errorBody(res.json, res.text)}`);
+      throw new ProviderHttpError(`${config.name} ${res.status}: ${errorBody(res.json, res.text)}`, res.status, res.retryAfterMs);
     }
     const data = res.json as OAResponse;
     const msg = data.choices?.[0]?.message;

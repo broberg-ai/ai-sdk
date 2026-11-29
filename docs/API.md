@@ -745,6 +745,21 @@ const { url, usage } = await ai.image({
   The style is the model's interpretation; "flat illustration" came back photographic.
 - **BYOK:** `createAI({ byok: true, providers: { mistral: byokAdapter(mistralAdapter, { apiKey }) } })`.
 
+### One retry on «too many requests» (HTTP 429) — `retryOn429` (F089, v0.78.8)
+
+A 429 is a short burst against a quota; one retry a moment later usually succeeds. Up to 0.78.7 the
+SDK gave up on the first 429 — measured by upmetrics 5/11 2026: trail lost 28 of ~1,250 calls to
+mistral-large-2512 in 17 minutes that way. Now:
+
+- On a 429 the SDK waits the provider's `Retry-After` (seconds or an HTTP date; **2 s** if it states
+  none) and tries the **same route once more** — same provider, model and region, so an EU call stays EU.
+- A `Retry-After` over **10 s**, or a second 429, goes on exactly as before: your `fallback`, else the error.
+- Only 429. A 5xx or 4xx is not retried here (blips stay visible). Non-streaming calls only.
+- Both attempts are reported to the cost sink, so Upmetrics sees the failed one too.
+- Off: `retryOn429: false` per call, or `createAI({ retryOn429: false })`.
+- **Where it applies:** the OpenAI-compatible adapters, which carry the status and `Retry-After` on the
+  error — `mistral`, `openrouter`, `openai`, `deepseek`, `deepinfra`. Other adapters do not retry yet.
+
 ### Brand names in speech-to-text — `corrections` (F102, v0.78.7)
 
 Azure mishears names and `phrases` does not change that (measured 2026-11-29, see F029.3). So fix what
