@@ -190,6 +190,9 @@ export interface Usage {
   labels?: Record<string, string>;
   ts: string;
   subprocess?: true;
+  /** F016.1 — true when `costUsd` is a BATCH price (the provider's async tier, Mistral: 50 % of
+   *  the live rate), so a dashboard can tell a half-price row from a full-price one. */
+  batch?: true;
 }
 
 /** A cost reporter. Fans `Usage` out to Upmetrics / Discord / sqlite / etc.
@@ -629,6 +632,10 @@ export interface BatchJob {
 export interface BatchResultItem {
   customId: string;
   text: string;
+  /** F016.1 — what this one request cost, at the provider's batch rate (Mistral: 50 %).
+   *  Absent when the provider's result line carried no token counts — then the cost is
+   *  UNKNOWN, not zero. */
+  usage?: Usage;
 }
 
 /** The thin contract every provider implements (F4). A provider need only

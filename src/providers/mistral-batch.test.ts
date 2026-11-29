@@ -61,3 +61,26 @@ test("batchResults parses the output JSONL into {customId, text}", async () => {
     { customId: "b", text: "Result B" },
   ]);
 });
+
+test("batchResults books each request at 50 % of the live rate and flags it batch (F016.1)", async () => {
+  const f = (async (url: string | URL) => {
+    const u = String(url);
+    if (u.includes("/batch/jobs/")) return new Response(JSON.stringify({ output_file: "out-1" }), { status: 200 });
+    if (u.includes("/files/out-1/content")) {
+      const jsonl = [
+        // 1M in + 1M out on mistral-large-2512 ($0.5 / $1.5 live) = $2.00 live → $1.00 batch
+        JSON.stringify({ custom_id: "a", response: { body: { model: "mistral-large-2512", choices: [{ message: { content: "A" } }], usage: { prompt_tokens: 1_000_000, completion_tokens: 1_000_000 } } } }),
+        // a line without token counts: cost is UNKNOWN, so no usage at all (never a fake $0)
+        JSON.stringify({ custom_id: "b", response: { body: { choices: [{ message: { content: "B" } }] } } }),
+      ].join("\n");
+      return new Response(jsonl, { status: 200 });
+    }
+    return new Response("{}", { status: 200 });
+  }) as unknown as typeof fetch;
+  const adapter = mistralAdapter({ apiKey: "k", fetch: f });
+  const [a, b] = await adapter.batchResults!({ jobId: "job-abc", spec });
+  expect(a!.usage?.costUsd).toBeCloseTo(1.0, 9);
+  expect(a!.usage?.batch).toBe(true);
+  expect(a!.usage).toMatchObject({ provider: "mistral", model: "mistral-large-2512", inputTokens: 1_000_000, outputTokens: 1_000_000, region: "eu" });
+  expect(b!.usage).toBeUndefined();
+});

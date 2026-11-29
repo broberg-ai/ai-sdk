@@ -36,6 +36,9 @@ import { env } from "../env.js";
  *  (ElevenLabs') — Mistral refuses a request without a model (422, measured), so we
  *  need one. Pinned to the dated id from Mistral's docs, never `-latest` (F077). */
 export const MISTRAL_TTS_DEFAULT_MODEL = "voxtral-mini-tts-3-0";
+/** Mistral bills the batch API at half the live rate (F016.1). One place for the number. */
+const BATCH_RATE = 0.5;
+
 const MISTRAL_TTS_MIME: Record<string, string> = {
   mp3: "audio/mpeg",
   wav: "audio/wav",
@@ -387,8 +390,29 @@ export function mistralAdapter(
     if (!content.ok) throw new Error(`mistral batch download ${content.status}`);
     const lines = (await content.text()).trim().split("\n").filter(Boolean);
     return lines.map((line) => {
-      const row = JSON.parse(line) as { custom_id?: string; response?: { body?: { choices?: { message?: { content?: string } }[] } } };
-      return { customId: row.custom_id ?? "", text: row.response?.body?.choices?.[0]?.message?.content ?? "" };
+      const row = JSON.parse(line) as {
+        custom_id?: string;
+        response?: { body?: { model?: string; choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } } };
+      };
+      const body = row.response?.body;
+      const item: BatchResultItem = { customId: row.custom_id ?? "", text: body?.choices?.[0]?.message?.content ?? "" };
+      // F016.1 — book the spend. Mistral bills batch at 50 % of the live rate; the result line
+      // carries the token counts. No counts → no usage (unknown, not free).
+      if (body?.usage && typeof body.usage.prompt_tokens === "number") {
+        const usage = freshUsage({
+          provider: "mistral",
+          model: body.model ?? req.spec.model,
+          transport: "http",
+          capability: "chat",
+          inputTokens: body.usage.prompt_tokens,
+          outputTokens: body.usage.completion_tokens ?? 0,
+          region: regionOfHost(baseUrl),
+        });
+        usage.costUsd *= BATCH_RATE;
+        usage.batch = true;
+        item.usage = usage;
+      }
+      return item;
     });
   }
 

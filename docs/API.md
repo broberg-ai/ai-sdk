@@ -272,6 +272,7 @@ input, throwing `ZodError` on a bad shape before any provider work happens.
 | `ai.transcribe` | `{ audio: string\|Uint8Array, language?, durationSec? }` | `{ text, usage }` | openai whisper-1; EU: Voxtral (mistral, auto-detect) or **Azure da-DK** via `override:{provider:"azure"}` (F029) |
 | `ai.ocr` | `{ document: string\|Uint8Array, mimeType? }` | `{ pages: {index,markdown}[], usage }` | mistral-ocr (per-page) |
 | `ai.moderate` | `{ input: string \| string[] }` | `{ results: {flagged,categories,categoryScores}[], usage }` | mistral-moderation (per-token) |
+| `ai.batch.submit/status/results` | `{ requests: {customId, prompt}[] }` / `jobId` | `{ jobId, status }` / `BatchResultItem[] ({customId, text, usage?})` | Mistral batch (async, **50 %** of the live rate) |
 | `ai.podcast` | `{ script: {speaker,text}[], voices: {speaker→voiceId} }` | `{ audio, mimeType, usage }` | elevenlabs eleven_v3 (per-char) |
 | `ai.tts` | `{ text, voice, lang?, format? }` | `{ audio, mimeType, usage }` | elevenlabs eleven_multilingual_v2 (per-char); or Azure neural EU via `override:{provider:"azure"}` (F026) |
 
@@ -739,6 +740,21 @@ const { url, usage } = await ai.image({
   `seed`, `outputFormat` THROW with a hint to route to bfl — never silently dropped.
   The style is the model's interpretation; "flat illustration" came back photographic.
 - **BYOK:** `createAI({ byok: true, providers: { mistral: byokAdapter(mistralAdapter, { apiKey }) } })`.
+
+### Batch — `ai.batch.*` (Mistral, F016.1)
+
+Async chat at half price: submit a list of prompts, poll, read the results. Each result carries
+its own `usage`, priced at **50 % of the live rate** and flagged `usage.batch: true`
+(`region: "eu"`, `costBasis: "computed"`).
+
+```ts
+const job = await ai.batch.submit({ requests: [{ customId: "a", prompt: "…" }] });
+// …poll until status is SUCCESS…
+const results = await ai.batch.results(job.jobId); // [{ customId, text, usage }]
+```
+
+A result line with no token counts has **no `usage`** — the cost is unknown, never a faked `$0`.
+Only Mistral implements batch; other providers throw a clear "does not support batch".
 
 ### EU speech via Mistral — Voxtral 3 (`ai.tts` + `ai.transcribe`, F083)
 
