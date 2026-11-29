@@ -1323,6 +1323,9 @@ monthly inventory refresh). Prices are as-of `pricingGeneratedAt()` — if it's 
 - **Gemini images** — `ai.image({ override:{ provider:"gemini", model:"gemini-3-pro-image-preview", transport:"http" } })`
   returns the inline image as a `data:<mime>;base64,…` URL (Gemini sends bytes, not
   a hosted URL); priced per image ($0.039 for nano-banana models, `pricePerImage` overrides).
+  **Use it for series consistency and editing** (F033.2): `gemini-2.5-flash-image` keeps a character or style
+  steady across a set of images and edits an image from a prompt — the route contentpush uses for that.
+  Live-checked 2026-11-29: a PNG data URL back, $0.039 booked, `usage.region` `"us"` (brand visuals only).
 - **Recraft V4.1 via OpenRouter** (F033.1) — `ai.image({ override:{ provider:"openrouter", model:"recraft/recraft-v4.1", transport:"http" } })`
   for brand illustrations, or `model:"recraft/recraft-v4.1-vector"` for scalable
   **SVG logo** output. **Vector takes only five sizes** (measured 2026-10-21): `1024x1024`, `1344x768`,
