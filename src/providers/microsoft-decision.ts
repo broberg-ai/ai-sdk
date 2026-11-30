@@ -23,10 +23,26 @@ export const MICROSOFT_DECISION_DEFAULT_DEPLOYMENT = "decision-1-eu";
  *  model name Azure answers with. Pricing and usage are keyed on the id, so the deployment a
  *  call reaches MUST be the one the id names: a deployment name from an old env file used to
  *  decide this, which let a call booked as 1.1 reach Decision-1. */
-export const MICROSOFT_DECISION_MODELS: Record<string, { deployment: string; wireModel: string; deploymentEnv: string }> = {
-  "microsoft-decision-1-v1": { deployment: MICROSOFT_DECISION_DEFAULT_DEPLOYMENT, wireModel: "microsoft-decision-1", deploymentEnv: "AZURE_DECISION_DEPLOYMENT" },
-  "microsoft-decision-1-1-v1": { deployment: "decision-1-1-eu", wireModel: "microsoft-decision-1.1", deploymentEnv: "AZURE_DECISION_1_1_DEPLOYMENT" },
+export const MICROSOFT_DECISION_MODELS: Record<string, { deployment: string; wireModel: string; deploymentEnv: string; images: boolean }> = {
+  "microsoft-decision-1-v1": { deployment: MICROSOFT_DECISION_DEFAULT_DEPLOYMENT, wireModel: "microsoft-decision-1", deploymentEnv: "AZURE_DECISION_DEPLOYMENT", images: false },
+  "microsoft-decision-1-1-v1": { deployment: "decision-1-1-eu", wireModel: "microsoft-decision-1.1", deploymentEnv: "AZURE_DECISION_1_1_DEPLOYMENT", images: true },
 };
+
+/** A URL for an error message WITHOUT its query string — a signed URL carries its secret there. */
+function safeUrl(u: string): string {
+  try {
+    const x = new URL(u);
+    return `${x.origin}${x.pathname}`;
+  } catch {
+    return "<invalid url>";
+  }
+}
+
+/** The text the model reads next to the pictures. A string stays as is; a list is one item per
+ *  line; a record is its JSON (the model reads parts, not a keyed object, when images ride along). */
+function stateAsText(state: JudgeRequest["state"]): string {
+  return typeof state === "string" ? state : Array.isArray(state) ? state.join("\n") : JSON.stringify(state);
+}
 
 export function microsoftDecisionAdapter(
   config: { endpoint?: string; apiKey?: string; deployment?: string; fetch?: typeof fetch } = {},
@@ -60,10 +76,40 @@ export function microsoftDecisionAdapter(
     const known = MICROSOFT_DECISION_MODELS[req.spec.model];
     const envDeployment = env()[known?.deploymentEnv ?? "AZURE_DECISION_DEPLOYMENT"];
     const deployment = config.deployment ?? envDeployment ?? known?.deployment ?? MICROSOFT_DECISION_DEFAULT_DEPLOYMENT;
+    // F103.3 — images. Measured 2026-11-30 against decision-1-1-eu: an image is read ONLY as an
+    // https URL inside a parts array (`{type:"image_url", image_url:{url}}`); base64/data: URLs are
+    // tokenised as text and the answer is wrong; an unreachable or non-image URL is answered
+    // WITHOUT an error and without the picture. So: refuse a model that cannot see, and check each
+    // URL before it goes out.
+    let wireState: unknown = req.state;
+    if (req.images?.length) {
+      if (known && !known.images) {
+        throw new Error(`microsoft-decision judge: "${req.spec.model}" reads text only — use "microsoft-decision-1-1-v1" for images`);
+      }
+      if (req.verifyImages !== false) {
+        for (const [i, u] of req.images.entries()) {
+          let r: Response;
+          try {
+            r = await fetchImpl(u, { method: "GET", headers: { range: "bytes=0-1023" } });
+          } catch (e) {
+            throw new Error(`microsoft-decision judge: image ${i + 1} (${safeUrl(u)}) could not be fetched — ${e instanceof Error ? e.message : String(e)}`);
+          }
+          const type = r.headers.get("content-type") ?? "";
+          await r.body?.cancel().catch(() => undefined);
+          if (!(r.status === 200 || r.status === 206) || !/^image\//i.test(type)) {
+            throw new Error(`microsoft-decision judge: image ${i + 1} (${safeUrl(u)}) answered ${r.status} ${type || "without a content-type"} — the model would be asked without the picture (Azure gives no error for that). Fix the URL or pass verifyImages:false to skip this check.`);
+          }
+        }
+      }
+      wireState = [
+        { type: "text", text: stateAsText(req.state) },
+        ...req.images.map((u) => ({ type: "image_url", image_url: { url: u } })),
+      ];
+    }
     const res = await fetchImpl(url, {
       method: "POST",
       headers: { "content-type": "application/json", "api-key": apiKey },
-      body: JSON.stringify({ model: deployment, state: req.state, questions: req.questions }),
+      body: JSON.stringify({ model: deployment, state: wireState, questions: req.questions }),
     });
     if (!res.ok) {
       const errBody = await res.text().catch(() => "");

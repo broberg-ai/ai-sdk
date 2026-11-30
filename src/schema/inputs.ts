@@ -370,6 +370,16 @@ export const judgeInputSchema = z.object({
   questions: z.record(z.string(), judgeQuestionSchema).refine((q) => Object.keys(q).length > 0, {
     message: "judge needs at least one question",
   }),
+  /** F103.3 — images to look at: https URLs the provider fetches (Decision-1.1 only). Bytes and
+   *  `data:` URLs are refused: measured 2026-11-30 that the model reads them as TEXT and answers
+   *  wrongly with no error. Use a short-lived signed URL for a private image. */
+  images: z
+    .array(z.string().refine((u) => /^https:\/\/[^\s]+$/i.test(u), { message: "images must be https URLs (data: URLs and bytes are read as text by the model, not as pictures)" }))
+    .min(1)
+    .max(8)
+    .optional(),
+  /** F103.3 — default true: check each image URL answers with an image before sending. */
+  verifyImages: z.boolean().optional(),
   ...callOptions,
 });
 

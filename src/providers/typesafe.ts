@@ -31,6 +31,10 @@ export function typesafeAdapter(
   }
 
   async function judge(req: JudgeRequest): Promise<JudgeResult> {
+    // F103.3 — never judge without the picture the caller supplied.
+    if (req.images?.length) {
+      throw new Error('typesafe judge: images are not supported on Jev — use the EU route override:{ provider:"microsoft-decision", model:"microsoft-decision-1-1-v1" }');
+    }
     const apiKey = key();
     const res = await fetchImpl(`${base}/systemone`, {
       method: "POST",

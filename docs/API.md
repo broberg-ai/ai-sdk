@@ -1206,9 +1206,19 @@ for per-feature cost attribution.
 > until Azure retires it. Each model id now reaches ITS deployment, and the call fails if the
 > deployment answers as a different model (`AZURE_DECISION_1_1_DEPLOYMENT` for 1.1; the old
 > `AZURE_DECISION_DEPLOYMENT` only applies to Decision-1).
-> **Images:** measured 2026-11-30 that 1.1 reads an image only when it is passed as an **https URL**
-> that Azure fetches; base64 / `data:` URLs are tokenised as text and the answer is wrong. `ai.judge`
-> does not take images yet (F103.3 waits on a privacy decision about hosting the URL).
+> **Images (F103.3, v0.81.0): `ai.judge({ state, images: [url], questions })`** — Decision-1.1 LOOKS at the
+> pictures next to the text. **Only https URLs** that Azure fetches: measured 2026-11-30 that base64/`data:`
+> URLs are read as text (answer wrong, no error). For a private image use a short-lived signed URL
+> (e.g. R2 EU presigned). Measured: PNG and JPEG, with and without text in the picture, all answered
+> correctly (red/green squares p=1.00; the word on a picture read correctly); an image costs ~85 input
+> tokens whatever its size (4000×3000 = 127 tokens in total); two images in one call work; max 8 here.
+> **A dead or non-image URL is NOT an error at Azure** — it answers anyway, without the picture, with low
+> confidence. So the SDK first checks each URL with a 1 KB ranged GET (must be 200/206 and `image/*`) and
+> refuses otherwise, never printing the signature; `verifyImages: false` skips that check. Decision-1 and
+> Jev **throw** on images instead of judging without them. `state` as a list or record becomes the text part
+> (one line per item / its JSON). `usage.provider/model/region` come back as on text calls and image tokens
+> are priced from the reported usage. Not verified: images above Azure's own size limit (a 4000×3000 test
+> image passed), animated or exotic formats.
 
 #### Decision-1 (the earlier default, v0.68–0.79)
 

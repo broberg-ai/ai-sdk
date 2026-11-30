@@ -186,3 +186,90 @@ test("F103 a customer's own model id is not checked, and 1.1 is priced at $0.05/
   const { computeCost } = await import("../cost/usage.js");
   expect(computeCost("microsoft-decision", "microsoft-decision-1-1-v1", r.usage.inputTokens, r.usage.outputTokens)).toBeCloseTo((107 / 1e6) * 0.05, 12);
 });
+
+// ── F103.3 — images on ai.judge (Decision-1.1 only) ──────────────────────────────────────
+function imageFetch(imageReply: { status?: number; type?: string; throws?: boolean } = {}) {
+  const posted: any[] = [];
+  const gets: { url: string; range: string | null }[] = [];
+  const f = (async (url: string | URL, init?: RequestInit) => {
+    if (init?.method === "POST") {
+      posted.push(JSON.parse(String(init.body)));
+      return new Response(JSON.stringify(LIVE11), { status: 200, headers: { "x-ms-region": "Sweden Central" } });
+    }
+    gets.push({ url: String(url), range: new Headers(init?.headers).get("range") });
+    if (imageReply.throws) throw new Error("getaddrinfo ENOTFOUND");
+    return new Response(new Uint8Array([1, 2, 3]), { status: imageReply.status ?? 206, headers: { "content-type": imageReply.type ?? "image/png" } });
+  }) as unknown as typeof fetch;
+  return { f, posted, gets };
+}
+const SIGNED = "https://files.example/r2/sms/abc.png?X-Amz-Signature=SECRET123&X-Amz-Expires=300";
+
+test("F103.3 images ride as image_url parts after the text; the URL is checked first with a ranged GET", async () => {
+  const { f, posted, gets } = imageFetch();
+  const r = await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f }).judge!({ state: "Is this a receipt?", images: [SIGNED, "https://x.example/2.jpg"], questions: QUESTIONS, spec: spec11 });
+  expect(gets.map((g) => g.range)).toEqual(["bytes=0-1023", "bytes=0-1023"]);
+  expect(posted[0].state).toEqual([
+    { type: "text", text: "Is this a receipt?" },
+    { type: "image_url", image_url: { url: SIGNED } },
+    { type: "image_url", image_url: { url: "https://x.example/2.jpg" } },
+  ]);
+  expect(r.usage.provider).toBe("microsoft-decision");
+  expect(r.usage.model).toBe("microsoft-decision-1-1-v1");
+  expect(r.usage.region).toBe("eu");
+});
+
+test("F103.3 a list or record state becomes the text part (one line per item / its JSON)", async () => {
+  const a = imageFetch();
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: a.f }).judge!({ state: ["a", "b"], images: ["https://x.example/1.png"], questions: QUESTIONS, spec: spec11 });
+  expect(a.posted[0].state[0]).toEqual({ type: "text", text: "a\nb" });
+  const b = imageFetch();
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: b.f }).judge!({ state: { from: "x" }, images: ["https://x.example/1.png"], questions: QUESTIONS, spec: spec11 });
+  expect(b.posted[0].state[0]).toEqual({ type: "text", text: '{"from":"x"}' });
+});
+
+test("F103.3 NEGATIVE CONTROL: no images → the wire state is exactly what the caller passed (text calls unchanged)", async () => {
+  const { f, posted, gets } = imageFetch();
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f }).judge!({ state: "plain", questions: QUESTIONS, spec: spec11 });
+  expect(posted[0].state).toBe("plain");
+  expect(gets).toHaveLength(0);
+});
+
+test("F103.3 a dead or non-image URL is refused BEFORE Azure is called, and the error never shows the signature", async () => {
+  for (const reply of [{ status: 404 }, { status: 200, type: "text/html" }, { throws: true }]) {
+    const { f, posted } = imageFetch(reply);
+    const err = await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f })
+      .judge!({ state: "s", images: [SIGNED], questions: QUESTIONS, spec: spec11 }).catch((e) => e as Error);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toContain("https://files.example/r2/sms/abc.png");
+    expect((err as Error).message).not.toContain("SECRET123");
+    expect(posted).toHaveLength(0);
+  }
+});
+
+test("F103.3 verifyImages:false skips the check (the caller vouches for the URL)", async () => {
+  const { f, posted, gets } = imageFetch({ status: 404 });
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f }).judge!({ state: "s", images: [SIGNED], verifyImages: false, questions: QUESTIONS, spec: spec11 });
+  expect(gets).toHaveLength(0);
+  expect(posted).toHaveLength(1);
+});
+
+test("F103.3 Decision-1 (text only) and Jev refuse images instead of judging without them", async () => {
+  const { f, posted } = imageFetch();
+  await expect(microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f }).judge!({ state: "s", images: [SIGNED], questions: QUESTIONS, spec }))
+    .rejects.toThrow(/"microsoft-decision-1-v1" reads text only/);
+  expect(posted).toHaveLength(0);
+  const { typesafeAdapter } = await import("./typesafe.js");
+  await expect(typesafeAdapter({ apiKey: "k", fetch: f }).judge!({ state: "s", images: [SIGNED], questions: QUESTIONS, spec: { provider: "typesafe", model: "jev-1.13.0", transport: "http" } }))
+    .rejects.toThrow(/images are not supported on Jev/);
+});
+
+test("F103.3 ai.judge validates images: https only (data: URLs and http are refused with the reason), max 8", async () => {
+  const { f } = imageFetch();
+  const ai = createAI({ providers: { "microsoft-decision": microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f }) }, costSink: null });
+  for (const bad of ["data:image/png;base64,AAAA", "http://x.example/a.png", "ftp://x/a.png", "not a url"]) {
+    await expect(ai.judge({ state: "s", questions: QUESTIONS, images: [bad] })).rejects.toThrow(/https URLs/);
+  }
+  await expect(ai.judge({ state: "s", questions: QUESTIONS, images: Array.from({ length: 9 }, (_, i) => `https://x.example/${i}.png`) })).rejects.toThrow();
+  const r = await ai.judge({ state: "s", questions: QUESTIONS, images: [SIGNED] });
+  expect(r.usage.model).toBe("microsoft-decision-1-1-v1");
+});

@@ -560,6 +560,14 @@ export type JudgeAnswer = JudgeNoulAnswer | JudgeChoiceAnswer | JudgeScoreAnswer
 export interface JudgeRequest {
   state: string | string[] | Record<string, unknown>;
   questions: Record<string, JudgeQuestion>;
+  /** F103.3 — images the judge should LOOK at, as https URLs that the provider fetches. Only
+   *  Microsoft-Decision-1.1 reads them; every other route throws rather than judging without
+   *  the picture. */
+  images?: string[];
+  /** F103.3 — fetch each image URL first (a 1 KB ranged GET) and refuse a dead or non-image URL.
+   *  Default true: measured 2026-11-30 that Azure answers a judge call with an unreachable or
+   *  non-image URL WITHOUT an error, simply without having seen the picture. */
+  verifyImages?: boolean;
   spec: TierSpec;
 }
 export interface JudgeResult {

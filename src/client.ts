@@ -1008,12 +1008,12 @@ export function createAI(config: AiConfig = {}): AiClient {
         retryOn429: input.retryOn429,
         labels: input.labels,
         allowFloating: input.allowFloating,
-        estIn: estTokens(stateText) + estTokens(JSON.stringify(input.questions)),
+        estIn: estTokens(stateText) + estTokens(JSON.stringify(input.questions)) + (input.images?.length ?? 0) * 100, // ~85 tokens per image, measured
         estOut: 0, // output tokens are free on Jev
         invoke: async (spec) => {
           const adapter = pickProvider(spec.provider);
           if (!adapter.judge) throw new Error(`createAI: provider "${spec.provider}" does not support judge`);
-          return adapter.judge({ state: input.state, questions: input.questions, spec });
+          return adapter.judge({ state: input.state, questions: input.questions, images: input.images, verifyImages: input.verifyImages, spec });
         },
       });
     },
