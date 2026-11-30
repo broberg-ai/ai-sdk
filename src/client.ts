@@ -30,6 +30,7 @@ import {
   trainStyleInputSchema,
   embeddingInputSchema,
   transcribeInputSchema,
+  transcribeStreamInputSchema,
   ocrInputSchema,
   moderationInputSchema,
   judgeInputSchema,
@@ -49,6 +50,7 @@ import type {
   TrainStyleInput,
   EmbeddingInput,
   TranscribeInput,
+  TranscribeStreamInput,
   OcrInput,
   ModerationInput,
   JudgeInput,
@@ -59,6 +61,7 @@ import type {
 import type {
   ChatResult,
   ChatStreamEvent,
+  TranscribeStreamEvent,
   ImageResult,
   AnimateResult,
   TrainStyleResult,
@@ -212,6 +215,8 @@ const TRANSCRIBE_MODEL_BY_PROVIDER: Record<string, string> = {
   openai: DEFAULT_TRANSCRIBE_SPEC.model,
   azure: "fast-transcription",
 };
+/** Live transcription route (F086.1) — Mistral Voxtral Realtime 3, EU, WebSocket. */
+const DEFAULT_TRANSCRIBE_STREAM_SPEC: TierSpec = { provider: "mistral", model: "voxtral-mini-transcribe-realtime-3-0", transport: "http" };
 /** Batch route (F016.1) — Mistral batch jobs (50% cost), cheap default model. */
 const DEFAULT_BATCH_SPEC: TierSpec = { provider: "mistral", model: "mistral-small-2603", transport: "http" }; // F077.4
 
@@ -235,6 +240,7 @@ export const ROUTED_SPECS: readonly TierSpec[] = [
   DEFAULT_TTS_SPEC,
   DEFAULT_BATCH_SPEC,
   DEFAULT_TRANSCRIBE_SPEC,
+  DEFAULT_TRANSCRIBE_STREAM_SPEC,
 ];
 
 /** Cost-tracking on by DEFAULT (F034): an explicit config.costSink always wins;
@@ -658,6 +664,54 @@ export function createAI(config: AiConfig = {}): AiClient {
       }
     }
     yield errorEvent(lastErr);
+  }
+
+  /** Live transcription (F086.1). One route, no fallback — the audio iterator is consumed as
+   *  it is sent, so a second route could not replay it. Every failure ends as an error event. */
+  async function* transcribeStreamImpl(input: TranscribeStreamInput): AsyncIterable<TranscribeStreamEvent> {
+    input = transcribeStreamInputSchema.parse(input);
+    const spec = withOverride(DEFAULT_TRANSCRIBE_STREAM_SPEC, input.override, "transcribeStream");
+    const floating = checkPinning(spec, input.allowFloating);
+    await preflight(spec, 0, 0); // BudgetExceededError propagates
+    const adapter = pickProvider(spec.provider);
+    if (!adapter.transcribeStream) {
+      throw new Error(`createAI: provider "${spec.provider}" does not support transcribeStream`);
+    }
+    const t0 = performance.now();
+    try {
+      for await (const ev of adapter.transcribeStream({
+        audio: input.audio,
+        sampleRate: input.sampleRate,
+        language: input.language,
+        delayMs: input.delayMs,
+        phrases: input.phrases,
+        timeoutMs: input.timeoutMs,
+        signal: input.signal,
+        spec,
+      })) {
+        if (ev.type === "done") {
+          enrich(ev.usage, "transcribe", undefined, input.purpose, performance.now() - t0, input.labels);
+          if (floating) ev.usage.floating = true;
+          await settle(ev.usage);
+          await report(ev.usage);
+        }
+        yield ev;
+      }
+    } catch (e) {
+      await reportFailure(
+        {
+          provider: spec.provider,
+          model: spec.model,
+          transport: spec.transport,
+          capability: "transcribe",
+          ...(input.purpose ? { purpose: input.purpose } : {}),
+          ...(Object.keys({ ...cfg.labels, ...input.labels }).length ? { labels: { ...cfg.labels, ...input.labels } } : {}),
+          latencyMs: Math.round(performance.now() - t0),
+        },
+        e,
+      );
+      yield { type: "error", message: e instanceof Error ? e.message : String(e) };
+    }
   }
 
   const client: AiClient = {
@@ -1095,6 +1149,8 @@ export function createAI(config: AiConfig = {}): AiClient {
         },
       });
     },
+
+    transcribeStream: transcribeStreamImpl,
 
     batch: {
       async submit(input: { requests: BatchRequestItem[]; override?: TierSpec }): Promise<BatchJob> {

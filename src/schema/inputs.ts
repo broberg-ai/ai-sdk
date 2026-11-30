@@ -14,6 +14,7 @@ import type {
   TrainStyleResult,
   EmbeddingResult,
   TranscribeResult,
+  TranscribeStreamEvent,
   OcrResult,
   ModerationResult,
   JudgeResult,
@@ -294,6 +295,25 @@ export const transcribeInputSchema = z.object({
   ...callOptions,
 });
 
+// Live transcription (F086.1) — audio arrives over time. No fallback: a consumed audio
+// iterator cannot be replayed on another route.
+export const transcribeStreamInputSchema = z.object({
+  audio: z.custom<AsyncIterable<Uint8Array>>(
+    (v) => typeof v === "object" && v !== null && Symbol.asyncIterator in v,
+    "audio must be an AsyncIterable<Uint8Array> of PCM s16le chunks",
+  ),
+  sampleRate: z.number().int().positive().optional(),
+  language: z.string().regex(/^[a-z]{2}$/, "language is a two-letter ISO 639-1 code").optional(),
+  delayMs: z.number().int().positive().optional(),
+  phrases: z.array(z.string()).max(L.phrases).optional(),
+  timeoutMs: z.number().int().positive().optional(),
+  signal: z.instanceof(AbortSignal).optional(),
+  override: tierSpecSchema.partial().optional(),
+  purpose: z.string().optional(),
+  allowFloating: z.boolean().optional(),
+  labels: z.record(z.string(), z.string()).optional(),
+});
+
 // OCR (F016.2) — document/image → structured markdown text, billed per page.
 export const ocrInputSchema = z.object({
   /** A URL, data-URL, or raw bytes of the document/image. */
@@ -458,6 +478,7 @@ export type AnimateInput = z.infer<typeof animateInputSchema>;
 export type TrainStyleInput = z.infer<typeof trainStyleInputSchema>;
 export type EmbeddingInput = z.infer<typeof embeddingInputSchema>;
 export type TranscribeInput = z.infer<typeof transcribeInputSchema>;
+export type TranscribeStreamInput = z.infer<typeof transcribeStreamInputSchema>;
 export type OcrInput = z.infer<typeof ocrInputSchema>;
 export type ModerationInput = z.infer<typeof moderationInputSchema>;
 export type JudgeInput = z.infer<typeof judgeInputSchema>;
@@ -489,6 +510,9 @@ export interface AiClient {
   trainStyle(input: TrainStyleInput): Promise<TrainStyleResult>;
   embedding(input: EmbeddingInput): Promise<EmbeddingResult>;
   transcribe(input: TranscribeInput): Promise<TranscribeResult>;
+  /** F086.1 — live speech-to-text: send PCM s16le in as it is recorded, read text out as it is
+   *  spoken. Mistral Voxtral Realtime (EU). Ends with a `done` (whole text + usage) or an `error`. */
+  transcribeStream(input: TranscribeStreamInput): AsyncIterable<TranscribeStreamEvent>;
   /** OCR (F016.2) — document/image → structured markdown, billed per page. Mistral. */
   ocr(input: OcrInput): Promise<OcrResult>;
   /** Moderation (F016.4) — classify text against safety categories. Mistral. */

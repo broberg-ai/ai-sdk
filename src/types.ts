@@ -440,6 +440,31 @@ export interface TranscribeRequest {
   spec: TierSpec;
 }
 
+/** F086.1 — what `ai.transcribeStream` yields. Deltas are append-only (never correct earlier
+ *  text); `done` carries the whole text and the billed usage; an `error` ends the stream. */
+export type TranscribeStreamEvent =
+  | { type: "delta"; text: string }
+  | { type: "done"; text: string; usage: Usage; language?: string }
+  | { type: "error"; message: string; code?: string };
+
+export interface TranscribeStreamRequest {
+  /** Raw PCM s16le mono, arriving over time (e.g. a microphone). */
+  audio: AsyncIterable<Uint8Array>;
+  /** Sample rate of `audio` in Hz (default 16000). */
+  sampleRate?: number;
+  /** ISO 639-1 code; omit to let the model detect the language. */
+  language?: string;
+  /** Trade latency for accuracy: Mistral accepts 80–1200 in steps of 80, or 2400. */
+  delayMs?: number;
+  /** Bias toward these terms (Mistral context_bias). */
+  phrases?: string[];
+  /** Give up (error event) after this long without a server message at connect or after the
+   *  audio ended. Default 30000. */
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  spec: TierSpec;
+}
+
 export interface TranscribeResult {
   text: string;
   /** Word-level timing — present only when "word" timestamps were requested. */
@@ -683,6 +708,8 @@ export interface ProviderAdapter {
   trainStyle?(req: TrainStyleRequest): Promise<TrainStyleResult>;
   embedding?(req: EmbeddingRequest): Promise<EmbeddingResult>;
   transcribe?(req: TranscribeRequest): Promise<TranscribeResult>;
+  /** F086.1 — live speech-to-text over an open connection (Mistral Voxtral Realtime, EU). */
+  transcribeStream?(req: TranscribeStreamRequest): AsyncIterable<TranscribeStreamEvent>;
   ocr?(req: OcrRequest): Promise<OcrResult>;
   moderate?(req: ModerationRequest): Promise<ModerationResult>;
   /** F066 — typed decisions with calibrated probabilities (TypeSafe Jev). */

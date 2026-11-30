@@ -18,6 +18,8 @@ import type {
   EmbeddingResult,
   TranscribeRequest,
   TranscribeResult,
+  TranscribeStreamRequest,
+  TranscribeStreamEvent,
   BatchRequestItem,
   BatchJob,
   BatchResultItem,
@@ -47,8 +49,22 @@ const MISTRAL_TTS_MIME: Record<string, string> = {
   opus: "audio/ogg",
 };
 
+/** The slice of WebSocket the realtime adapter uses — injectable so tests need no network. */
+export interface WebSocketLike {
+  send(data: string): void;
+  close(code?: number, reason?: string): void;
+  onopen: ((ev: unknown) => void) | null;
+  onmessage: ((ev: { data: unknown }) => void) | null;
+  onerror: ((ev: unknown) => void) | null;
+  onclose: ((ev: { code?: number; reason?: string }) => void) | null;
+}
+export type WebSocketCtor = new (url: string, init?: unknown) => WebSocketLike;
+
+const REALTIME_DEFAULT_RATE = 16000;
+const REALTIME_DEFAULT_TIMEOUT_MS = 30000;
+
 export function mistralAdapter(
-  config: { apiKey?: string; baseUrl?: string; fetch?: typeof fetch; pricePerPage?: number } = {},
+  config: { apiKey?: string; baseUrl?: string; fetch?: typeof fetch; pricePerPage?: number; webSocket?: WebSocketCtor } = {},
 ): ProviderAdapter {
   const baseUrl = config.baseUrl ?? DEFAULT_BASE_URLS.mistral;
   const base = makeOpenAICompatibleAdapter({ name: "mistral", baseUrl, apiKey: config.apiKey, fetch: config.fetch, supportsPromptCacheKey: true, supportsPrefix: true, supportsReasoningEffort: true });
@@ -216,6 +232,116 @@ export function mistralAdapter(
       usage.costUsd = (req.durationSec / 60) * (getMediaPrice("mistral", req.spec.model)?.usd ?? 0);
     }
     return { text: data.text ?? "", usage };
+  }
+
+  // Live transcription (F086.1) — Voxtral Realtime 3 over wss://…/audio/transcriptions/realtime.
+  // Wire format MEASURED 2026-11-30 against voxtral-mini-transcribe-realtime-3-0 (docs page is
+  // marked deprecated): server sends session.created → (session.updated) → transcription.text.delta*
+  // → transcription.done {text, language, usage:{prompt_audio_seconds,…}}; client sends
+  // session.update BEFORE audio, then input_audio.append {audio: base64 PCM} chunks, then
+  // input_audio.end. Auth is a Bearer header on the upgrade request.
+  async function* transcribeStream(req: TranscribeStreamRequest): AsyncIterable<TranscribeStreamEvent> {
+    const apiKey = key();
+    const sampleRate = req.sampleRate ?? REALTIME_DEFAULT_RATE;
+    const timeoutMs = req.timeoutMs ?? REALTIME_DEFAULT_TIMEOUT_MS;
+    const wsUrl = `${baseUrl.replace(/^http/, "ws")}/audio/transcriptions/realtime?model=${encodeURIComponent(req.spec.model)}`;
+    const WS = config.webSocket ?? (globalThis as { WebSocket?: WebSocketCtor }).WebSocket;
+    if (!WS) throw new Error("mistral transcribeStream: no global WebSocket in this runtime (needs Bun or Node >= 22)");
+
+    const queue: TranscribeStreamEvent[] = [];
+    let wake: (() => void) | undefined;
+    let finished = false;
+    let bytesSent = 0;
+    const push = (ev: TranscribeStreamEvent): void => {
+      if (finished) return;
+      queue.push(ev);
+      if (ev.type !== "delta") finished = true; // done and error both end the stream
+      wake?.();
+    };
+
+    const ws = new WS(wsUrl, { headers: { Authorization: `Bearer ${apiKey}` } });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = (what: string): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => push({ type: "error", message: `mistral transcribeStream: no server message ${what} within ${timeoutMs} ms` }), timeoutMs);
+    };
+    const onAbort = (): void => push({ type: "error", message: "mistral transcribeStream: aborted by the caller" });
+    req.signal?.addEventListener("abort", onAbort, { once: true });
+    arm("at connect");
+
+    const pump = async (): Promise<void> => {
+      try {
+        const session: Record<string, unknown> = { audio_format: { encoding: "pcm_s16le", sample_rate: sampleRate } };
+        if (req.language) session.language = req.language;
+        if (req.delayMs !== undefined) session.target_streaming_delay_ms = req.delayMs;
+        if (req.phrases?.length) session.context_bias = req.phrases;
+        ws.send(JSON.stringify({ type: "session.update", session }));
+        for await (const chunk of req.audio) {
+          if (finished) return;
+          bytesSent += chunk.byteLength;
+          ws.send(JSON.stringify({ type: "input_audio.append", audio: Buffer.from(chunk).toString("base64") }));
+        }
+        if (finished) return;
+        ws.send(JSON.stringify({ type: "input_audio.end" }));
+        arm("after the audio ended");
+      } catch (e) {
+        push({ type: "error", message: `mistral transcribeStream: sending audio failed — ${e instanceof Error ? e.message : String(e)}` });
+      }
+    };
+
+    ws.onmessage = (ev) => {
+      let m: Record<string, any>;
+      try {
+        m = JSON.parse(String(ev.data));
+      } catch {
+        push({ type: "error", message: "mistral transcribeStream: server sent a message that is not JSON" });
+        return;
+      }
+      if (m.type === "session.created") {
+        clearTimeout(timer);
+        void pump();
+      } else if (m.type === "transcription.text.delta") {
+        if (typeof m.text === "string") push({ type: "delta", text: m.text });
+      } else if (m.type === "transcription.done") {
+        // Seconds Mistral billed when it says so; else what we actually sent (2 bytes/sample).
+        const reported = m.usage?.prompt_audio_seconds;
+        const seconds = typeof reported === "number" ? reported : bytesSent / (2 * sampleRate);
+        const usage = freshUsage({
+          provider: "mistral",
+          region: regionOfHost(baseUrl),
+          model: req.spec.model,
+          transport: "http",
+          capability: "transcribe",
+          inputTokens: typeof m.usage?.prompt_tokens === "number" ? m.usage.prompt_tokens : 0,
+          outputTokens: typeof m.usage?.completion_tokens === "number" ? m.usage.completion_tokens : 0,
+        });
+        const rate = getMediaPrice("mistral", req.spec.model)?.usd;
+        usage.costUsd = rate === undefined ? 0 : (seconds / 60) * rate;
+        usage.costBasis = rate === undefined ? "unpriced" : typeof reported === "number" ? "computed" : "estimated";
+        push({ type: "done", text: String(m.text ?? ""), usage, ...(typeof m.language === "string" ? { language: m.language } : {}) });
+      } else if (m.type === "error") {
+        push({ type: "error", message: `mistral transcribeStream: ${m.error?.message ?? "server error"}`, ...(m.error?.code !== undefined ? { code: String(m.error.code) } : {}) });
+      }
+    };
+    ws.onerror = (ev) => push({ type: "error", message: `mistral transcribeStream: connection error${(ev as { message?: string })?.message ? ` — ${(ev as { message?: string }).message}` : ""}` });
+    ws.onclose = (ev) => push({ type: "error", message: `mistral transcribeStream: connection closed (${ev?.code ?? "?"}${ev?.reason ? ` ${ev.reason}` : ""}) before the transcription finished` });
+
+    try {
+      for (;;) {
+        while (queue.length > 0) {
+          const ev = queue.shift()!;
+          yield ev;
+          if (ev.type !== "delta") return;
+        }
+        if (finished) return;
+        await new Promise<void>((resolve) => { wake = resolve; });
+      }
+    } finally {
+      clearTimeout(timer);
+      req.signal?.removeEventListener("abort", onAbort);
+      finished = true;
+      try { ws.close(1000); } catch { /* already closed */ }
+    }
   }
 
   // TTS (F083) — Voxtral TTS 3 via POST /audio/speech. Answers JSON { audio_data:
@@ -416,5 +542,5 @@ export function mistralAdapter(
     });
   }
 
-  return { ...base, ocr, moderate, embedding, transcribe, tts, image, batchSubmit, batchStatus, batchResults };
+  return { ...base, ocr, moderate, embedding, transcribe, transcribeStream, tts, image, batchSubmit, batchStatus, batchResults };
 }

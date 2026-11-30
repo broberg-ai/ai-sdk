@@ -267,6 +267,7 @@ input, throwing `ZodError` on a bad shape before any provider work happens.
 | `ai.translate` | `{ text, to, from? }` | `{ text, usage }` | `fast` (chat prompt-contract, free-form `to`/`from` e.g. "Danish"); or **DeepL EU** dedicated MT via `override:{provider:"deepl"}` (F032) — `to`/`from` must be DeepL codes ("DA", not "Danish") |
 | `ai.image` | `{ prompt, width?, height?, loras?, lora?, finetune?, finetuneStrength?, referenceImages?, seed?, outputFormat?, safetyTolerance?, retryOnBlack? }` | `{ url, usage }` | fal.ai (flux/schnell; flux-lora when loras given); **BFL EU** when `referenceImages` (flux-2-max) or `finetune` given |
 | `ai.animate` | `{ image?: string\|Uint8Array, prompt?, durationSec?, resolution? }` | `{ url, bytes?, mimeType?, usage }` | **Default since v0.75 (F092): BFL FLUX 3 Video, EU** — image→video AND text→video (no `image`), with sound, $0.15/s at hd (live 2026-11-18: 5 s clip $0.75, `usage.region:"eu"`). fal (Kling, US) via override; **Vertex EU** Veo via `override:{provider:"vertex"}` (F031, needs Veo access on the GCP project). The old default, Gemini-API Veo, was **shut down by Google 2026-10-22** |
+| `ai.transcribeStream` | `{ audio: AsyncIterable<Uint8Array> (PCM s16le), sampleRate?, language?, delayMs?, phrases?, timeoutMs?, signal?, override? }` | `AsyncIterable<{type:"delta",text} \| {type:"done",text,usage,language?} \| {type:"error",message,code?}>` | **Mistral Voxtral Realtime 3, EU** (`voxtral-mini-transcribe-realtime-3-0`, WebSocket, $0.008/min) — F086.1 |
 | `ai.trainStyle` | `{ images: string\|string[], isStyle?, triggerWord?, steps? }` | `{ loraUrl, configUrl, usage }` | fal flux-lora-fast-training (~$2) |
 | `ai.embedding` | `{ text: string \| string[] }` | `{ vectors, usage, model, dimensions }` | `embedding` |
 | `ai.transcribe` | `{ audio: string\|Uint8Array, language?, durationSec? }` | `{ text, usage }` | openai whisper-1; EU: Voxtral (mistral, auto-detect) or **Azure da-DK** via `override:{provider:"azure"}` (F029) |
@@ -275,6 +276,23 @@ input, throwing `ZodError` on a bad shape before any provider work happens.
 | `ai.batch.submit/status/results` | `{ requests: {customId, prompt}[] }` / `jobId` | `{ jobId, status }` / `BatchResultItem[] ({customId, text, usage?})` | Mistral batch (async, **50 %** of the live rate) |
 | `ai.podcast` | `{ script: {speaker,text}[], voices: {speaker→voiceId} }` | `{ audio, mimeType, usage }` | elevenlabs eleven_v3 (per-char) |
 | `ai.tts` | `{ text, voice, lang?, format? }` | `{ audio, mimeType, usage }` | elevenlabs eleven_multilingual_v2 (per-char); or Azure neural EU via `override:{provider:"azure"}` (F026) |
+
+**`ai.transcribeStream` — live speech-to-text (F086.1, v0.79.0).** Feed PCM (signed 16-bit little-endian, mono, default 16 kHz) as it is recorded, read text as it is spoken:
+
+```ts
+for await (const ev of ai.transcribeStream({ audio: micChunks, language: "da" })) {
+  if (ev.type === "delta") ui.append(ev.text);          // append-only, never corrected
+  if (ev.type === "done")  save(ev.text, ev.usage);     // whole text + billed usage (region "eu")
+  if (ev.type === "error") show(ev.message);            // ends the stream — never a silent hang
+}
+```
+
+- **Measured 2026-11-30** against `voxtral-mini-transcribe-realtime-3-0` (Mistral's docs page for the wire format is marked deprecated, so the format was measured, not read): `session.created` → `transcription.text.delta`* → `transcription.done {text, usage.prompt_audio_seconds}`; auth is a Bearer header on the upgrade request.
+- **English: works.** 5.5 s clip, 20 deltas, final text matched what was said. **Danish: works on the clip tested, with `language:"da"` and with auto-detect** — but that clip was synthetic macOS speech (voice Sara), not a human recording; do not read it as a word-error rate. Say so before promising Danish quality to a customer.
+- **Cost:** `usage.costUsd` = Mistral's reported `prompt_audio_seconds` ÷ 60 × $0.008 (`costBasis:"computed"`); if Mistral reports none, the seconds actually sent (`"estimated"`). Measured: a 5.54 s clip was billed as 5 s (cost $0.000667).
+- `usage.region` is `"eu"` (api.mistral.ai). No fallback route: the audio iterator is consumed as it is sent and cannot be replayed on another provider.
+- Failure always ends as an `error` event: server error, closed/reset connection, audio source that throws, no server message within `timeoutMs` (default 30 s) at connect or after the audio ended, caller `signal` abort.
+- Needs a runtime with a global `WebSocket` that accepts request headers (Bun — measured; Node 25 has one, **not measured here**). Browser-direct connections would need short-lived tokens and are not built.
 
 **`ai.image` on OpenAI gpt-image-1 (F033.3, v0.78.14)** — `ai.image({ prompt, width?, height?, outputFormat?, override:{ provider:"openai", model:"gpt-image-1" } })` → `{ url, usage }` (`url` is a `data:` URL; the model returns base64 only). Strong at prompt-following and in-image text. Cost: OpenAI's reported tokens priced per modality (text in $5 / image in $10 / image out $40 per 1M → `costBasis:"computed"`); without a usage block the $0.042 medium-1024 estimate (`"estimated"`). Rates are from OpenAI's price list, **not live-measured**. **GDPR: US-hosted — brand visuals only, never personal data, faces or likeness** (BFL EU for those). Needs `OPENAI_API_KEY`.
 
