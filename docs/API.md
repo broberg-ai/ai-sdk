@@ -586,6 +586,32 @@ as `voice`, or a raw Azure voice name.
 when a call passes no explicit `rate`; an explicit `rate` always wins. Cost is
 per-character and tracked like every other call.
 
+**Streaming speech — `ai.ttsStream` (F104.1, v0.81.0).** Audio chunks while Azure is still sending, so a live
+conversation can start playing before the sentence is complete. **Azure da-DK (EU) by default** — not the
+ElevenLabs default of `ai.tts`; ElevenLabs/Mistral throw `does not support ttsStream`.
+
+```ts
+for await (const ev of ai.ttsStream({ text, voice: "christel", format: "raw-16khz-16bit-mono-pcm" })) {
+  if (ev.type === "audio") socket.send(ev.chunk);                 // raw PCM s16le 16 kHz mono — no decode
+  if (ev.type === "done")  log(ev.mimeType, ev.bytes, ev.usage);  // usage.region "eu", cost per character like ai.tts
+  if (ev.type === "error") handle(ev.message);                    // ends the stream — never a silent hang
+}
+```
+
+- `format`: `raw-16khz-16bit-mono-pcm` (live wire), `raw-24khz-…`, `raw-48khz-…`, `riff-16khz-16bit-mono-pcm`
+  (WAV), or an Azure mp3 format (default `audio-24khz-48kbitrate-mono-mp3`). Anything else is refused with the list.
+  `mimeType` on `done` tells the truth per format (`audio/L16;rate=16000`, `audio/mpeg`, `audio/wav`) — `ai.tts` still
+  labels every answer `audio/mpeg`, even for a raw format.
+- Same voices, `pronunciations` (incl. `lang`), `rate` and SSML as `ai.tts` — one builder, so the streamed sentence is
+  byte-for-byte the sentence `ai.tts` would have returned whole. No word timings (batch route only).
+- **Measured 2026-11-30 (Azure, Sweden Central, christel + jeppe, raw 16 kHz PCM):** first chunk after **218–714 ms**,
+  whole sentence after **271–766 ms** (7–23 chunks) for 38 and 184 characters; the PCM is exactly as long as an independent
+  WAV of the same text (0 bytes difference). **Read this before expecting a big win:** Azure synthesises faster than real
+  time (a 13 s sentence is complete after 0.64 s), so streaming saves only the tail (about 0.05–0.3 s). The lever for a live
+  conversation is to start the next sentence immediately and play the chunks as they come, with your own pacing.
+- Failures (HTTP error, body dying midway, empty audio, throwing fetch, `signal` abort) end as an `error` event; chunks
+  already yielded are kept. One route, no fallback.
+
 **Pronunciation dictionary — `pronunciations` on `ai.tts` / `ai.podcast` (F051).** Each entry
 says how ONE word is read; the text on screen is never rewritten. One instruction per entry:
 

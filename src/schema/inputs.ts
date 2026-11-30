@@ -15,6 +15,7 @@ import type {
   EmbeddingResult,
   TranscribeResult,
   TranscribeStreamEvent,
+  TtsStreamEvent,
   OcrResult,
   ModerationResult,
   JudgeResult,
@@ -394,6 +395,23 @@ const pronunciationSchema = z.object({
   matchInCompounds: z.boolean().optional(),
 });
 
+// Streaming TTS (F104.1) — Azure only; audio chunks while Azure is still sending.
+export const ttsStreamInputSchema = z.object({
+  text: z.string().min(1),
+  voice: z.string(),
+  pronunciations: z.array(pronunciationSchema).max(L.pronunciations).optional(),
+  voiceFallback: z.string().optional(),
+  lang: z.string().optional(),
+  /** An Azure output format. Raw PCM for a live wire: "raw-16khz-16bit-mono-pcm". */
+  format: z.string().optional(),
+  rate: z.number().positive().optional(),
+  signal: z.instanceof(AbortSignal).optional(),
+  override: tierSpecSchema.partial().optional(),
+  purpose: z.string().optional(),
+  allowFloating: z.boolean().optional(),
+  labels: z.record(z.string(), z.string()).optional(),
+});
+
 export const podcastInputSchema = z.object({
   script: z.array(z.object({ speaker: z.string(), text: z.string() })).min(1).max(L.scriptLines),
   voices: z.record(z.string(), z.string()),
@@ -488,6 +506,7 @@ export type AnimateInput = z.infer<typeof animateInputSchema>;
 export type TrainStyleInput = z.infer<typeof trainStyleInputSchema>;
 export type EmbeddingInput = z.infer<typeof embeddingInputSchema>;
 export type TranscribeInput = z.infer<typeof transcribeInputSchema>;
+export type TtsStreamInput = z.infer<typeof ttsStreamInputSchema>;
 export type TranscribeStreamInput = z.infer<typeof transcribeStreamInputSchema>;
 export type OcrInput = z.infer<typeof ocrInputSchema>;
 export type ModerationInput = z.infer<typeof moderationInputSchema>;
@@ -523,6 +542,10 @@ export interface AiClient {
   /** F086.1 — live speech-to-text: send PCM s16le in as it is recorded, read text out as it is
    *  spoken. Mistral Voxtral Realtime (EU). Ends with a `done` (whole text + usage) or an `error`. */
   transcribeStream(input: TranscribeStreamInput): AsyncIterable<TranscribeStreamEvent>;
+  /** F104.1 — streaming speech synthesis: audio chunks while Azure is still sending, so a live
+   *  conversation can play the first audio before the sentence is finished. Azure da-DK (EU) by
+   *  default; `format:"raw-16khz-16bit-mono-pcm"` gives raw PCM s16le 16 kHz. */
+  ttsStream(input: TtsStreamInput): AsyncIterable<TtsStreamEvent>;
   /** OCR (F016.2) — document/image → structured markdown, billed per page. Mistral. */
   ocr(input: OcrInput): Promise<OcrResult>;
   /** Moderation (F016.4) — classify text against safety categories. Mistral. */

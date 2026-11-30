@@ -6,7 +6,7 @@
 import { freshUsage } from "../cost/usage.js";
 import { classifyRegionName, type Region } from "../cost/region.js";
 import { xmlEscape, applyPronunciations, assertPronunciations } from "./pronunciation.js";
-import type { ProviderAdapter, TtsRequest, PodcastResult, TranscribeRequest, TranscribeResult } from "../types.js";
+import type { ProviderAdapter, TtsRequest, TtsStreamRequest, TtsStreamEvent, PodcastResult, TranscribeRequest, TranscribeResult } from "../types.js";
 import { getMediaPrice } from "../cost/media-pricing.js";
 import { alignWordTimings, type AzureWordBoundary } from "./word-timings.js";
 import { readZipEntry, listZipEntries } from "./zip.js";
@@ -22,6 +22,19 @@ const DEFAULT_REGION = "westeurope";
 
 /** Default MP3 output (Azure's X-Microsoft-OutputFormat). */
 const DEFAULT_FORMAT = "audio-24khz-48kbitrate-mono-mp3";
+
+/** F104.1 — the Azure output formats `ttsStream` accepts, each with the MIME type of what it sends.
+ *  Raw PCM first: a live voice wire wants s16le with no decode step. `ai.tts` still labels every
+ *  answer `audio/mpeg`; the stream tells the truth per format. */
+export const AZURE_STREAM_FORMATS: Record<string, string> = {
+  "raw-16khz-16bit-mono-pcm": "audio/L16;rate=16000",
+  "raw-24khz-16bit-mono-pcm": "audio/L16;rate=24000",
+  "raw-48khz-16bit-mono-pcm": "audio/L16;rate=48000",
+  "riff-16khz-16bit-mono-pcm": "audio/wav",
+  "audio-16khz-32kbitrate-mono-mp3": "audio/mpeg",
+  "audio-24khz-48kbitrate-mono-mp3": "audio/mpeg",
+  "audio-48khz-192kbitrate-mono-mp3": "audio/mpeg",
+};
 
 /** Short language code → Azure STT locale. A full locale ("da-DK") passes through;
  *  omitted language defaults to da-DK (the EU-Danish use-case this was built for). */
@@ -244,6 +257,45 @@ export function azureAdapter(
     return { audio, mimeType: "audio/mpeg", ssml, usage: priceFor(req.text.length, req.spec.model) };
   }
 
+  // F104.1 — the real-time route, yielded chunk by chunk. SAME buildSsml and priceFor as `tts`, so
+  // a streamed sentence is exactly the sentence `ai.tts` would have returned whole. Every failure
+  // (bad format, bad pronunciation, HTTP error, dead body, abort) ends as an `error` event.
+  async function* ttsStream(req: TtsStreamRequest): AsyncIterable<TtsStreamEvent> {
+    try {
+      const format = req.format ?? DEFAULT_FORMAT;
+      const mimeType = AZURE_STREAM_FORMATS[format];
+      if (!mimeType) {
+        throw new Error(`azure ttsStream: format "${format}" is not one the stream supports — use ${Object.keys(AZURE_STREAM_FORMATS).join(", ")}`);
+      }
+      const ssml = buildSsml({ ...req, wordTimings: undefined });
+      const res = await fetchImpl(`https://${region()}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+        method: "POST",
+        headers: { "Ocp-Apim-Subscription-Key": key(), "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": format },
+        body: ssml,
+        signal: req.signal,
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(`azure ttsStream ${res.status}: ${body.slice(0, 300)}`);
+      }
+      if (!res.body) throw new Error("azure ttsStream: the response had no body");
+      const reader = res.body.getReader();
+      let bytes = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength > 0) {
+          bytes += value.byteLength;
+          yield { type: "audio", chunk: value };
+        }
+      }
+      if (bytes === 0) throw new Error("azure ttsStream: Azure answered 200 but sent no audio");
+      yield { type: "done", usage: priceFor(req.text.length, req.spec.model), format, mimeType, bytes };
+    } catch (e) {
+      yield { type: "error", message: req.signal?.aborted ? "azure ttsStream: aborted by the caller" : e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   /** F055 — TTS via BATCH synthesis, the only Azure route that reports word boundaries.
    *
    *  NOT the same call shape as the real-time route: submit → poll → fetch a ZIP.
@@ -440,5 +492,5 @@ export function azureAdapter(
     return result;
   }
 
-  return { name: "azure", tts, transcribe };
+  return { name: "azure", tts, ttsStream, transcribe };
 }

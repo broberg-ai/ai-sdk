@@ -31,6 +31,7 @@ import {
   embeddingInputSchema,
   transcribeInputSchema,
   transcribeStreamInputSchema,
+  ttsStreamInputSchema,
   ocrInputSchema,
   moderationInputSchema,
   judgeInputSchema,
@@ -51,6 +52,7 @@ import type {
   EmbeddingInput,
   TranscribeInput,
   TranscribeStreamInput,
+  TtsStreamInput,
   OcrInput,
   ModerationInput,
   JudgeInput,
@@ -62,6 +64,7 @@ import type {
   ChatResult,
   ChatStreamEvent,
   TranscribeStreamEvent,
+  TtsStreamEvent,
   ImageResult,
   AnimateResult,
   TrainStyleResult,
@@ -217,6 +220,8 @@ const TRANSCRIBE_MODEL_BY_PROVIDER: Record<string, string> = {
 };
 /** Live transcription route (F086.1) — Mistral Voxtral Realtime 3, EU, WebSocket. */
 const DEFAULT_TRANSCRIBE_STREAM_SPEC: TierSpec = { provider: "mistral", model: "voxtral-mini-transcribe-realtime-3-0", transport: "http" };
+/** Streaming speech route (F104.1) — Azure da-DK, EU. NOT the ElevenLabs default of `ai.tts`. */
+const DEFAULT_TTS_STREAM_SPEC: TierSpec = { provider: "azure", model: "neural", transport: "http" };
 /** Batch route (F016.1) — Mistral batch jobs (50% cost), cheap default model. */
 const DEFAULT_BATCH_SPEC: TierSpec = { provider: "mistral", model: "mistral-small-2603", transport: "http" }; // F077.4
 
@@ -238,6 +243,7 @@ export const ROUTED_SPECS: readonly TierSpec[] = [
   DEFAULT_VECTORIZE_SPEC,
   DEFAULT_PODCAST_SPEC,
   DEFAULT_TTS_SPEC,
+  DEFAULT_TTS_STREAM_SPEC,
   DEFAULT_BATCH_SPEC,
   DEFAULT_TRANSCRIBE_SPEC,
   DEFAULT_TRANSCRIBE_STREAM_SPEC,
@@ -714,6 +720,49 @@ export function createAI(config: AiConfig = {}): AiClient {
     }
   }
 
+  /** Streaming TTS (F104.1). One route, no fallback: chunks already yielded cannot be taken back.
+   *  Every failure ends as an error event. */
+  async function* ttsStreamImpl(input: TtsStreamInput): AsyncIterable<TtsStreamEvent> {
+    input = ttsStreamInputSchema.parse(input);
+    const { voiceId } = checkVoice(input.voice, { fallback: input.voiceFallback, throwIfUnavailable: true });
+    const spec = voiceRoute(DEFAULT_TTS_STREAM_SPEC, input.override, TTS_MODEL_BY_PROVIDER, "ttsStream");
+    const floating = checkPinning(spec, input.allowFloating);
+    await preflight(spec, input.text.length, 0); // BudgetExceededError propagates
+    const adapter = pickProvider(spec.provider);
+    if (!adapter.ttsStream) {
+      throw new Error(`createAI: provider "${spec.provider}" does not support ttsStream — streaming speech is Azure only (override:{ provider:"azure" })`);
+    }
+    const t0 = performance.now();
+    try {
+      for await (const ev of adapter.ttsStream({
+        text: input.text, voiceId, lang: input.lang, format: input.format, rate: input.rate,
+        pronunciations: input.pronunciations, signal: input.signal, spec,
+      })) {
+        if (ev.type === "done") {
+          enrich(ev.usage, "tts", undefined, input.purpose, performance.now() - t0, input.labels);
+          if (floating) ev.usage.floating = true;
+          await settle(ev.usage);
+          await report(ev.usage);
+        }
+        yield ev;
+        if (ev.type === "error") {
+          await reportFailure(
+            {
+              provider: spec.provider, model: spec.model, transport: spec.transport, capability: "tts",
+              ...(input.purpose ? { purpose: input.purpose } : {}),
+              ...(Object.keys({ ...cfg.labels, ...input.labels }).length ? { labels: { ...cfg.labels, ...input.labels } } : {}),
+              latencyMs: Math.round(performance.now() - t0),
+            },
+            new Error(ev.message),
+          );
+          return;
+        }
+      }
+    } catch (e) {
+      yield { type: "error", message: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   const client: AiClient = {
     async chat(input: ChatInput): Promise<ChatResult> {
       input = chatInputSchema.parse(input);
@@ -1151,6 +1200,7 @@ export function createAI(config: AiConfig = {}): AiClient {
     },
 
     transcribeStream: transcribeStreamImpl,
+    ttsStream: ttsStreamImpl,
 
     batch: {
       async submit(input: { requests: BatchRequestItem[]; override?: TierSpec }): Promise<BatchJob> {

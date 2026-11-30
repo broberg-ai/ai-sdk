@@ -465,6 +465,12 @@ export interface TranscribeStreamRequest {
   spec: TierSpec;
 }
 
+/** F104.1 — what `ai.ttsStream` yields: audio as it arrives, then one `done`, or an `error` that ends it. */
+export type TtsStreamEvent =
+  | { type: "audio"; chunk: Uint8Array }
+  | { type: "done"; usage: Usage; format: string; mimeType: string; bytes: number }
+  | { type: "error"; message: string };
+
 export interface TranscribeResult {
   text: string;
   /** Word-level timing — present only when "word" timestamps were requested. */
@@ -637,6 +643,9 @@ import type { Pronunciation } from "./providers/pronunciation.js";
 import type { AlignedWordTimings } from "./providers/word-timings.js";
 export type { Pronunciation } from "./providers/pronunciation.js";
 
+/** F104.1 — a `tts` request without word timings (those need the batch route), abortable. */
+export type TtsStreamRequest = Omit<TtsRequest, "wordTimings"> & { signal?: AbortSignal };
+
 export interface TtsRequest {
   text: string;
   voiceId: string;
@@ -728,6 +737,9 @@ export interface ProviderAdapter {
   dialogue?(req: DialogueRequest): Promise<PodcastResult>;
   /** Single-voice TTS (F020.4) → audio. ElevenLabs. */
   tts?(req: TtsRequest): Promise<PodcastResult>;
+  /** F104.1 — the same synthesis as `tts`, yielded as chunks while the provider is still sending.
+   *  Azure only. */
+  ttsStream?(req: TtsStreamRequest): AsyncIterable<TtsStreamEvent>;
   /** Batch (F016.1) — async chat-request processing at 50% cost. Mistral. */
   batchSubmit?(req: { items: BatchRequestItem[]; spec: TierSpec }): Promise<BatchJob>;
   batchStatus?(req: { jobId: string; spec: TierSpec }): Promise<BatchJob>;

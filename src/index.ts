@@ -232,6 +232,8 @@ export type {
   TranscribeRequest,
   TranscribeResult,
   TranscribeStreamEvent,
+  TtsStreamEvent,
+  TtsStreamRequest,
   TranscribeStreamRequest,
   TranscriptCorrection,
   OcrRequest,
