@@ -201,9 +201,11 @@ export function azureAdapter(
       xmlEscape(req.text),
       req.pronunciations,
       (p, matched) =>
-        p.ipa !== undefined
-          ? `<phoneme alphabet='ipa' ph='${xmlEscape(p.ipa)}'>${matched}</phoneme>`
-          : `<sub alias='${xmlEscape(p.alias!)}'>${matched}</sub>`,
+        p.lang !== undefined
+          ? `<lang xml:lang='${xmlEscape(p.lang)}'>${matched}</lang>` // F051.2 — validated BCP-47 AND escaped
+          : p.ipa !== undefined
+            ? `<phoneme alphabet='ipa' ph='${xmlEscape(p.ipa)}'>${matched}</phoneme>`
+            : `<sub alias='${xmlEscape(p.alias!)}'>${matched}</sub>`,
       xmlEscape,
     );
     // Speaking rate via SSML <prosody>: a multiplier of the default (1 = normal,

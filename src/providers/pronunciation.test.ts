@@ -247,3 +247,59 @@ describe("F051.4 — pronunciations on dialogue", () => {
     await expect(sent([{ word: "native", ipa: "ˈneɪtɪv" }])).rejects.toThrow(/needs SSML/);
   });
 });
+
+// ── F051.2 — whole-word `lang` (owner chose it 2026-11-30 after listening) ───────────────
+describe("F051.2 lang — read the whole word with another language's voice", () => {
+  test("Azure wraps the whole word in <lang xml:lang>, and the rest of the text is untouched", async () => {
+    const a = azureSpy();
+    await a.adapter.tts!({
+      text: "Jeg har stylet forsiden", voiceId: "christel", spec,
+      pronunciations: [{ word: "stylet", lang: "en-US" }],
+    } as never);
+    expect(a.sent[0]).toContain("Jeg har <lang xml:lang='en-US'>stylet</lang> forsiden");
+  });
+
+  test("NEGATIVE CONTROL: a valid BCP-47 code goes through unchanged (the check is not 'refuse everything')", async () => {
+    for (const code of ["en", "en-US", "da-DK", "zh-Hans-CN"]) {
+      const a = azureSpy();
+      await a.adapter.tts!({ text: "x ord", voiceId: "christel", spec, pronunciations: [{ word: "ord", lang: code }] } as never);
+      expect(a.sent[0]).toContain(`<lang xml:lang='${code}'>ord</lang>`);
+    }
+  });
+
+  test("markup planted in lang never reaches the SSML — refused loudly, naming the word", async () => {
+    const a = azureSpy();
+    await expect(
+      a.adapter.tts!({ text: "stylet", voiceId: "christel", spec, pronunciations: [{ word: "stylet", lang: `en-US' onload='evil` }] } as never),
+    ).rejects.toThrow(/"stylet" has lang .* not a BCP-47/);
+    expect(a.sent).toHaveLength(0); // nothing left the adapter
+    for (const bad of ["", " en-US", "en_US", "<x>", "en-US\"", "e", "en--US"]) {
+      expect(() => assertPronunciations([{ word: "w", lang: bad }], "azure")).toThrow(/not a BCP-47/);
+    }
+  });
+
+  test("lang together with alias or ipa is refused — one instruction per entry", () => {
+    expect(() => assertPronunciations([{ word: "stylet", lang: "en-US", alias: "stajlet" }], "azure")).toThrow(/"stylet" sets lang together with alias/);
+    expect(() => assertPronunciations([{ word: "stylet", lang: "en-US", ipa: "x" }], "azure")).toThrow(/sets lang together with ipa/);
+  });
+
+  test("an entry with none of alias, ipa, lang is still refused", () => {
+    expect(() => assertPronunciations([{ word: "webhook" }], "azure")).toThrow(/neither alias nor ipa/);
+  });
+
+  test("ElevenLabs THROWS on lang, naming the word — never skipped", async () => {
+    const f = (async () => new Response(audio, { status: 200 })) as unknown as typeof fetch;
+    const a = elevenlabsAdapter({ apiKey: "k", fetch: f });
+    await expect(
+      a.tts!({ text: "stylet", voiceId: "v", spec: { provider: "elevenlabs", model: "eleven_multilingual_v2", transport: "http" }, pronunciations: [{ word: "stylet", lang: "en-US" }] } as never),
+    ).rejects.toThrow(/"stylet" uses lang/);
+  });
+
+  test("Mistral THROWS on lang too", async () => {
+    const { mistralAdapter } = await import("./mistral.js");
+    const f = (async () => new Response("{}", { status: 200 })) as unknown as typeof fetch;
+    await expect(
+      mistralAdapter({ apiKey: "k", fetch: f }).tts!({ text: "stylet", voice: "voice_x", spec: { provider: "mistral", model: "voxtral-mini-tts-3-0", transport: "http" }, pronunciations: [{ word: "stylet", lang: "en-US" }] } as never),
+    ).rejects.toThrow(/"stylet" uses lang/);
+  });
+});

@@ -361,6 +361,12 @@ export function mistralAdapter(
     }
     assertPronunciations(req.pronunciations, "mistral");
     for (const p of req.pronunciations ?? []) {
+      if (p.lang !== undefined) {
+        throw new Error(
+          `mistral tts: pronunciation "${p.word}" uses lang, which Voxtral cannot switch inside an utterance — ` +
+            `use { alias } here, or route this call to azure.`,
+        );
+      }
       if (p.ipa !== undefined) {
         throw new Error(
           `mistral tts: pronunciation "${p.word}" uses ipa, which this adapter does not map to Voxtral's phoneme_hints yet — ` +

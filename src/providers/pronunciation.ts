@@ -49,9 +49,28 @@ export interface Pronunciation {
    *  (it THROWS rather than silently skipping). See the type doc above before reaching
    *  for this on a foreign word. */
   ipa?: string;
-  /** Reserved for a future per-entry language switch; carried but not yet emitted. */
+  /** F051.2 — read the WHOLE word with another language's engine: Azure
+   *  `<lang xml:lang="en-US">word</lang>`. A BCP-47 code ("en-US"). Alone — never together
+   *  with `alias` or `ipa`. ElevenLabs and Mistral cannot switch language inside an
+   *  utterance and THROW on it.
+   *
+   *  **Measured by ear 2026-11-30 (Christian, da-DK voices, one clip per case) — when to use it:**
+   *  - `stylet`, `stylede` (English stem + Danish ending): right on **christel**, NOT right on
+   *    **jeppe** in any variant tried.
+   *  - `loopet`, `browseren`: whole-word `lang` is right on **jeppe**, but WRONG on **christel**
+   *    (plain text is right for both).
+   *  - `styling`, `compacting` (pure English words): plain text is already right on both.
+   *  So there is no setting that is right for every voice and every word: choose it PER WORD
+   *  and PER VOICE, and leave a word out when plain text already sounds right. There is NO
+   *  stem/ending split (`<lang>style</lang>t`) — it was not right for either voice.
+   *  A dated measurement of two voices, not a property of Azure: it may have moved. */
   lang?: string;
 }
+
+/** BCP-47 language tag as used in SSML `xml:lang` ("en-US", "da-DK", "en"). Deliberately
+ *  strict — letters/digits and single hyphens only — so nothing that is not a tag can ever
+ *  reach an attribute value. The renderer escapes it as well; this is the first of two doors. */
+const BCP47 = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 
 /** XML-escape. Exported so the adapters escape text and attribute values with the SAME
  *  function — two escapers would eventually disagree, and the disagreement would be a
@@ -79,6 +98,23 @@ export function assertPronunciations(list: Pronunciation[] | undefined, provider
     if (!p.word.trim()) {
       throw new Error(`${provider} adapter: a pronunciation entry has an empty "word".`);
     }
+    if (p.lang !== undefined) {
+      // F051.2 — `lang` is its own instruction. Mixing it with alias/ipa would pick one in
+      // silence, the same success-shaped non-answer the alias+ipa rule below refuses.
+      if (p.alias !== undefined || p.ipa !== undefined) {
+        throw new Error(
+          `${provider} adapter: pronunciation "${p.word}" sets lang together with ${p.alias !== undefined ? "alias" : "ipa"}. ` +
+            `lang reads the whole word with another language's voice; alias/ipa say it differently. Pick one.`,
+        );
+      }
+      if (!BCP47.test(p.lang)) {
+        throw new Error(
+          `${provider} adapter: pronunciation "${p.word}" has lang ${JSON.stringify(p.lang)}, which is not a BCP-47 ` +
+            `language tag (e.g. "en-US"). Refused rather than written into the SSML.`,
+        );
+      }
+      continue;
+    }
     if (p.alias !== undefined && p.ipa !== undefined) {
       throw new Error(
         `${provider} adapter: pronunciation "${p.word}" sets BOTH alias and ipa. ` +
@@ -88,7 +124,7 @@ export function assertPronunciations(list: Pronunciation[] | undefined, provider
     }
     if (p.alias === undefined && p.ipa === undefined) {
       throw new Error(
-        `${provider} adapter: pronunciation "${p.word}" sets neither alias nor ipa, ` +
+        `${provider} adapter: pronunciation "${p.word}" sets neither alias nor ipa (nor lang), ` +
           `so there is nothing to say instead.`,
       );
     }

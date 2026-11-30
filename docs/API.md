@@ -586,6 +586,30 @@ as `voice`, or a raw Azure voice name.
 when a call passes no explicit `rate`; an explicit `rate` always wins. Cost is
 per-character and tracked like every other call.
 
+**Pronunciation dictionary — `pronunciations` on `ai.tts` / `ai.podcast` (F051).** Each entry
+says how ONE word is read; the text on screen is never rewritten. One instruction per entry:
+
+| field | what it does | Azure | ElevenLabs / Mistral |
+|---|---|---|---|
+| `{ word, alias }` | say it differently ("A I") | `<sub alias>` | plain substitution |
+| `{ word, ipa }` | say it in phonemes | `<phoneme>` | **throws** |
+| `{ word, lang: "en-US" }` (F051.2) | read the whole word with another language's voice | `<lang xml:lang>` | **throws** |
+
+`lang` is a BCP-47 tag, validated and XML-escaped; anything else is refused with the word named.
+`alias` + `ipa`, `lang` + either, or none of the three on one entry is refused.
+
+**When `lang` helps — measured by ear 2026-11-30 (Christian, da-DK voices, English words in Danish
+text; two voices on one date, not a property of Azure):**
+
+| word | plain text | `lang: "en-US"` |
+|---|---|---|
+| *stylet*, *stylede* | wrong on both voices | right on **christel**; not right on **jeppe** |
+| *loopet*, *browseren* | right on both | right on jeppe, **wrong on christel** |
+| *styling*, *compacting* | right on both | right on both |
+
+So choose it **per word and per voice**, and leave a word out when plain text already sounds right.
+There is no stem/ending split (`<lang>style</lang>t`): it was not right for either voice.
+
 ### FLUX 3 Image + Klein in the EU — `ai.image` via BFL (F079.3, v0.73+)
 
 ```ts

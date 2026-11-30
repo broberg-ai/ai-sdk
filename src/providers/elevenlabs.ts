@@ -39,6 +39,12 @@ export interface ElevenLabsVoice {
 function ttsText(req: { text: string; pronunciations?: Pronunciation[] }): string {
   assertPronunciations(req.pronunciations, "elevenlabs");
   for (const p of req.pronunciations ?? []) {
+    if (p.lang !== undefined) {
+      throw new Error(
+        `elevenlabs adapter: pronunciation "${p.word}" uses lang, which switches the speech engine inside the ` +
+          `utterance — ElevenLabs cannot. Use { alias } here, or route this call to azure.`,
+      );
+    }
     if (p.ipa !== undefined) {
       throw new Error(
         `elevenlabs adapter: pronunciation "${p.word}" uses ipa, which needs SSML — ` +
