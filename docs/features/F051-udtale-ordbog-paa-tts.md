@@ -229,3 +229,32 @@ der taler med Azure. Ingen overlapning at genbruge; ingen ny pakke at bygge.
 
 Skulle cms senere ville dele deres stamme-ordliste med andre repoer, hører DEN hjemme
 i `@broberg/speech-dictionary` — ikke her. Grænsen er den samme som i selve designet.
+
+
+## LYTTEDOM — Christian, 30. november 2026 (målt af et menneske, ikke af os)
+
+Varianter: **A** = ren tekst, **B** = hele ordet i `[en:…]`, **C** = kun stammen i `[en:…]`
+(for rene engelske ord, ord 3 og 4, er B og C ens). Ord 1–6 = *stylet, stylede, styling,
+compacting, loopet, browseren*. Christian nævnte kun de varianter, der lød rigtige.
+
+| Ord | Jeppe (rigtigt) | Christel (rigtigt) |
+|---|---|---|
+| 1 stylet | ingen variant | B |
+| 2 stylede | ingen variant | B |
+| 3 styling | A, B, C | A, B, C |
+| 4 compacting | A, B, C | A, B, C |
+| 5 loopet | A, B | A |
+| 6 browseren | A, B | A |
+
+**Læsning (antagelser står i tabellen: «ikke nævnt» er læst som «ikke rigtig», og Jeppes
+«ikke 1 og 2» er læst som «ingen variant»; ikke bekræftet ord for ord):**
+
+- **C (stamme/endelse, den variant planen byggede) er ikke rigtig for nogen stemme på de
+  bøjede ord.** Sprogskift midt i et ord vinder ingen steder.
+- **A (ren tekst) er rigtig for begge stemmer på ord 3–6.** Hele den engelske bøjningsklasse
+  der skulle løses, udtales allerede korrekt uden markering — undtagen *stylet* og *stylede*.
+- **B (hele ordet) er rigtig for Christel på ord 1–2, men forkert for hende på ord 5–6; for
+  Jeppe er det omvendt.** Der findes altså ingen variant der er rigtig for begge stemmer
+  på alle ord, så en standard kan ikke vælges.
+- Ikke målt: om et `alias` (F051.1, fx «stajlet») retter *stylet*/*stylede* — det kan afprøves
+  uden ny kode.
