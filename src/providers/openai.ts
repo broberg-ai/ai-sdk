@@ -9,10 +9,12 @@ import type {
   ProviderAdapter,
   EmbeddingRequest,
   EmbeddingResult,
+  ImageRequest,
+  ImageResult,
   TranscribeRequest,
   TranscribeResult,
 } from "../types.js";
-import { getMediaPrice } from "../cost/media-pricing.js";
+import { getMediaPrice, GPT_IMAGE_1_TOKEN_USD_PER_M } from "../cost/media-pricing.js";
 import { env } from "../env.js";
 
 export function openaiAdapter(
@@ -106,5 +108,61 @@ export function openaiAdapter(
     return result;
   }
 
-  return { ...base, embedding, transcribe };
+  // F033.3 — gpt-image-1 via POST /images/generations. The model always answers with
+  // base64 (no hosted URL), so it comes back as a data: URL like gemini. US-hosted:
+  // brand visuals only, never personal data.
+  async function image(req: ImageRequest): Promise<ImageResult> {
+    const apiKey = config.apiKey ?? env().OPENAI_API_KEY;
+    if (!apiKey) throw new Error("openai adapter: API key not set (env OPENAI_API_KEY)");
+    const body: Record<string, unknown> = { model: req.spec.model, prompt: req.prompt, n: 1 };
+    if (req.width && req.height) body.size = `${req.width}x${req.height}`;
+    if (req.outputFormat) body.output_format = req.outputFormat;
+    const res = await httpTransport({
+      spec: req.spec,
+      fetch: config.fetch,
+      http: {
+        url: `${baseUrl}/images/generations`,
+        headers: { "content-type": "application/json", Authorization: `Bearer ${apiKey}` },
+        body,
+      },
+    });
+    if (!res.ok) throw new Error(`openai image ${res.status}: ${errorBody(res.json, res.text)}`);
+    const data = res.json as {
+      data?: { b64_json?: string }[];
+      output_format?: string;
+      usage?: {
+        input_tokens?: number;
+        output_tokens?: number;
+        input_tokens_details?: { text_tokens?: number; image_tokens?: number };
+      };
+    };
+    const b64 = data.data?.[0]?.b64_json;
+    if (!b64) throw new Error("openai image: response contained no image data");
+    const format = data.output_format ?? req.outputFormat ?? "png";
+    const url = `data:image/${format};base64,${b64}`;
+    const usage = freshUsage({
+      provider: "openai",
+      model: req.spec.model,
+      transport: "http",
+      capability: "image",
+      inputTokens: data.usage?.input_tokens ?? 0,
+      outputTokens: data.usage?.output_tokens ?? 0,
+    });
+    const listPrice = getMediaPrice("openai", req.spec.model)?.usd;
+    const d = data.usage?.input_tokens_details;
+    if (data.usage?.output_tokens !== undefined && d) {
+      // Ground truth: OpenAI reports the tokens it billed; price them per modality.
+      const r = GPT_IMAGE_1_TOKEN_USD_PER_M;
+      usage.costUsd =
+        ((d.text_tokens ?? 0) * r.textIn + (d.image_tokens ?? 0) * r.imageIn + data.usage.output_tokens * r.imageOut) /
+        1_000_000;
+      usage.costBasis = "computed";
+    } else {
+      usage.costUsd = listPrice ?? 0;
+      if (listPrice !== undefined) usage.costBasis = "estimated";
+    }
+    return { url, usage };
+  }
+
+  return { ...base, embedding, transcribe, image };
 }

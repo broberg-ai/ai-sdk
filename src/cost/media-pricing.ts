@@ -162,6 +162,10 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
 
   // Speech IN — billed per audio-minute.
   "azure:stt": { unit: "per_min", usd: 0.006, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "prices.azure.com retail API, westeurope — Fast Transcription $0.36/hour; the adapter calls transcriptions:transcribe (fast). $1/h was the real-time rate we do not use" },
+  // F033.3 — gpt-image-1. Fallback per-image = medium quality, 1024x1024 (OpenAI list
+  // $0.042); the adapter normally prices the REPORTED tokens instead (rates below).
+  // From OpenAI's published price list — NOT live-measured (no call made yet).
+  "openai:gpt-image-1": { unit: "per_image", usd: 0.042, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "openai.com/api/pricing — gpt-image-1 medium 1024x1024; not live-measured" },
   "openai:whisper-1": { unit: "per_min", usd: 0.006, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "openai.com/api/pricing — Whisper" },
   "mistral:voxtral-mini-latest": { unit: "per_min", usd: 0.003, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "docs.mistral.ai/models/voxtral-mini-transcribe-26-02 — alias of voxtral-mini-2602, $0.003/min" },
   "mistral:voxtral-mini-2507": { unit: "per_min", usd: 0.002, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "mistral.ai/pricing — Voxtral; deprecated 2026-02-27, docs no longer show a price (NOT re-verifiable 2026-10-11)" },
@@ -215,3 +219,6 @@ export function mediaUnitCounts(): Record<MediaUnit, number> {
   for (const p of Object.values(MEDIA_PRICING)) counts[p.unit]++;
   return counts;
 }
+
+/** F033.3 — gpt-image-1 token rates, USD per 1M tokens (openai.com/api/pricing; not live-measured). */
+export const GPT_IMAGE_1_TOKEN_USD_PER_M = { textIn: 5, imageIn: 10, imageOut: 40 } as const;
