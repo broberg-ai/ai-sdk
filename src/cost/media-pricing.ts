@@ -162,6 +162,9 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
   "deepl:translate": { unit: "per_1k_chars", usd: 0.0217, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "deepl.com/pro-api — ESTIMATE, conflicting tier reports; verify before a budget decision" },
 
   // Speech IN — billed per audio-minute.
+  // F105.1 — Speech real-time STT (the stream route): "S1 Speech To Text" $1.00/hour in Sweden Central
+  // (Azure Retail Prices API, read 2026-11-30, effective 2026-02-01). The batch/fast row below is cheaper.
+  "azure:stt-stream": { unit: "per_min", usd: 1 / 60, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "prices.azure.com retail API, Sweden Central — S1 Speech To Text $1.00/hour, read 2026-11-30" },
   "azure:stt": { unit: "per_min", usd: 0.006, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "prices.azure.com retail API, westeurope — Fast Transcription $0.36/hour; the adapter calls transcriptions:transcribe (fast). $1/h was the real-time rate we do not use" },
   // F033.3 — gpt-image-1. Fallback per-image = medium quality, 1024x1024 (OpenAI list
   // $0.042); the adapter normally prices the REPORTED tokens instead (rates below).

@@ -51,7 +51,8 @@ const MISTRAL_TTS_MIME: Record<string, string> = {
 
 /** The slice of WebSocket the realtime adapter uses — injectable so tests need no network. */
 export interface WebSocketLike {
-  send(data: string): void;
+  send(data: string | Uint8Array): void;
+  binaryType?: string;
   close(code?: number, reason?: string): void;
   onopen: ((ev: unknown) => void) | null;
   onmessage: ((ev: { data: unknown }) => void) | null;
@@ -242,6 +243,9 @@ export function mistralAdapter(
   // input_audio.end. Auth is a Bearer header on the upgrade request.
   async function* transcribeStream(req: TranscribeStreamRequest): AsyncIterable<TranscribeStreamEvent> {
     const apiKey = key();
+    if (req.language && !/^[a-z]{2}$/.test(req.language)) {
+      throw new Error(`mistral transcribeStream: language "${req.language}" — Voxtral Realtime takes a two-letter ISO 639-1 code (e.g. "da")`);
+    }
     const sampleRate = req.sampleRate ?? REALTIME_DEFAULT_RATE;
     const timeoutMs = req.timeoutMs ?? REALTIME_DEFAULT_TIMEOUT_MS;
     const wsUrl = `${baseUrl.replace(/^http/, "ws")}/audio/transcriptions/realtime?model=${encodeURIComponent(req.spec.model)}`;

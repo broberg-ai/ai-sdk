@@ -304,7 +304,7 @@ export const transcribeStreamInputSchema = z.object({
     "audio must be an AsyncIterable<Uint8Array> of PCM s16le chunks",
   ),
   sampleRate: z.number().int().positive().optional(),
-  language: z.string().regex(/^[a-z]{2}$/, "language is a two-letter ISO 639-1 code").optional(),
+  language: z.string().regex(/^[a-z]{2}(-[A-Za-z0-9]{2,8})*$/, "language is an ISO 639-1 code (\"da\") or a BCP-47 locale (\"da-DK\")").optional(),
   delayMs: z.number().int().positive().optional(),
   phrases: z.array(z.string()).max(L.phrases).optional(),
   timeoutMs: z.number().int().positive().optional(),

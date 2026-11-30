@@ -220,6 +220,11 @@ const TRANSCRIBE_MODEL_BY_PROVIDER: Record<string, string> = {
 };
 /** Live transcription route (F086.1) — Mistral Voxtral Realtime 3, EU, WebSocket. */
 const DEFAULT_TRANSCRIBE_STREAM_SPEC: TierSpec = { provider: "mistral", model: "voxtral-mini-transcribe-realtime-3-0", transport: "http" };
+/** The model each streaming-STT provider is booked as when an override names only the provider (F105.1). */
+const TRANSCRIBE_STREAM_MODEL_BY_PROVIDER: Record<string, string> = {
+  mistral: DEFAULT_TRANSCRIBE_STREAM_SPEC.model,
+  azure: "continuous-recognition",
+};
 /** Streaming speech route (F104.1) — Azure da-DK, EU. NOT the ElevenLabs default of `ai.tts`. */
 const DEFAULT_TTS_STREAM_SPEC: TierSpec = { provider: "azure", model: "neural", transport: "http" };
 /** Batch route (F016.1) — Mistral batch jobs (50% cost), cheap default model. */
@@ -676,7 +681,7 @@ export function createAI(config: AiConfig = {}): AiClient {
    *  it is sent, so a second route could not replay it. Every failure ends as an error event. */
   async function* transcribeStreamImpl(input: TranscribeStreamInput): AsyncIterable<TranscribeStreamEvent> {
     input = transcribeStreamInputSchema.parse(input);
-    const spec = withOverride(DEFAULT_TRANSCRIBE_STREAM_SPEC, input.override, "transcribeStream");
+    const spec = voiceRoute(DEFAULT_TRANSCRIBE_STREAM_SPEC, input.override, TRANSCRIBE_STREAM_MODEL_BY_PROVIDER, "transcribeStream"); // speech: routed by provider, the adapter never sends spec.model
     const floating = checkPinning(spec, input.allowFloating);
     await preflight(spec, 0, 0); // BudgetExceededError propagates
     const adapter = pickProvider(spec.provider);

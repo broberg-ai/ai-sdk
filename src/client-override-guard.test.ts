@@ -64,7 +64,7 @@ test("the unguarded merges are the speech ones, and each states a reason", () =>
 
   // Exactly the speech capabilities measured to not send spec.model to the provider (F104.1: the
   // Azure stream routes by VOICE like `tts` — the adapter never sends spec.model).
-  expect(named).toEqual(["podcast", "transcribe", "tts", "tts_stream"]);
+  expect(named).toEqual(["podcast", "transcribe", "transcribe_stream", "tts", "tts_stream"]);
   // Every one carries a real reason, not an empty string kept to satisfy the signature.
   for (const m of calls) expect(m[2]!.length).toBeGreaterThan(20);
 });

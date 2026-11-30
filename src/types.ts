@@ -444,6 +444,10 @@ export interface TranscribeRequest {
  *  text); `done` carries the whole text and the billed usage; an `error` ends the stream. */
 export type TranscribeStreamEvent =
   | { type: "delta"; text: string }
+  /** F105.1 — Azure only: the speaker is still mid-phrase and this is the CURRENT best reading of it.
+   *  Each `partial` REPLACES the previous one (it is volatile and may change); the same words arrive
+   *  for good as a `delta` once the phrase is final. Consumers that only want settled text ignore it. */
+  | { type: "partial"; text: string }
   | { type: "done"; text: string; usage: Usage; language?: string }
   | { type: "error"; message: string; code?: string };
 

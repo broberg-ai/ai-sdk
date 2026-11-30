@@ -6,7 +6,8 @@
 import { freshUsage } from "../cost/usage.js";
 import { classifyRegionName, type Region } from "../cost/region.js";
 import { xmlEscape, applyPronunciations, assertPronunciations } from "./pronunciation.js";
-import type { ProviderAdapter, TtsRequest, TtsStreamRequest, TtsStreamEvent, PodcastResult, TranscribeRequest, TranscribeResult } from "../types.js";
+import type { ProviderAdapter, TtsRequest, TtsStreamRequest, TtsStreamEvent, PodcastResult, TranscribeRequest, TranscribeResult, TranscribeStreamRequest, TranscribeStreamEvent } from "../types.js";
+import type { WebSocketCtor } from "./mistral.js";
 import { getMediaPrice } from "../cost/media-pricing.js";
 import { alignWordTimings, type AzureWordBoundary } from "./word-timings.js";
 import { readZipEntry, listZipEntries } from "./zip.js";
@@ -22,6 +23,12 @@ const DEFAULT_REGION = "westeurope";
 
 /** Default MP3 output (Azure's X-Microsoft-OutputFormat). */
 const DEFAULT_FORMAT = "audio-24khz-48kbitrate-mono-mp3";
+
+/** F105.1 — two-letter code → the locale Azure's recogniser needs. Others must pass a BCP-47 locale. */
+const AZURE_STT_LOCALE: Record<string, string> = { da: "da-DK", en: "en-US", de: "de-DE", sv: "sv-SE", nb: "nb-NO", no: "nb-NO", fr: "fr-FR", es: "es-ES", nl: "nl-NL", fi: "fi-FI" };
+const AZURE_STT_RATE = 16000;
+const AZURE_STT_DEFAULT_TIMEOUT_MS = 30000;
+const AZURE_STT_FRAME = 16000; // bytes per audio frame (0.5 s) — large chunks from the caller are split
 
 /** F104.1 — the Azure output formats `ttsStream` accepts, each with the MIME type of what it sends.
  *  Raw PCM first: a live voice wire wants s16le with no decode step. `ai.tts` still labels every
@@ -113,6 +120,8 @@ export function azureAdapter(
     region?: string;
     fetch?: typeof fetch;
     pricePer1kChars?: number;
+    /** F105.1 — injectable WebSocket for the streaming STT route (tests); default the global one. */
+    webSocket?: WebSocketCtor;
     /** USD per audio-minute for transcribe (overrides AZURE_STT_PRICE_PER_MIN). */
     sttPricePerMin?: number;
     /** STT base URL override (e.g. a resource custom domain). */
@@ -255,6 +264,162 @@ export function azureAdapter(
     }
     const audio = new Uint8Array(await res.arrayBuffer());
     return { audio, mimeType: "audio/mpeg", ssml, usage: priceFor(req.text.length, req.spec.model) };
+  }
+
+  // F105.1 — streaming speech-to-text over Azure's Speech WebSocket (continuous recognition).
+  // Wire format MEASURED 2026-11-30 against Azure Sweden Central with a Danish clip (no speech.config needed):
+  //  - upgrade: wss://<region>.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1
+  //    ?language=da-DK&format=simple, header Ocp-Apim-Subscription-Key. A bad key or locale is refused AT the
+  //    upgrade (no HTTP detail in the browser-style API: close 1002 "Expected 101").
+  //  - client frames are BINARY: 2-byte big-endian header length + "Path: audio\r\nX-RequestId: …\r\nX-Timestamp: …\r\n"
+  //    (+ "Content-Type: audio/x-wav" on the first frame, whose body starts with a 44-byte WAV header) + PCM.
+  //    An audio frame with an EMPTY body ends the audio.
+  //  - server frames are text: HTTP-style headers WITHOUT a space after the colon ("X-RequestId:…\r\nPath:speech.phrase
+  //    \r\nContent-Type:application/json; charset=utf-8\r\n\r\n") then a JSON body. Paths: turn.start,
+  //    speech.startDetected, speech.hypothesis {"Text":…} (volatile, lower-case, no punctuation), speech.phrase
+  //    {"RecognitionStatus":"Success","DisplayText":"Hej, …"} per utterance (several per stream when the speaker
+  //    pauses), speech.endDetected, then {"RecognitionStatus":"EndOfDictation"} and turn.end {}.
+  //    Silence only gives "InitialSilenceTimeout" with an empty DisplayText. (My first probe printed only the
+  //    bodies and I wrote "bare JSON" — Node exposed it; Bun's first probe never ran the adapter.)
+  // Events: hypothesis → `partial` (REPLACES the last), final → `delta` (append-only, joined with a space),
+  // EndOfDictation → `done`. Every failure ends as an `error` event.
+  async function* transcribeStream(req: TranscribeStreamRequest): AsyncIterable<TranscribeStreamEvent> {
+    const events: TranscribeStreamEvent[] = [];
+    let wake: (() => void) | undefined;
+    let finished = false;
+    const push = (ev: TranscribeStreamEvent): void => {
+      if (finished) return;
+      events.push(ev);
+      if (ev.type === "done" || ev.type === "error") finished = true;
+      wake?.();
+    };
+    let ws: ReturnType<typeof makeSocket> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutMs = req.timeoutMs ?? AZURE_STT_DEFAULT_TIMEOUT_MS;
+    const arm = (what: string): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => push({ type: "error", message: `azure transcribeStream: no server message ${what} within ${timeoutMs} ms` }), timeoutMs);
+    };
+    const onAbort = (): void => push({ type: "error", message: "azure transcribeStream: aborted by the caller" });
+    try {
+      // Refusals first, before a socket exists — never silently ignored.
+      if (req.phrases?.length) throw new Error("azure transcribeStream: phrases are not supported on the stream route (Azure's phrase list measured no effect on da-DK, F029.3) — use the Voxtral route or drop them");
+      if (req.delayMs !== undefined) throw new Error("azure transcribeStream: delayMs does not exist on Azure's recogniser — it is a Voxtral setting");
+      const rate = req.sampleRate ?? AZURE_STT_RATE;
+      if (rate !== AZURE_STT_RATE) throw new Error(`azure transcribeStream: only ${AZURE_STT_RATE} Hz PCM is supported and measured (got ${rate}) — resample before sending`);
+      const lang = !req.language ? "da-DK" : req.language.includes("-") ? req.language : AZURE_STT_LOCALE[req.language];
+      if (!lang) throw new Error(`azure transcribeStream: language "${req.language}" has no default locale — pass a BCP-47 locale such as "da-DK"`);
+      const WS = config.webSocket ?? (globalThis as { WebSocket?: WebSocketCtor }).WebSocket;
+      if (!WS) throw new Error("azure transcribeStream: no global WebSocket in this runtime (needs Bun or Node >= 22)");
+      const connectionId = crypto.randomUUID().replace(/-/g, "").toUpperCase();
+      const requestId = crypto.randomUUID().replace(/-/g, "").toUpperCase();
+      const url = `wss://${region()}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=${encodeURIComponent(lang)}&format=simple`;
+      ws = makeSocket(WS, url, { "Ocp-Apim-Subscription-Key": key(), "X-ConnectionId": connectionId });
+      ws.binaryType = "arraybuffer";
+      req.signal?.addEventListener("abort", onAbort, { once: true });
+      arm("at connect");
+
+      let bytes = 0;
+      let text = "";
+      const frame = (first: boolean, body: Uint8Array): Uint8Array => {
+        const head = new TextEncoder().encode(
+          `Path: audio\r\nX-RequestId: ${requestId}\r\nX-Timestamp: ${new Date().toISOString()}\r\n` + (first ? "Content-Type: audio/x-wav\r\n" : ""),
+        );
+        const out = new Uint8Array(2 + head.length + body.length);
+        new DataView(out.buffer).setUint16(0, head.length, false);
+        out.set(head, 2);
+        out.set(body, 2 + head.length);
+        return out;
+      };
+      const wav = (): Uint8Array => {
+        const b = new Uint8Array(44);
+        const v = new DataView(b.buffer);
+        b.set(new TextEncoder().encode("RIFF"), 0); v.setUint32(4, 0x7fffffff - 36, true);
+        b.set(new TextEncoder().encode("WAVEfmt "), 8); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        b.set(new TextEncoder().encode("data"), 36); v.setUint32(40, 0x7fffffff - 36, true); // length unknown: a large dummy
+        return b;
+      };
+
+      const pump = async (): Promise<void> => {
+        try {
+          let first = true;
+          for await (const chunk of req.audio) {
+            for (let i = 0; i < chunk.length; i += AZURE_STT_FRAME) {
+              if (finished) return;
+              const part = chunk.subarray(i, i + AZURE_STT_FRAME);
+              bytes += part.length;
+              ws!.send(frame(first, first ? new Uint8Array([...wav(), ...part]) : part));
+              first = false;
+            }
+          }
+          if (finished) return;
+          if (first) { ws!.send(frame(true, wav())); } // no audio at all: still a valid (empty) turn
+          ws!.send(frame(false, new Uint8Array(0))); // empty frame = end of audio
+          arm("after the audio ended");
+        } catch (e) {
+          push({ type: "error", message: `azure transcribeStream: sending audio failed — ${e instanceof Error ? e.message : String(e)}` });
+        }
+      };
+
+      ws.onopen = () => { clearTimeout(timer); arm("after connect"); void pump(); };
+      ws.onmessage = (ev) => {
+        arm(finished ? "" : "since the last message");
+        const raw = typeof ev.data === "string" ? ev.data : new TextDecoder().decode(ev.data as ArrayBuffer);
+        const split = raw.indexOf("\r\n\r\n");
+        const path = split >= 0 ? /Path:\s*(\S+)/.exec(raw.slice(0, split))?.[1] : undefined;
+        let m: Record<string, any>;
+        try {
+          m = JSON.parse(split >= 0 ? raw.slice(split + 4) || "{}" : raw);
+        } catch {
+          push({ type: "error", message: "azure transcribeStream: server sent a message whose body is not JSON" });
+          return;
+        }
+        if (path === "turn.end" && !finished) {
+          // End of the turn without an EndOfDictation first: finish with what we have.
+          m = { RecognitionStatus: "EndOfDictation" };
+        }
+        const status = m.RecognitionStatus as string | undefined;
+        if (status === "Success") {
+          const t = String(m.DisplayText ?? "").trim();
+          if (t) { const d = text ? ` ${t}` : t; text += d; push({ type: "delta", text: d }); }
+        } else if (status === "EndOfDictation") {
+          const seconds = bytes / (2 * rate);
+          const usage = freshUsage({ provider: "azure", model: req.spec.model, region: classifyRegionName(region()), transport: "http", capability: "transcribe", inputTokens: 0, outputTokens: 0 });
+          const price = config.sttPricePerMin ?? getMediaPrice("azure", "stt-stream")?.usd;
+          usage.costUsd = price === undefined ? 0 : (seconds / 60) * price;
+          usage.costBasis = price === undefined ? "unpriced" : "computed";
+          push({ type: "done", text, usage, language: lang });
+        } else if (status && status !== "InitialSilenceTimeout" && status !== "NoMatch") {
+          push({ type: "error", message: `azure transcribeStream: recogniser answered ${status}`, code: status });
+        } else if (!status && typeof m.Text === "string" && m.Text) {
+          push({ type: "partial", text: m.Text });
+        }
+      };
+      ws.onerror = (ev) => push({ type: "error", message: `azure transcribeStream: connection error${(ev as { message?: string })?.message ? ` — ${(ev as { message?: string }).message}` : ""} (a refused upgrade means a wrong key, region or locale)` });
+      ws.onclose = (ev) => push({ type: "error", message: `azure transcribeStream: connection closed (${ev?.code ?? "?"}${ev?.reason ? ` ${ev.reason}` : ""}) before the recognition finished` });
+
+      for (;;) {
+        while (events.length > 0) {
+          const ev = events.shift()!;
+          yield ev;
+          if (ev.type === "done" || ev.type === "error") return;
+        }
+        if (finished) return;
+        await new Promise<void>((resolve) => { wake = resolve; });
+      }
+    } catch (e) {
+      yield { type: "error", message: e instanceof Error ? e.message : String(e) };
+    } finally {
+      clearTimeout(timer);
+      req.signal?.removeEventListener("abort", onAbort);
+      finished = true;
+      try { ws?.close(1000); } catch { /* already closed */ }
+    }
+  }
+
+  function makeSocket(WS: WebSocketCtor, url: string, headers: Record<string, string>) {
+    return new WS(url, { headers });
   }
 
   // F104.1 — the real-time route, yielded chunk by chunk. SAME buildSsml and priceFor as `tts`, so
@@ -492,5 +657,5 @@ export function azureAdapter(
     return result;
   }
 
-  return { name: "azure", tts, ttsStream, transcribe };
+  return { name: "azure", tts, ttsStream, transcribe, transcribeStream };
 }

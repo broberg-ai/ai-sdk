@@ -586,6 +586,34 @@ as `voice`, or a raw Azure voice name.
 when a call passes no explicit `rate`; an explicit `rate` always wins. Cost is
 per-character and tracked like every other call.
 
+**Streaming speech-to-text on Azure da-DK — `ai.transcribeStream({ override:{ provider:"azure" } })` (F105.1, v0.82.0).**
+Continuous recognition over Azure's Speech WebSocket (EU), same iterator as the Voxtral route plus one event:
+
+```ts
+for await (const ev of ai.transcribeStream({ audio: pcmChunks, language: "da", override: { provider: "azure" } })) {
+  if (ev.type === "partial") ui.showLive(ev.text);        // the speaker is mid-phrase: REPLACES the previous partial
+  if (ev.type === "delta")   ui.commit(ev.text);          // a finished phrase: APPEND (space-joined), with punctuation
+  if (ev.type === "done")    save(ev.text, ev.usage);     // whole text; usage.region "eu", booked per audio second
+  if (ev.type === "error")   handle(ev.message);          // ends the stream — never a silent hang
+}
+```
+
+- Input: PCM s16le mono **16 kHz only** (other rates are refused, not guessed). `language` `"da"` → `da-DK`; pass a
+  BCP-47 locale (`"en-US"`) for others. `phrases` and `delayMs` **throw** (Azure's phrase list measured no effect on
+  da-DK; `delayMs` is a Voxtral setting). The default `transcribeStream` route is still Voxtral.
+- **Measured 2026-11-30 on the owner's real voice** (7 short pieces, 2.4–5.9 s, iPhone/AirPods audio, run under Node 24
+  on M1, real-time pacing, read in place): all seven came back as **Danish**; **5 of 7 identical** to Azure *batch* after
+  case/punctuation, the other two differ by a word («skulle»/«vil», «Kristian»/«Christian»). First `partial` 1.3–2.4 s after the
+  first chunk, finals arrive when the phrase ends (at the end of these single-phrase clips). With Voxtral on the same audio
+  the phrase list (`phrases`) made it answer in English; Azure had no such failure. Same code also run under Bun.
+- Cost: Azure's "S1 Speech To Text" **$1.00 per audio hour** (Azure Retail Prices API, Sweden Central, read 2026-11-30)
+  = $0.0167/min, booked at `done` (`costBasis:"computed"` from the seconds sent).
+- Silence only → `done` with an empty text (Azure answers `InitialSilenceTimeout`); pauses give several `delta`s.
+  A refused upgrade (wrong key, region or locale) is an `error` event (the socket API hides the HTTP status).
+- Wire format (measured, because Microsoft's own docs are hard to read): binary client frames with a 2-byte header length,
+  WAV header on the first frame, an empty frame to end; **server frames are text with `Path:` headers WITHOUT a space after
+  the colon** followed by JSON — see the comment in `src/providers/azure.ts`.
+
 **Streaming speech — `ai.ttsStream` (F104.1, v0.81.0).** Audio chunks while Azure is still sending, so a live
 conversation can start playing before the sentence is complete. **Azure da-DK (EU) by default** — not the
 ElevenLabs default of `ai.tts`; ElevenLabs/Mistral throw `does not support ttsStream`.
