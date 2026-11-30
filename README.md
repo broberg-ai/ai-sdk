@@ -81,10 +81,12 @@ const { data } = await ai.contracts.extract({
 // also: ai.contracts.{ mockup, design, classify, rerank }
 ```
 
-**`ai.judge` — Jev (TypeSafe), F066.** Not a chat model: typed yes/no, choice and
-score questions about a piece of content, each answer with a calibrated probability
-and a `confidence` you can gate on. $0.042 per million input tokens, output free.
-**US-hosted — not for personal data.** See docs/API.md §4.
+**`ai.judge` — typed decisions, F066 / F081 / F103.** Not a chat model: typed yes/no, choice and
+score questions about a piece of content, each answer with a calibrated probability and a
+`confidence` you can gate on. **Default since v0.80.1: Microsoft-Decision-1.1, EU** (Azure Sweden
+Central, Data Zone Standard, $0.05 per million tokens, `usage.region: "eu"` measured per call).
+Jev (TypeSafe) is **US-hosted — not for personal data** and only via `AI_JUDGE_PROVIDER=typesafe`
+or `override`. Decision-1 retires 2027-02-04. See docs/API.md "The EU judge".
 
 ## Read-aloud: what was actually SPOKEN is not your `text`
 

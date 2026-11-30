@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { microsoftDecisionAdapter } from "./microsoft-decision.js";
+import { microsoftDecisionAdapter, MICROSOFT_DECISION_DEFAULT_DEPLOYMENT } from "./microsoft-decision.js";
 import { createAI } from "../client.js";
 import { byokAdapter } from "../byok.js";
 import type { JudgeQuestion } from "../types.js";
@@ -31,7 +31,7 @@ function azureFetch(body: unknown = LIVE, headers: Record<string, string> = { "x
   return { f, seen };
 }
 
-const ENV = ["AZURE_DECISION_ENDPOINT", "AZURE_DECISION_API_KEY", "AZURE_DECISION_DEPLOYMENT", "AI_JUDGE_PROVIDER"] as const;
+const ENV = ["AZURE_DECISION_ENDPOINT", "AZURE_DECISION_API_KEY", "AZURE_DECISION_DEPLOYMENT", "AZURE_DECISION_1_1_DEPLOYMENT", "AI_JUDGE_PROVIDER"] as const;
 const saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
 afterEach(() => { for (const k of ENV) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } });
 
@@ -97,14 +97,14 @@ test("usage.region is read off the x-ms-region header; without it, unknown — n
   expect(us.usage.region).toBe("us");
 });
 
-test("AI_JUDGE_PROVIDER=microsoft-decision routes ai.judge to Decision-1 without an override (F081.3)", async () => {
-  const { f } = azureFetch();
+test("AI_JUDGE_PROVIDER=microsoft-decision routes ai.judge to Decision-1.1 without an override (F081.3, F103)", async () => {
+  const { f } = azureFetch({ ...LIVE, model: "microsoft-decision-1.1" });
   const ms = microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f });
   const ts = { name: "typesafe", judge: async () => ({ answers: {}, usage: { provider: "typesafe" } as any }) };
   process.env.AI_JUDGE_PROVIDER = "microsoft-decision";
   const r = await createAI({ providers: { "microsoft-decision": ms, typesafe: ts }, costSink: null }).judge({ state: "s", questions: QUESTIONS });
   expect(r.usage.provider).toBe("microsoft-decision");
-  expect(r.usage.model).toBe("microsoft-decision-1-v1");
+  expect(r.usage.model).toBe("microsoft-decision-1-1-v1");
   delete process.env.AI_JUDGE_PROVIDER;
 });
 
@@ -126,7 +126,7 @@ test("the documented BYOK form works: createAI({ byok:true }) with byokAdapter(m
   expect(seen[0]!.body.model).toBe("their-dep");
 });
 
-test("F081.6 unset AI_JUDGE_PROVIDER now routes to Decision-1; =typesafe keeps Jev", async () => {
+test("F081.6/F103 unset AI_JUDGE_PROVIDER routes to Decision-1.1; =typesafe keeps Jev", async () => {
   const seen: string[] = [];
   const mk = (name: string) => ({
     name,
@@ -141,5 +141,48 @@ test("F081.6 unset AI_JUDGE_PROVIDER now routes to Decision-1; =typesafe keeps J
   process.env.AI_JUDGE_PROVIDER = "typesafe";
   await createAI({ providers, costSink: null }).judge({ state: "s", questions: { q: { type: "noul", instructions: "x" } } });
   delete process.env.AI_JUDGE_PROVIDER;
-  expect(seen).toEqual(["microsoft-decision:microsoft-decision-1-v1", "typesafe:jev-1.13.0"]);
+  expect(seen).toEqual(["microsoft-decision:microsoft-decision-1-1-v1", "typesafe:jev-1.13.0"]);
+});
+
+// ── F103 — Decision-1.1: the id names the deployment, and the answer proves it ─────────────
+const spec11 = { provider: "microsoft-decision", model: "microsoft-decision-1-1-v1", transport: "http" as const };
+const LIVE11 = { ...LIVE, model: "microsoft-decision-1.1" };
+
+test("F103 each model id reaches ITS deployment by default", async () => {
+  const a = azureFetch(); // answers as Decision-1
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: a.f }).judge!({ state: "s", questions: QUESTIONS, spec });
+  expect(a.seen[0]!.body.model).toBe(MICROSOFT_DECISION_DEFAULT_DEPLOYMENT);
+  const b = azureFetch(LIVE11);
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: b.f }).judge!({ state: "s", questions: QUESTIONS, spec: spec11 });
+  expect(b.seen[0]!.body.model).toBe("decision-1-1-eu");
+});
+
+test("F103 the legacy AZURE_DECISION_DEPLOYMENT redirects only Decision-1, never the 1.1 id; AZURE_DECISION_1_1_DEPLOYMENT redirects 1.1", async () => {
+  process.env.AZURE_DECISION_DEPLOYMENT = "old-dep";
+  const a = azureFetch(LIVE11);
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: a.f }).judge!({ state: "s", questions: QUESTIONS, spec: spec11 });
+  expect(a.seen[0]!.body.model).toBe("decision-1-1-eu"); // not "old-dep"
+  process.env.AZURE_DECISION_1_1_DEPLOYMENT = "my-11";
+  const b = azureFetch(LIVE11);
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: b.f }).judge!({ state: "s", questions: QUESTIONS, spec: spec11 });
+  expect(b.seen[0]!.body.model).toBe("my-11");
+  const c = azureFetch();
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: c.f }).judge!({ state: "s", questions: QUESTIONS, spec });
+  expect(c.seen[0]!.body.model).toBe("old-dep");
+});
+
+test("F103 a deployment that answers as another model than the id names is refused (negative control)", async () => {
+  const { f } = azureFetch(LIVE); // Decision-1 answers a Decision-1.1 call
+  await expect(microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f }).judge!({ state: "s", questions: QUESTIONS, spec: spec11 }))
+    .rejects.toThrow(/answered as "microsoft-decision-1" but "microsoft-decision-1-1-v1" is "microsoft-decision-1\.1"/);
+});
+
+test("F103 a customer's own model id is not checked, and 1.1 is priced at $0.05/1M total tokens", async () => {
+  const { f } = azureFetch({ ...LIVE, model: "whatever-theirs" });
+  await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", deployment: "d", fetch: f })
+    .judge!({ state: "s", questions: QUESTIONS, spec: { ...spec, model: "customer-model" } });
+  const { f: f2 } = azureFetch(LIVE11);
+  const r = await microsoftDecisionAdapter({ endpoint: "https://e", apiKey: "k", fetch: f2 }).judge!({ state: "s", questions: QUESTIONS, spec: spec11 });
+  const { computeCost } = await import("../cost/usage.js");
+  expect(computeCost("microsoft-decision", "microsoft-decision-1-1-v1", r.usage.inputTokens, r.usage.outputTokens)).toBeCloseTo((107 / 1e6) * 0.05, 12);
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// F081.4 — Jev (TypeSafe, US) vs Microsoft-Decision-1 (Azure Sweden Central, EU) on the same
+// F081.4 / F103 — Jev (TypeSafe, US) vs Microsoft-Decision-1 and Decision-1.1 (Azure Sweden Central, EU) on the same
 // questions with a KNOWN answer, plus Mistral Small (ai.contracts.classify, EU) as the
 // "ordinary chat model" baseline. Cases: scripts/judge-compare/cases.json (synthetic, no
 // personal data).
@@ -25,6 +25,7 @@ const ai = createAI();
 const ENGINES = {
   "Jev (TypeSafe)": { provider: "typesafe", model: "jev-1.13.0", transport: "http" as const },
   "Decision-1 (Azure)": { provider: "microsoft-decision", model: "microsoft-decision-1-v1", transport: "http" as const },
+  "Decision-1.1 (Azure)": { provider: "microsoft-decision", model: "microsoft-decision-1-1-v1", transport: "http" as const }, // F103
 };
 const BASELINE = "Mistral Small (classify)";
 
@@ -76,12 +77,12 @@ function pct(xs: number[], p: number): number {
 
 const rows: Row[] = [];
 for (const it of ITEMS) {
-  rows.push(...(await Promise.all([judge("Jev (TypeSafe)", it), judge("Decision-1 (Azure)", it), classify(it)])));
+  rows.push(...(await Promise.all([...(Object.keys(ENGINES) as (keyof typeof ENGINES)[]).map((e) => judge(e, it)), classify(it)])));
 }
 
 const kinds = (k: Item["kind"]) => ITEMS.filter((i) => i.kind === k).length;
 const engines = [...Object.keys(ENGINES), BASELINE];
-const L: string[] = [`# F081.4 — Jev vs Decision-1 (+ Mistral Small) — målt ${new Date().toISOString().slice(0, 10)}`, ""];
+const L: string[] = [`# F081.4 / F103 — Jev vs Decision-1 vs Decision-1.1 (+ Mistral Small) — målt ${new Date().toISOString().slice(0, 10)}`, ""];
 L.push(`${ITEMS.length} cases med kendt facit: ${kinds("noul")} ja/nej, ${kinds("choice")} valg, ${kinds("score")} skala. Syntetisk materiale, gennemlæst: ingen persondata (ingen navne, adresser, CPR, helbredsoplysninger). Cases: \`scripts/judge-compare/cases.json\`.`, "");
 L.push("| Motor | Rigtige | Snit-sandsynlighed på facit | Brier ja/nej (lavere = bedre) | p50 | p95 | Input-tokens i alt | Pris pr. 1.000 beslutninger (fra usage) | Region | Fejl |", "|---|---|---|---|---|---|---|---|---|---|");
 for (const e of engines) {
@@ -98,7 +99,7 @@ for (const e of engines) {
 L.push("", "## Forbehold", "",
   "- **Ingen uafhængige tal fra Microsoft.** Decision-1's nøjagtighed og kalibrering er kun målt her, på dette lille sæt. 33 cases afgør ikke små forskelle.",
   "- **EU-datazonen** (Data Zone Standard) dækker EU/EØS **inkl. Norge og Schweiz** — ikke kun EU-lande. Region målt pr. kald fra `x-ms-region`.",
-  "- **Qwen3.5-9B-basis:** Decision-1 er ifølge Microsofts modelkort bygget på Qwen3.5-9B, og Microsoft har annonceret et planlagt modelskift. Tallene her gælder versionen `microsoft-decision-1-v1`.",
+  "- **Modelversioner:** `microsoft-decision-1-v1` er ifølge Microsofts modelkort bygget på Qwen3.5-9B; `microsoft-decision-1-1-v1` (F103) på Gemma 4 26B A4B. Microsoft påstår, at 1.1 er bedre kalibreret og mere nøjagtig; det er **ikke** gentaget på vores sæt (se tabellen) — 34 cases er for få til at afgøre små forskelle, men de er heller ikke et bevis for forbedringen.",
   "- **Udløbsdato:** Azure udfaser `microsoft-decision-1-v1` **2027-02-04**. Efter det skal ruten flyttes eller fjernes.",
   "- **Jev** er US-hostet og gemmer input (målt 2026-10-01) — aldrig til persondata.",
   "- **Mistral Small** er en almindelig chatmodel via `ai.contracts.classify`; den giver ingen sandsynlighed, så kun antal rigtige kan sammenlignes.",

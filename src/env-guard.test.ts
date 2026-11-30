@@ -24,7 +24,7 @@ async function withoutProcess<T>(fn: () => Promise<T> | T): Promise<T> {
   }
 }
 
-const LIVE = { model: "microsoft-decision-1", answers: { ok: { noul: 0.97, type: "noul" } }, usage: { input_tokens: 10, output_tokens: 1 } };
+const LIVE = { model: "microsoft-decision-1.1", answers: { ok: { noul: 0.97, type: "noul" } }, usage: { input_tokens: 10, output_tokens: 1 } };
 const fakeAzure = (async () =>
   new Response(JSON.stringify(LIVE), { status: 200, headers: { "content-type": "application/json", "x-ms-region": "Sweden Central" } })) as unknown as typeof fetch;
 

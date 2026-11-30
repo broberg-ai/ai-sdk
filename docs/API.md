@@ -1166,7 +1166,27 @@ try {
 `purpose` is a free-text label that rides into the sink (`agent_runs.purpose`)
 for per-feature cost attribution.
 
-### The EU judge — Microsoft-Decision-1 (`ai.judge`, F081, v0.68+)
+### The EU judge — Microsoft-Decision-1.1 (`ai.judge`, F081 / F103; default since v0.80.1)
+
+> **F103 (v0.80.1, owner order 2026-11-30): the default EU judge is now Decision-1.1**
+> (`microsoft-decision-1-1-v1`, our deployment `decision-1-1-eu`, Sweden Central, Data Zone
+> Standard, version 1 pinned). Reason: Azure retires Decision-1 on **2027-02-04**. Measured
+> 2026-11-30 on the same 34 known-answer cases (report: ai-sdk Assets → Reports,
+> `F103-judge-compare-decision-1-vs-1-1.md`): **Decision-1 32/34, Decision-1.1 31/34, Jev 29/34**;
+> Brier on the yes/no cases **0.012 vs 0.022** (1.1 is less sure on a few easy ones); median
+> latency 135 ms vs 187 ms; cost per 1,000 decisions $0.0026 vs $0.0022 (Azure retail: $0.05 vs
+> $0.042 per 1M tokens). **Microsoft's claim that 1.1 is more accurate and better calibrated was
+> NOT reproduced on our set** — 34 cases cannot settle small differences, so read it as "no worse
+> in practice, not provably better". If you tuned confidence thresholds on Decision-1, re-check them.
+> Decision-1 stays callable with `override:{provider:"microsoft-decision", model:"microsoft-decision-1-v1"}`
+> until Azure retires it. Each model id now reaches ITS deployment, and the call fails if the
+> deployment answers as a different model (`AZURE_DECISION_1_1_DEPLOYMENT` for 1.1; the old
+> `AZURE_DECISION_DEPLOYMENT` only applies to Decision-1).
+> **Images:** measured 2026-11-30 that 1.1 reads an image only when it is passed as an **https URL**
+> that Azure fetches; base64 / `data:` URLs are tokenised as text and the answer is wrong. `ai.judge`
+> does not take images yet (F103.3 waits on a privacy decision about hosting the URL).
+
+#### Decision-1 (the earlier default, v0.68–0.79)
 
 > **The DEFAULT since v0.72.0 (F081.6, owner 2026-11-05).** `ai.judge` without an
 > override or `AI_JUDGE_PROVIDER` now goes to Decision-1. Measured 2026-11-05 on 34
@@ -1196,8 +1216,7 @@ await ai.judge({ state, questions });
 - **BYOK (a customer's own Azure resource):**
   `createAI({ byok: true, providers: { "microsoft-decision": byokAdapter(microsoftDecisionAdapter, { endpoint, apiKey, deployment }) } })`.
   An explicit key WITHOUT its own endpoint is refused — a key only works on its own resource.
-- **Version 1 is retired by Azure on 2027-02-04** (inference stops). A successor must be
-  deployed before then. Microsoft has said the model will move from Qwen3.5-9B to its own
+- **Version 1 is retired by Azure on 2027-02-04** (inference stops; read in Azure's catalogue). Its successor is Decision-1.1, the default since v0.80.1. Microsoft has said the model will move from Qwen3.5-9B to its own
   MAI/OpenAI models, so answers can change between versions — the version is pinned.
 - **Jev vs Decision-1:** personal/customer/health data → Decision-1 (EU). Jev stays the
   default for content without personal data. Microsoft's own figures claim slightly

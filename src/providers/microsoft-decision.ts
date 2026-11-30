@@ -19,6 +19,15 @@ import { env } from "../env.js";
 
 export const MICROSOFT_DECISION_DEFAULT_DEPLOYMENT = "decision-1-eu";
 
+/** F103 — the two model ids this adapter knows, each tied to OUR deployment of it and to the
+ *  model name Azure answers with. Pricing and usage are keyed on the id, so the deployment a
+ *  call reaches MUST be the one the id names: a deployment name from an old env file used to
+ *  decide this, which let a call booked as 1.1 reach Decision-1. */
+export const MICROSOFT_DECISION_MODELS: Record<string, { deployment: string; wireModel: string; deploymentEnv: string }> = {
+  "microsoft-decision-1-v1": { deployment: MICROSOFT_DECISION_DEFAULT_DEPLOYMENT, wireModel: "microsoft-decision-1", deploymentEnv: "AZURE_DECISION_DEPLOYMENT" },
+  "microsoft-decision-1-1-v1": { deployment: "decision-1-1-eu", wireModel: "microsoft-decision-1.1", deploymentEnv: "AZURE_DECISION_1_1_DEPLOYMENT" },
+};
+
 export function microsoftDecisionAdapter(
   config: { endpoint?: string; apiKey?: string; deployment?: string; fetch?: typeof fetch } = {},
 ): ProviderAdapter {
@@ -45,7 +54,12 @@ export function microsoftDecisionAdapter(
   async function judge(req: JudgeRequest): Promise<JudgeResult> {
     const url = `${endpoint()}/providers/microsoft/v1/systemone`;
     const apiKey = key();
-    const deployment = config.deployment ?? env().AZURE_DECISION_DEPLOYMENT ?? MICROSOFT_DECISION_DEFAULT_DEPLOYMENT;
+    // Explicit (BYOK) deployment wins; else the env var that belongs to THIS model id; else our
+    // default deployment of it. The legacy AZURE_DECISION_DEPLOYMENT only ever applies to the
+    // Decision-1 id.
+    const known = MICROSOFT_DECISION_MODELS[req.spec.model];
+    const envDeployment = env()[known?.deploymentEnv ?? "AZURE_DECISION_DEPLOYMENT"];
+    const deployment = config.deployment ?? envDeployment ?? known?.deployment ?? MICROSOFT_DECISION_DEFAULT_DEPLOYMENT;
     const res = await fetchImpl(url, {
       method: "POST",
       headers: { "content-type": "application/json", "api-key": apiKey },
@@ -56,9 +70,16 @@ export function microsoftDecisionAdapter(
       throw new Error(`microsoft-decision judge ${res.status}: ${errBody.slice(0, 300)}`);
     }
     const data = (await res.json()) as {
+      model?: string;
       answers?: Record<string, SystemOneWireAnswer>;
       usage?: { input_tokens?: number; output_tokens?: number };
     };
+    // Served-model check: what answered must be what was asked for. A deployment that is not
+    // the model the id names would otherwise be booked at the wrong price and read as the
+    // wrong model. Unknown (customer) ids are not checked.
+    if (known && typeof data.model === "string" && data.model !== known.wireModel) {
+      throw new Error(`microsoft-decision judge: deployment "${deployment}" answered as "${data.model}" but "${req.spec.model}" is "${known.wireModel}" — fix the deployment name (env ${known.deploymentEnv}) or call the model it really is`);
+    }
     return {
       answers: mapSystemOneAnswers("microsoft-decision judge", req.questions, data.answers),
       usage: freshUsage({

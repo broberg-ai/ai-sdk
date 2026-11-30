@@ -184,7 +184,7 @@ const JEV_JUDGE_SPEC: TierSpec = { provider: "typesafe", model: "jev-1.13.0", tr
 /** F081 — the EU judge route, and since F081.6 (v0.72, owner 2026-11-05) THE DEFAULT:
  *  measured 32/34 vs Jev 29/34 at 1/6 of the cost per decision (F081.4). Azure retires
  *  this version 2027-02-04 — a successor must be chosen before then. */
-const EU_JUDGE_SPEC: TierSpec = { provider: "microsoft-decision", model: "microsoft-decision-1-v1", transport: "http" };
+const EU_JUDGE_SPEC: TierSpec = { provider: "microsoft-decision", model: "microsoft-decision-1-1-v1", transport: "http" }; // F103 — Decision-1.1; Decision-1 (…-1-v1) retires 2027-02-04
 const DEFAULT_JUDGE_SPEC: TierSpec = EU_JUDGE_SPEC;
 const JUDGE_SPECS: Record<string, TierSpec> = { typesafe: JEV_JUDGE_SPEC, "microsoft-decision": EU_JUDGE_SPEC };
 /** Read once per createAI. Unknown value THROWS — fail closed like an unknown tier: a

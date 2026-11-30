@@ -202,6 +202,8 @@ export const PRICING: Record<string, PricingEntry> = {
   // 2026-10-01, same in swedencentral as everywhere. A single meter does not say output
   // is free, so output is priced at the same rate — at ~3 output tokens per call that
   // over-counts by a rounding error rather than risking an under-count.
+  // F103 — Decision 1.1, Data Zone Standard, Sweden Central: $0.05/1M (Azure Retail Prices API, read 2026-11-30, effective 2026-11-01). Same total-token convention as Decision-1.
+  "microsoft-decision:microsoft-decision-1-1-v1": { inputPer1M: 0.05, outputPer1M: 0.05, version: "2026-11-30-azure-retail" },
   "microsoft-decision:microsoft-decision-1-v1": { inputPer1M: 0.042, outputPer1M: 0.042, version: "2026-10-26-azure-retail" },
 
   // Cached input tokens cost 10% of the input rate — $0.03 vs $0.30 (2.5-flash) and
