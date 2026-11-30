@@ -1,0 +1,18 @@
+{
+  "purpose": "team_invite",
+  "audience": "enduser",
+  "subject": "Du er inviteret til {{projektNavn}}",
+  "preheader": "Du er inviteret — klik på knappen, så er du logget ind. Ingen adgangskode.",
+  "blocks": [
+    { "type": "heading", "text": "Hej {{fornavn}}" },
+    { "type": "paragraph", "text": "Du er inviteret til {{projektNavn}}." },
+    { "type": "button", "text": "Åbn {{projektNavn}}", "url": "{{invite_url}}" },
+    { "type": "note", "text": "Linket virker i {{linkGyldighed}}. Har du ikke bedt om denne invitation, kan du ignorere mailen." }
+  ],
+  "brand": {
+    "senderName": "Christian Broberg",
+    "senderEmail": "cb@webhouse.dk",
+    "colorAccent": "#0f7391",
+    "footerLines": ["broberg.ai"]
+  }
+}

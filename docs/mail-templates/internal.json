@@ -1,0 +1,17 @@
+{
+  "purpose": "team_invite",
+  "audience": "internal",
+  "subject": "{{navn}} er føjet til {{projektNavn}}",
+  "preheader": "Et nyt teammedlem er føjet til projektet.",
+  "blocks": [
+    { "type": "heading", "text": "Nyt teammedlem" },
+    { "type": "paragraph", "text": "{{navn}} ({{email}}) er føjet til {{projektNavn}}." },
+    { "type": "button", "text": "Åbn {{projektNavn}}", "url": "{{invite_url}}" }
+  ],
+  "brand": {
+    "senderName": "Christian Broberg",
+    "senderEmail": "cb@webhouse.dk",
+    "colorAccent": "#0f7391",
+    "footerLines": ["broberg.ai"]
+  }
+}
