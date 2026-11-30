@@ -322,6 +322,9 @@ export interface ImageRequest {
   /** F021.4 — re-roll once with a fresh seed if fal's safety-checker false-positives
    *  and returns a black image (has_nsfw_concepts). fal only. */
   retryOnBlack?: boolean;
+  /** F035.1 — provider-specific knobs shallow-merged into the request body (fal only:
+   *  negative_prompt, guidance_scale, style, num_images …). Wins over the named fields. */
+  extra?: Record<string, unknown>;
 }
 
 export interface ImageResult {

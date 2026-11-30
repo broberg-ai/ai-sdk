@@ -87,6 +87,8 @@ export function falAdapter(config: FalAdapterConfig = {}): ProviderAdapter {
       body.loras = req.loras.map((l) => ({ path: l.path, scale: l.scale ?? 1 }));
     }
 
+    if (req.extra) Object.assign(body, req.extra); // F035.1 — fal knobs, shallow merge
+
     const mode = config.mode ?? "sync";
     const run = (b: Record<string, unknown>) =>
       mode === "sync" ? runSync(req.spec.model, headers, b) : runQueue(req.spec.model, headers, b);

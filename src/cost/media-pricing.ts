@@ -96,6 +96,7 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
   "fal:fal-ai/flux/dev": { unit: "per_image", usd: 0.025, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "fal.ai pricing — estimate, billed by megapixel" },
   "fal:fal-ai/flux-lora": { unit: "per_image", usd: 0.035, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "fal.ai/models/fal-ai/flux-lora — $0.035/MP (was 0.025 until 2026-10-11), billed by megapixel" },
   "fal:fal-ai/flux-pro": { unit: "per_image", usd: 0.05, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "fal.ai pricing — estimate, billed by megapixel" },
+  "fal:fal-ai/recraft/v4.1/text-to-image": { unit: "per_image", usd: 0.035, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "fal.ai/models/fal-ai/recraft/v4.1/text-to-image — \"$0.035 per image\" (read 2026-11-30; may be for the default input)" },
   "fal:fal-ai/flux-pro/v1.1": { unit: "per_image", usd: 0.04, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "fal.ai pricing — estimate, billed by megapixel" },
 
   // F079 — FLUX 3 Video on api.eu.bfl.ai. Fallback only: BFL reports the settled cost

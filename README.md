@@ -144,6 +144,12 @@ await ai.chat({ prompt: "…", override: { provider: "openrouter", model: "minim
 > await ai.image({ prompt: "…", override: { provider: "openrouter", model: "recraft/recraft-v4.1-vector" } });
 > // → data:image/svg+xml;base64,… with ground-truth cost
 > ```
+> On **fal** (raster, $0.035/img, `FAL_KEY` only) pass provider knobs with `extra` — a shallow
+> merge into the fal body (fal route only; other routes refuse it):
+> ```ts
+> await ai.image({ prompt: "…", override: { provider: "fal", model: "fal-ai/recraft/v4.1/text-to-image" },
+>                  extra: { style: "vector_illustration", negative_prompt: "text" } });
+> ```
 > `recraft/recraft-v4.1-pro-vector` gives higher detail for complex vectors (~$0.30
 > per image vs ~$0.08); `recraft/recraft-v4.1-pro` is the raster equivalent (~$0.21).
 

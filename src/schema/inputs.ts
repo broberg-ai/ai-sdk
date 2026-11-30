@@ -230,6 +230,8 @@ export const imageInputSchema = z.object({
   safetyTolerance: z.number().int().min(0).max(6).optional(),
   /** F021.4 — re-roll once if fal returns a black image (NSFW false-positive). */
   retryOnBlack: z.boolean().optional(),
+  /** F035.1 — provider body knobs, shallow-merged (fal only; other routes refuse it). */
+  extra: z.record(z.string(), z.unknown()).optional(),
   ...callOptions,
 });
 

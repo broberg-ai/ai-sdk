@@ -802,6 +802,10 @@ export function createAI(config: AiConfig = {}): AiClient {
         invoke: async (spec) => {
           const adapter = pickProvider(spec.provider);
           if (!adapter.image) throw new Error(`createAI: provider "${spec.provider}" does not support image`);
+          // `extra` is a fal body passthrough; a route that would drop it silently is refused.
+          if (input.extra && spec.provider !== "fal") {
+            throw new Error(`ai.image: \`extra\` is only supported on the fal route, not "${spec.provider}"`);
+          }
           return adapter.image({
             prompt: input.prompt,
             spec,
@@ -815,6 +819,7 @@ export function createAI(config: AiConfig = {}): AiClient {
             outputFormat: input.outputFormat,
             safetyTolerance: input.safetyTolerance,
             retryOnBlack: input.retryOnBlack,
+            extra: input.extra,
           });
         },
       });
