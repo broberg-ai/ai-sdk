@@ -3,7 +3,8 @@
 # Decision-1.1: AZURE_DECISION_MODEL=Microsoft-Decision-1.1 AZURE_DECISION_MODEL_VERSION=<read from the catalogue> AZURE_DECISION_DEPLOYMENT=decision-1-1-eu). Idempotent:
 # ARM PUT creates or leaves an identical resource as is, so running it twice is safe.
 #
-# Token: AZURE_ARM_TOKEN, else `az account get-access-token`. Login is cb@senti.info
+# Token: AZURE_ARM_TOKEN, else `az account get-access-token`. No MFA needed: log in as the deploy-only
+# service principal (F103.1): az login --service-principal -u $AZURE_SP_APP_ID -p $AZURE_SP_PASSWORD --tenant $AZURE_SP_TENANT. Login is cb@senti.info
 # (tenant senti.info) — device-code via Lens + ARS, never a password typed by the owner.
 set -euo pipefail
 SUB="${AZURE_SUBSCRIPTION_ID:-aea479dd-ed66-40d0-bb6c-fca34e1673da}"
