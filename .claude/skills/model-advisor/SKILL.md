@@ -49,6 +49,12 @@ is no priced model of that kind — never substitute one of another kind.
    ```
    Pass only the constraints that apply. Use the function for the hard-filtered shortlist, then apply judgement (the inventory's `goodFor`/`description` + your knowledge) to pick among the top candidates.
 
+4b. **Consult the «Why» layer (Trail KB, F018).** Ask the curated narrative KB for rules of thumb and provider quirks that touch the task:
+   ```bash
+   bun run scripts/trail-ask.ts "<the task in a sentence, plus model/provider names you are considering>"
+   ```
+   If a returned lesson is relevant, cite it in one line («Trail: …») next to the numbers. **Boundary, never crossed:** prices, regions and capabilities come from `inventory.json` only — if a Trail sentence disagrees with the JSON, the JSON wins and you say the lesson looks stale. If the call fails (no `TRAIL_API_KEY`, network, 403), say so in one line and answer from the JSON alone — never block the recommendation on Trail. Do not put personal data in the question.
+
 5. **Answer in product language** (Christian is an innovator, not a coder). Give:
    - **Primær model** — slug, price (`$in/$out per 1M`), region, why it fits.
    - **Fallback** — one cheaper or alternate-vendor option.
