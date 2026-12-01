@@ -68,3 +68,19 @@ is no priced model of that kind — never substitute one of another kind.
 - **GDPR is a hard gate, not a preference.** Personal/client data → only `gdprSafe` models, full stop, unless Christian explicitly waives it for that task.
 - **Don't call models.** The advisor only recommends; it never makes a paid LLM call.
 - **Intercom:** if the request arrived via `ask_peer` from another repo, answer the same way and reply via `ask_peer` (reply_to the announcement). The asking session relies on your answer being correct.
+
+## Capturing a new lesson (F018.4)
+
+When a model-selection lesson surfaces — a measured quirk, a provider trap, a rule of thumb a future session would get wrong without it — write it to the Trail KB the same day:
+
+```bash
+bun run scripts/trail-capture.ts --kind heuristic|concept --title "<what it is>" \
+  --body "<narrative, DATED: «measured 2026-…», what, why, what to do>" \
+  --source "<where it was measured or read>" [--tags a,b] [--dry-run]
+```
+
+- `heuristic` = a rule of thumb (`/neurons/heuristics/`), `concept` = a principle (`/neurons/concepts/`).
+- A lesson needs a **source** and a **date** — the script refuses one without; an undated note is how a shared inventory goes stale unnoticed.
+- Narrative only. Prices, regions and capabilities stay in `inventory.json`; quote a number only as context and say it lives there.
+- No personal data, no customer names. If a lesson turns out wrong later, fix it with `str_replace` through `trailKbClient().wikiWrite` and date the correction.
+- The monthly `model-research` run may call this for a finding that qualifies; it is a manual step, not an automatic write.
