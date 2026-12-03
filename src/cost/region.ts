@@ -44,6 +44,10 @@ const HOST_REGION: Record<string, Region> = {
   "api.deepl.com": "eu",
   "api-free.deepl.com": "eu",
   "api.eu.bfl.ai": "eu",
+  // F106 — Google Cloud TTS EU endpoint: Google's endpoints doc says data at rest and in use stays within the
+  // European boundary when a regional endpoint is used (read 2026-12-03, page itself ~275 days old). Derived from
+  // the host, so a call pointed at the global host reports "unknown", never "eu".
+  "eu-texttospeech.googleapis.com": "eu",
   "api.openai.com": "us",
   "api.anthropic.com": "us",
   "api.deepinfra.com": "us",

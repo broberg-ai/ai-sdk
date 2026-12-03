@@ -19,6 +19,9 @@ export const DEFAULT_BASE_URLS = {
   deepseek: "https://api.deepseek.com/v1",
   elevenlabs: "https://api.elevenlabs.io/v1",
   gemini: "https://generativelanguage.googleapis.com/v1beta",
+  // F106 — Cloud Text-to-Speech on Google's EU endpoint. The GLOBAL host (texttospeech.googleapis.com)
+  // is deliberately not used anywhere: Google says global endpoints give no regional isolation.
+  google: "https://eu-texttospeech.googleapis.com/v1",
   mistral: "https://api.mistral.ai/v1",
   openai: "https://api.openai.com/v1",
   // F097 — owner 2026-11-26: «brug https://eu.openrouter.ai/api/v1 fra nu af på alle

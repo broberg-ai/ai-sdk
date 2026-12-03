@@ -213,6 +213,7 @@ const TTS_MODEL_BY_PROVIDER: Record<string, string> = {
   elevenlabs: DEFAULT_TTS_SPEC.model,
   azure: "neural",
   mistral: MISTRAL_TTS_DEFAULT_MODEL,
+  google: "chirp3-hd", // F106 — priced and routed by VOICE class; spec.model is a label only
 };
 const TRANSCRIBE_MODEL_BY_PROVIDER: Record<string, string> = {
   openai: DEFAULT_TRANSCRIBE_SPEC.model,

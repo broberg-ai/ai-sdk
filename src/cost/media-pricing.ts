@@ -155,6 +155,13 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
 
   // Speech OUT — billed per 1000 characters of input text.
   "azure:tts": { unit: "per_1k_chars", usd: 0.015, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "prices.azure.com retail API, westeurope — S1 Neural TTS $15/1M chars (HD voices $22/1M)" },
+  // F106 — Google Cloud Text-to-Speech, read from cloud.google.com/text-to-speech/pricing itself 2026-12-03 (rows quoted:
+  // Chirp 3: HD sku F977-2280-6F1B US$30 per 1 million chars; Neural2 sku FEBD-04B6-769B US$16; WaveNet sku 9D01-5995-B545 US$4;
+  // Standard US$4). Billed per character sent; SSML tags count. Free tiers (1M / 1M / 4M / 4M chars) are NOT netted off.
+  "google:tts-chirp3-hd": { unit: "per_1k_chars", usd: 0.03, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — Chirp 3: HD US$30 per 1M chars (read 2026-12-03)" },
+  "google:tts-neural2": { unit: "per_1k_chars", usd: 0.016, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — Neural2 US$16 per 1M chars (read 2026-12-03)" },
+  "google:tts-wavenet": { unit: "per_1k_chars", usd: 0.004, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — WaveNet US$4 per 1M chars (read 2026-12-03)" },
+  "google:tts-standard": { unit: "per_1k_chars", usd: 0.004, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — Standard US$4 per 1M chars (read 2026-12-03)" },
   "elevenlabs:tts": { unit: "per_1k_chars", usd: 0.08, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "elevenlabs.io/pricing/api — v3 Text to Speech $0.08/1k chars (the adapter uses eleven_v3)" },
 
   // Translation — per 1000 characters. Free tier (":fx" key, within quota) is truly $0;

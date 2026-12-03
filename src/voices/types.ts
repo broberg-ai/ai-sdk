@@ -12,7 +12,7 @@
 
 export type VoiceStatus = "available" | "retired" | "unknown";
 
-export type VoiceProvider = "elevenlabs" | "azure";
+export type VoiceProvider = "elevenlabs" | "azure" | "google";
 
 /** One row of the shared voice read — what a UI voice-picker renders. */
 export interface VoiceInfo {

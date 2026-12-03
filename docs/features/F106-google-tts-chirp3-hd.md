@@ -43,3 +43,10 @@ None — no visual surface.
 
 ## Rollout
 Additive, minor bump (0.83.0), tag + publish in the same turn (CLAUDE.md release rule). No default changes: Azure stays the default `ai.tts`/`ttsStream` route; Google is chosen by `override`.
+
+## Result (2026-12-03, v0.83.0)
+- Built: `src/providers/google.ts` (`ai.tts` via `override:{provider:"google",model:"chirp3-hd"}`), EU host pinned, 12 curated da-DK voices in the shared voice registry, 4 price rows read from the pricing page itself, WAV header stripped for raw PCM, mimeType per format.
+- **All 12 curated voices synthesized live on the EU host** (mp3 and raw 16 kHz, `usage.region` eu, cost per character booked). Samples: `~/google-tts-samples/` on the machine that ran it.
+- **Latency (23–45 char sentences, n=12):** Chirp 3 HD whole response median 467 ms (374–729); Neural2 median 117 ms (103–238); Azure `ttsStream` first chunk median 268 ms (215–880), whole sentence 365 ms.
+- **F106.2 decision:** Chirp 3 HD streaming is gRPC bidirectional only (no REST). Per-sentence REST costs about 200 ms more to first audio than Azure's stream on the same kind of sentence. NOT built: it would add a gRPC dependency (or a hand-rolled HTTP/2 client) for a gain nobody has asked for yet. Reopen if Talk's measured turn latency says the 200 ms matters.
+- **Not verified:** where Google processes the audio (host-derived `eu` + Google's endpoints page, itself old); how the voices sound to the owner (buddy/owner judge that); Neural2/Wavenet with `rate`.

@@ -8,11 +8,12 @@ import { AZURE_DANISH_VOICE_LIST } from "../providers/azure.js";
 afterEach(resetVoiceRegistry);
 
 describe("listVoices", () => {
-  test("returns every curated voice from both providers", () => {
+  test("returns every curated voice from every provider", () => {
     const rows = listVoices();
-    expect(rows).toHaveLength(11);
+    expect(rows).toHaveLength(23);
     expect(rows.filter((v) => v.provider === "elevenlabs")).toHaveLength(5);
     expect(rows.filter((v) => v.provider === "azure")).toHaveLength(6);
+    expect(rows.filter((v) => v.provider === "google")).toHaveLength(12); // F106
   });
 
   test("every row carries the fields a picker renders", () => {
@@ -20,7 +21,7 @@ describe("listVoices", () => {
       expect(typeof v.id).toBe("string");
       expect(v.id.length).toBeGreaterThan(0);
       expect(typeof v.name).toBe("string");
-      expect(["elevenlabs", "azure"]).toContain(v.provider);
+      expect(["elevenlabs", "azure", "google"]).toContain(v.provider);
       expect(v.locale).toMatch(/^[a-z]{2}-[A-Z]{2}$/);
       expect(typeof v.available).toBe("boolean");
       expect(["available", "retired", "unknown"]).toContain(v.status);
@@ -66,7 +67,7 @@ describe("listVoices", () => {
 
   test("the returned array cannot mutate the registry", () => {
     listVoices().pop();
-    expect(listVoices()).toHaveLength(11);
+    expect(listVoices()).toHaveLength(23);
   });
 });
 

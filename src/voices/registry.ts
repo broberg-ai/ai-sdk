@@ -4,6 +4,7 @@
 // top. A copied roster is a roster that drifts.
 import { ELEVENLABS_DANISH_VOICES } from "../providers/elevenlabs.js";
 import { AZURE_DANISH_VOICE_LIST, localeOf } from "../providers/azure.js";
+import { GOOGLE_DANISH_VOICE_LIST } from "../providers/google.js";
 import type { VoiceInfo, VoiceProvider } from "./types.js";
 
 /** When each provider's roster was last confirmed against the provider itself.
@@ -24,6 +25,8 @@ const CHECKED_AT: Record<VoiceProvider, string> = {
   // re-probed since: this machine has no Azure Speech key, and inventing a fresher
   // date than the last real check is exactly the lie checkedAt exists to prevent.
   azure: "2026-06-23",
+  // F106 — every curated Google voice SYNTHESIZED on the EU host with our service account (200, audio bytes) — see the plan-doc.
+  google: "2026-12-03",
 };
 
 /** Voices we know are GONE — keyed by curated name. A row here is the third state
@@ -85,6 +88,21 @@ function build(): VoiceInfo[] {
       status: retired === undefined ? "available" : "retired",
       note: retired ?? NOTES[v.name],
       checkedAt: CHECKED_AT.azure,
+    });
+  }
+
+  for (const v of GOOGLE_DANISH_VOICE_LIST) {
+    const retired = RETIRED[v.name];
+    rows.push({
+      id: v.voiceId,
+      name: v.name,
+      provider: "google",
+      locale: localeOf(v.voiceId),
+      gender: v.gender,
+      available: retired === undefined,
+      status: retired === undefined ? "available" : "retired",
+      note: retired ?? NOTES[v.name],
+      checkedAt: CHECKED_AT.google,
     });
   }
 

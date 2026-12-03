@@ -205,7 +205,10 @@ describe("F050 — the table is maintainable by a human, because no job can refr
   test("every row names a source a human can re-check", () => {
     for (const [key, p] of Object.entries(MEDIA_PRICING)) {
       expect(p.source.length, `${key} has no source`).toBeGreaterThan(10);
-      expect(p.checkedAt).toBe(MEDIA_PRICING_CHECKED_AT);
+      // A row may carry its OWN, NEWER read date (F106: Google TTS read from the page itself on 2026-12-03, not part of
+      // the 2026-11-17 sweep). Never older than the table's date, and always a real ISO date.
+      expect(p.checkedAt, `${key} date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(p.checkedAt >= MEDIA_PRICING_CHECKED_AT, `${key} is older than the table`).toBe(true);
     }
   });
 

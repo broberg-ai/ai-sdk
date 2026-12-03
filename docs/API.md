@@ -275,7 +275,7 @@ input, throwing `ZodError` on a bad shape before any provider work happens.
 | `ai.moderate` | `{ input: string \| string[] }` | `{ results: {flagged,categories,categoryScores}[], usage }` | mistral-moderation (per-token) |
 | `ai.batch.submit/status/results` | `{ requests: {customId, prompt}[] }` / `jobId` | `{ jobId, status }` / `BatchResultItem[] ({customId, text, usage?})` | Mistral batch (async, **50 %** of the live rate) |
 | `ai.podcast` | `{ script: {speaker,text}[], voices: {speaker→voiceId} }` | `{ audio, mimeType, usage }` | elevenlabs eleven_v3 (per-char) |
-| `ai.tts` | `{ text, voice, lang?, format? }` | `{ audio, mimeType, usage }` | elevenlabs eleven_multilingual_v2 (per-char); or Azure neural EU via `override:{provider:"azure"}` (F026) |
+| `ai.tts` | `{ text, voice, lang?, format? }` | `{ audio, mimeType, usage }` | elevenlabs eleven_multilingual_v2 (per-char); or Azure neural EU via `override:{provider:"azure"}` (F026); or **Google Chirp 3 HD EU** via `override:{provider:"google",model:"chirp3-hd"}` (F106) |
 
 **`ai.transcribeStream` — live speech-to-text (F086.1, v0.79.0).** Feed PCM (signed 16-bit little-endian, mono, default 16 kHz) as it is recorded, read text as it is spoken:
 
@@ -613,6 +613,34 @@ for await (const ev of ai.transcribeStream({ audio: pcmChunks, language: "da", o
 - Wire format (measured, because Microsoft's own docs are hard to read): binary client frames with a 2-byte header length,
   WAV header on the first frame, an empty frame to end; **server frames are text with `Path:` headers WITHOUT a space after
   the colon** followed by JSON — see the comment in `src/providers/azure.ts`.
+
+**Google Cloud Text-to-Speech — `ai.tts` via `override:{ provider:"google" }` (F106.1, v0.83.0).** Chirp 3 HD da-DK, EU
+endpoint (`eu-texttospeech.googleapis.com`, pinned; there is **no fallback to the global host** and a call pointed at it
+reports `usage.region` ≠ `"eu"`). Auth: the same GCP service account as Vertex (`GOOGLE_VERTEX_CREDENTIALS`, inline JSON).
+
+```ts
+const { audio, mimeType, usage } = await ai.tts({
+  text, voice: "aoede", format: "raw-16khz-16bit-mono-pcm",   // or "mp3" (default)
+  override: { provider: "google", model: "chirp3-hd" },       // provider AND model, like every route override
+});
+```
+
+- **Voices** (curated names; genders are Google's `ssmlGender`): female `aoede kore leda zephyr despina sulafat`, male
+  `puck charon fenrir orus`, plus `neural2-f` and `wavenet-f`. The other 20 Chirp 3 HD da-DK voices work by full id
+  (`da-DK-Chirp3-HD-Achernar`). All 12 curated voices synthesized live on the EU host 2026-12-03 (`listVoices({provider:"google"})`).
+- **Formats:** `mp3`, or the Azure-style raw names `raw-8khz|16khz|24khz|48khz-16bit-mono-pcm` → **headerless s16le**
+  (Google wraps LINEAR16 in a WAV; we strip the header), `mimeType` `audio/L16;rate=16000`. Anything else is refused with the list.
+- **Refused, never ignored:** `wordTimings` (Azure only), pronunciations with `ipa`/`lang` (plain text route — `alias` is applied),
+  input over 5000 bytes (split into sentences). Chirp 3 HD also refuses pitch (not exposed). `rate` → `speakingRate`.
+- **Cost:** per character sent, by voice class — Chirp 3 HD **$30**/1M, Neural2 $16, WaveNet $4, Standard $4 (read from
+  cloud.google.com/text-to-speech/pricing itself 2026-12-03; the free tiers are not netted off).
+- **Measured 2026-12-03 (EU host, 23–45 character sentences):** Chirp 3 HD whole response median **467 ms** (374–729),
+  Neural2 median 117 ms. For comparison, Azure `ttsStream` first chunk median 268 ms, whole sentence 365 ms. **Streaming
+  for Chirp 3 HD exists only as gRPC bidirectional (`StreamingSynthesize`) — there is no REST streaming, so `ai.ttsStream`
+  does not support Google (F106.2: not built; per-sentence REST is the route).**
+- **Residency caveat:** `usage.region:"eu"` comes from the host. Google's endpoints page says data at rest and in use stays in
+  the European boundary on a regional endpoint (read 2026-12-03; that page itself is old) — we cannot measure where the audio
+  is processed. The EU boundary excludes the UK and Switzerland.
 
 **Streaming speech — `ai.ttsStream` (F104.1, v0.81.0).** Audio chunks while Azure is still sending, so a live
 conversation can start playing before the sentence is complete. **Azure da-DK (EU) by default** — not the

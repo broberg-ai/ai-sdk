@@ -32,7 +32,7 @@ const DEFAULT_REGION = "europe-west1";
 const CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
 
-interface ServiceAccountCredentials {
+export interface ServiceAccountCredentials {
   client_email: string;
   private_key: string;
   /** Present in a real service-account key; used as the project fallback (F038). */
@@ -52,7 +52,7 @@ function base64url(input: Buffer | string): string {
   return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function resolveCredentials(config: { credentials?: string }): ServiceAccountCredentials {
+export function resolveCredentials(config: { credentials?: string }): ServiceAccountCredentials {
   const inline = config.credentials ?? env().GOOGLE_VERTEX_CREDENTIALS;
   if (inline) {
     try {
@@ -77,7 +77,7 @@ function resolveCredentials(config: { credentials?: string }): ServiceAccountCre
 }
 
 /** Self-sign a JWT and exchange it for a Bearer access token — no google-auth-library dep. */
-async function mintAccessToken(
+export async function mintAccessToken(
   creds: ServiceAccountCredentials,
   fetchImpl: typeof fetch,
 ): Promise<{ token: string; expiresAt: number }> {

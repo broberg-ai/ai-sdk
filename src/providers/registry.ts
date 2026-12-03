@@ -18,6 +18,7 @@ import { microsoftDecisionAdapter } from "./microsoft-decision.js";
 import { falAdapter } from "./fal.js";
 import { bflAdapter } from "./bfl.js";
 import { recraftAdapter } from "./recraft.js";
+import { googleTtsAdapter } from "./google.js";
 import { localAdapter } from "./local.js";
 import type { ProviderAdapter } from "../types.js";
 
@@ -33,6 +34,8 @@ export const defaultProviders: Record<string, ProviderAdapter> = {
   elevenlabs: elevenlabsAdapter(),
   azure: azureAdapter(),
   vertex: vertexAdapter(),
+  // F106 — Google Cloud Text-to-Speech (EU endpoint). Only via override:{ provider:"google" }; never a default.
+  google: googleTtsAdapter(),
   deepl: deeplAdapter(),
   typesafe: typesafeAdapter(),
   "microsoft-decision": microsoftDecisionAdapter(),
