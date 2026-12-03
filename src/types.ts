@@ -656,7 +656,13 @@ export interface LiveTool {
   name: string;
   description?: string;
   parameters?: Record<string, unknown>;
+  /** F107.3 — the model keeps talking while this tool runs (Gemini Live `behavior: NON_BLOCKING`). */
+  nonBlocking?: boolean;
 }
+
+/** F107.3 — how a NON-blocking tool's result is delivered: interrupt what the model says, wait until it is idle,
+ *  or add it silently to the context. */
+export type LiveToolScheduling = "interrupt" | "when_idle" | "silent";
 
 /** F107.1 — what an `ai.live` session yields. `error` and `done` both end it. */
 export type LiveEvent =
@@ -679,7 +685,7 @@ export interface LiveSession {
   endTurn(): void;
   /** A typed user turn (no audio). */
   sendText(text: string): void;
-  sendToolResult(id: string, result: unknown, name?: string): void;
+  sendToolResult(id: string, result: unknown, name?: string, opts?: { scheduling?: LiveToolScheduling }): void;
   /** Ends the session; `done` with usage follows. */
   close(): void;
 }

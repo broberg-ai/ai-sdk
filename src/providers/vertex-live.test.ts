@@ -119,4 +119,23 @@ describe("ai.live on Vertex (F107.1)", () => {
     expect(liveTurnCost("nope", [], [])).toBeUndefined();
     expect(liveTurnCost("gemini-3.8-live", [{ modality: "TEXT", tokenCount: 1e6 }], [{ modality: "TEXT", tokenCount: 1e6 }])).toBeCloseTo(0.75 + 4.5, 10);
   });
+  test("F107.3: nonBlocking → behavior NON_BLOCKING on the declaration; scheduling → WHEN_IDLE/INTERRUPT/SILENT on the response; sendText → a complete user turn", async () => {
+    const s = await ai().live({ tools: [{ name: "ask_central", nonBlocking: true }, { name: "plain" }] });
+    await tick();
+    const ws = FakeWS.last;
+    const decls = ws.sent[0].setup.tools[0].functionDeclarations;
+    expect(decls[0]).toEqual({ name: "ask_central", behavior: "NON_BLOCKING" });
+    expect(decls[1]).toEqual({ name: "plain" });
+    ws.server({ setupComplete: {} });
+    s.sendToolResult("a", { ok: 1 }, "ask_central", { scheduling: "when_idle" });
+    s.sendToolResult("b", { ok: 2 }, "ask_central", { scheduling: "interrupt" });
+    s.sendToolResult("c", { ok: 3 }, "ask_central", { scheduling: "silent" });
+    s.sendToolResult("d", { ok: 4 });
+    expect(ws.sent.slice(1, 5).map((m: any) => m.toolResponse.functionResponses[0].scheduling)).toEqual(["WHEN_IDLE", "INTERRUPT", "SILENT", undefined]);
+    s.sendText("Sen besked");
+    expect(ws.sent[5]).toEqual({ clientContent: { turns: [{ role: "user", parts: [{ text: "Sen besked" }] }], turnComplete: true } });
+    s.close();
+    await collect(s.events);
+  });
 });
+

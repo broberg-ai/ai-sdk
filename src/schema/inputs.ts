@@ -323,7 +323,7 @@ export const liveInputSchema = z.object({
   language: z.string().regex(/^[a-z]{2}-[A-Z]{2}$/, 'language is a BCP-47 locale such as "da-DK"').optional(),
   voice: z.string().optional(),
   tools: z
-    .array(z.object({ name: z.string().min(1), description: z.string().optional(), parameters: z.record(z.string(), z.unknown()).optional() }))
+    .array(z.object({ name: z.string().min(1), description: z.string().optional(), parameters: z.record(z.string(), z.unknown()).optional(), nonBlocking: z.boolean().optional() }))
     .optional(),
   hints: z.array(z.string()).max(L.phrases).optional(),
   turnDetection: z.enum(["auto", "manual"]).optional(),

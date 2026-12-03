@@ -662,6 +662,16 @@ s.close();                                              // → done with usage (
   One run per model per row — a direction, not a benchmark. An earlier raw-protocol run (auto turns, 24 kHz) had first
   audio after 625 ms on EU 2.5. One `interrupted` also arrives when a new user turn starts with nothing playing.
 - Failures (server error, server close, `idleTimeoutMs` without a message — default 60 s) end the iterator with `error`.
+- **Late text and non-blocking tools (F107.3, v0.85.0).** `s.sendText(text)` injects a complete user text turn into a
+  running session — measured 2026-12-03: a «late fleet answer» sent 3 s after a turn ended was spoken by both models
+  (EU 2.5 / US 3.8). `tools:[{ …, nonBlocking:true }]` declares Gemini's `behavior:"NON_BLOCKING"`, and
+  `s.sendToolResult(id, result, name, { scheduling: "when_idle" | "interrupt" | "silent" })` sets the response scheduling.
+  **Measured with a tool result delayed 8 s:** both models ACCEPTED the declaration and the scheduling and spoke the result
+  when it came — but neither kept talking WHILE the tool ran: EU 2.5 was silent for the whole 8 s; US 3.8 said one holding
+  sentence («Jeg undersøger status på projektet Talk nu.») before the tool call, then silence. So non-blocking does NOT
+  fill the silence by itself; fill it in the app (a short spoken «det undersøger jeg») or keep tools fast. EU 2.5 also heard
+  the project name «Talk» as «Thor» (twice).
+
 
 **Google Cloud Text-to-Speech — `ai.tts` via `override:{ provider:"google" }` (F106.1, v0.83.0).** Chirp 3 HD da-DK, EU
 endpoint (`eu-texttospeech.googleapis.com`, pinned; there is **no fallback to the global host** and a call pointed at it

@@ -240,6 +240,7 @@ export type {
   LiveEvent,
   LiveSession,
   LiveTool,
+  LiveToolScheduling,
   TtsStreamRequest,
   TranscribeStreamRequest,
   TranscriptCorrection,

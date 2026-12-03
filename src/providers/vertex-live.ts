@@ -23,6 +23,7 @@ export const LIVE_MODEL_REGIONS: Record<string, string[]> = {
 };
 
 const OUTPUT_RATE = 24000;
+const SCHEDULING = { interrupt: "INTERRUPT", when_idle: "WHEN_IDLE", silent: "SILENT" } as const;
 
 /** Pick the region: the caller's, if the model is published there; else the model's first EU region. A non-EU region is
  *  only ever used when the caller NAMES it — never chosen for them. */
@@ -101,7 +102,7 @@ function systemText(req: LiveRequest): string | undefined {
 
 function toolDecls(tools: LiveTool[] | undefined) {
   if (!tools?.length) return undefined;
-  return [{ functionDeclarations: tools.map((t) => ({ name: t.name, ...(t.description ? { description: t.description } : {}), ...(t.parameters ? { parameters: t.parameters } : {}) })) }];
+  return [{ functionDeclarations: tools.map((t) => ({ name: t.name, ...(t.description ? { description: t.description } : {}), ...(t.parameters ? { parameters: t.parameters } : {}), ...(t.nonBlocking ? { behavior: "NON_BLOCKING" } : {}) })) }];
 }
 
 /** Open the session. `token` and `project` come from the vertex adapter (same service-account machinery). */
@@ -256,8 +257,8 @@ export async function openVertexLive(
       send({ realtimeInput: { activityEnd: {} } });
     },
     sendText: (text) => send({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } }),
-    sendToolResult: (id, result, name) =>
-      send({ toolResponse: { functionResponses: [{ id, ...(name ? { name } : {}), response: { result } }] } }),
+    sendToolResult: (id, result, name, opts) =>
+      send({ toolResponse: { functionResponses: [{ id, ...(name ? { name } : {}), response: { result }, ...(opts?.scheduling ? { scheduling: SCHEDULING[opts.scheduling] } : {}) }] } }),
     close: () => {
       closedByUs = true;
       disarm();
