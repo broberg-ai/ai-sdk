@@ -58,3 +58,11 @@ Telephony/SIP, video input, non-EU fallback, session persistence across reconnec
 
 ## Rollout
 Additive, minor bump, tag + publish in the same turn. No default changes.
+
+## Result (2026-12-03, v0.84.0)
+- Built `ai.live` (`src/providers/vertex-live.ts`, wired into the vertex adapter and the client), EU default + explicit
+  `region:"us"` opt-in to `gemini-3.8-live` (owner's order 2026-12-03: «også 3.x fra US så vi kan teste forskellen»).
+- Measured live through `ai.live` on both models: tool call + spoken result, barge-in (`interrupted` 65 ms EU / 152 ms US),
+  transcripts, 16 kHz resampled output, cost from the pricing page. Numbers in docs/API.md.
+- Manual turn detection is the reliable mode in our runs; auto cut a turn at a pause.
+- Not measured: session length limit, reconnect, real (non-synthetic) voices, Bluetooth audio.

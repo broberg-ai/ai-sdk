@@ -26,6 +26,9 @@ import type {
   Message,
 } from "../types.js";
 import { env } from "../env.js";
+import { openVertexLive } from "./vertex-live.js";
+import type { WebSocketCtor } from "./mistral.js";
+import type { LiveRequest, LiveSession } from "../types.js";
 
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const DEFAULT_REGION = "europe-west1";
@@ -122,6 +125,8 @@ export function vertexAdapter(
     pricePerSecond?: number;
     pollIntervalMs?: number;
     videoTimeoutMs?: number;
+    /** F107.1 — injectable for tests; defaults to the runtime's WebSocket. */
+    webSocket?: WebSocketCtor;
   } = {},
 ): ProviderAdapter {
   const fetchImpl = config.fetch ?? fetch;
@@ -290,5 +295,28 @@ export function vertexAdapter(
     return { text, usage };
   }
 
-  return { name: "vertex", animate, vision };
+  // F107.1 — its own token: a live session may run on a dedicated service account. Order: config.credentials →
+  // GOOGLE_LIVE_CREDENTIALS → GOOGLE_TTS_CREDENTIALS (Talk's one key for speech) → the shared GOOGLE_VERTEX_CREDENTIALS.
+  let liveCached: { token: string; expiresAt: number } | null = null;
+  async function liveToken(): Promise<string> {
+    if (liveCached && liveCached.expiresAt - 60_000 > Date.now()) return liveCached.token;
+    const e = env();
+    liveCached = await mintAccessToken(
+      resolveCredentials({ credentials: config.credentials ?? e.GOOGLE_LIVE_CREDENTIALS ?? e.GOOGLE_TTS_CREDENTIALS }),
+      fetchImpl,
+    );
+    return liveCached.token;
+  }
+  function liveProject(): string {
+    const e = env();
+    const p = config.project ?? e.GOOGLE_VERTEX_PROJECT ??
+      resolveCredentials({ credentials: config.credentials ?? e.GOOGLE_LIVE_CREDENTIALS ?? e.GOOGLE_TTS_CREDENTIALS }).project_id;
+    if (!p) throw new Error("vertex adapter: project not set for ai.live (config.project, env GOOGLE_VERTEX_PROJECT, or project_id in the credentials)");
+    return p;
+  }
+  function live(req: LiveRequest): Promise<LiveSession> {
+    return openVertexLive(req, { token: liveToken, project: liveProject, webSocket: config.webSocket });
+  }
+
+  return { name: "vertex", animate, vision, live };
 }

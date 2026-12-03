@@ -56,7 +56,8 @@ export type Capability =
   | "rerank"
   | "judge"
   | "search"
-  | "vectorize";
+  | "vectorize"
+  | "live";
 
 // ── Messages + tools ───────────────────────────────────────────────────────
 
@@ -650,6 +651,56 @@ export type { Pronunciation } from "./providers/pronunciation.js";
 /** F104.1 — a `tts` request without word timings (those need the batch route), abortable. */
 export type TtsStreamRequest = Omit<TtsRequest, "wordTimings"> & { signal?: AbortSignal };
 
+/** F107.1 — a function the live model may call. `parameters` is an OpenAPI-style schema object. */
+export interface LiveTool {
+  name: string;
+  description?: string;
+  parameters?: Record<string, unknown>;
+}
+
+/** F107.1 — what an `ai.live` session yields. `error` and `done` both end it. */
+export type LiveEvent =
+  | { type: "audio"; chunk: Uint8Array; sampleRate: number }
+  | { type: "inputTranscript"; text: string }
+  | { type: "outputTranscript"; text: string }
+  | { type: "toolCall"; id: string; name: string; args: Record<string, unknown> }
+  | { type: "interrupted" }
+  | { type: "turnComplete" }
+  | { type: "error"; message: string }
+  | { type: "done"; usage: Usage };
+
+/** F107.1 — one open speech-to-speech session. All send methods are fire-and-forget; failures arrive as `error`. */
+export interface LiveSession {
+  events: AsyncIterable<LiveEvent>;
+  /** PCM s16le mono 16 kHz, any chunk size. */
+  sendAudio(pcm: Uint8Array): void;
+  /** turnDetection "manual" only: the user starts / stops speaking. A startTurn while the model talks is a barge-in. */
+  startTurn(): void;
+  endTurn(): void;
+  /** A typed user turn (no audio). */
+  sendText(text: string): void;
+  sendToolResult(id: string, result: unknown, name?: string): void;
+  /** Ends the session; `done` with usage follows. */
+  close(): void;
+}
+
+export interface LiveRequest {
+  system?: string;
+  /** BCP-47, default "da-DK". MEASURED: without it the EU model heard Danish as English. */
+  language: string;
+  voice?: string;
+  tools?: LiveTool[];
+  /** Names/words the model should expect (no phrase-boost exists on this API — they go into the system text). */
+  hints?: string[];
+  turnDetection: "auto" | "manual";
+  outputSampleRate: 16000 | 24000;
+  /** Vertex region. Must be one the model is published in; a US region must be named explicitly. */
+  region?: string;
+  /** Close with an error after this long without any server message. */
+  idleTimeoutMs: number;
+  spec: TierSpec;
+}
+
 export interface TtsRequest {
   text: string;
   voiceId: string;
@@ -744,6 +795,8 @@ export interface ProviderAdapter {
   /** F104.1 — the same synthesis as `tts`, yielded as chunks while the provider is still sending.
    *  Azure only. */
   ttsStream?(req: TtsStreamRequest): AsyncIterable<TtsStreamEvent>;
+  /** F107.1 — a bidirectional speech-to-speech session (Gemini Live on Vertex). */
+  live?(req: LiveRequest): Promise<LiveSession>;
   /** Batch (F016.1) — async chat-request processing at 50% cost. Mistral. */
   batchSubmit?(req: { items: BatchRequestItem[]; spec: TierSpec }): Promise<BatchJob>;
   batchStatus?(req: { jobId: string; spec: TierSpec }): Promise<BatchJob>;

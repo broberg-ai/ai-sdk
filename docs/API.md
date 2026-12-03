@@ -614,6 +614,55 @@ for await (const ev of ai.transcribeStream({ audio: pcmChunks, language: "da", o
   WAV header on the first frame, an empty frame to end; **server frames are text with `Path:` headers WITHOUT a space after
   the colon** followed by JSON — see the comment in `src/providers/azure.ts`.
 
+**Live speech-to-speech — `ai.live` (F107.1, v0.84.0).** One bidirectional session to a native-audio model: PCM in,
+PCM out, transcripts of both sides, tool calls, interruption. **Gemini Live 2.5 on Vertex EU by default**
+(`gemini-live-2.5-flash-native-audio`, europe-west4; also europe-west1/north1). `region:"us"` is an **explicit, per-call
+opt-in** to the US-only `gemini-3.8-live` (us-central1) for comparison — never a default, never a fallback, and
+`usage.region` then says `"us"`. Not for personal data (D-dfbb93) unless the owner made that call.
+
+```ts
+const s = await ai.live({
+  system: "Du er Airina …", voice: "Kore", hints: ["Airina", "cardmem", "Decision Board"],
+  tools: [{ name: "get_weather", description: "…", parameters: { type: "OBJECT", properties: { city: { type: "STRING" } } } }],
+  turnDetection: "manual",          // or "auto" (Google's own detection) — see the measurement below
+  outputSampleRate: 16000,          // or 24000 (native); 16000 is resampled in the SDK
+  // region: "us",                  // explicit opt-in to gemini-3.8-live in us-central1
+  purpose: "talk-live",
+});
+s.startTurn(); s.sendAudio(pcm16k); s.endTurn();      // PCM s16le mono 16 kHz in
+for await (const ev of s.events) {
+  // audio {chunk, sampleRate} | inputTranscript | outputTranscript | toolCall {id,name,args} | interrupted | turnComplete | error | done {usage}
+  if (ev.type === "toolCall") s.sendToolResult(ev.id, await run(ev.name, ev.args), ev.name);
+}
+s.close();                                              // → done with usage (tokens + cost, region)
+```
+
+- `language` defaults to `"da-DK"`. **Measured: without it the EU model heard Danish as English and did not answer.**
+- `hints` go into the system text — the Live API has no phrase-boost. Measured anyway: «Airina» was heard as «Irene»,
+  «Irine», «Ir 1», «Alina» across runs, on both models.
+- **Turn detection:** with `"auto"` a pause after «Hej Airina.» ended the user's turn early in our runs; `"manual"`
+  (`startTurn`/`endTurn`, Google's detection off) carried the whole question every time. A `startTurn` while the model
+  speaks is a barge-in.
+- Credentials (first hit): adapter `credentials` → `GOOGLE_LIVE_CREDENTIALS` → `GOOGLE_TTS_CREDENTIALS` →
+  `GOOGLE_VERTEX_CREDENTIALS`. One service account for speech (TTS + Live) can therefore sit in `GOOGLE_TTS_CREDENTIALS`.
+- Cost: Vertex bills every token in the session's context window per turn (it grows turn by turn); `usage.costUsd` is
+  the sum of the per-turn usage. Rates per 1M tokens (Google's pricing page, read 2026-12-03): 2.5 Live audio in $3,
+  audio out $12, text in $0.50, text out $2; 3.8 Live audio in $3, audio out $12, text in $0.75, text out $4.50.
+- **Measured 2026-12-03 through `ai.live`, manual turns, 16 kHz out, synthetic Danish questions:**
+
+  | | EU 2.5 (europe-west4) | US 3.8 (us-central1) |
+  |---|---|---|
+  | tool call after end of speech | 365 ms | 640 ms |
+  | first audio after end of speech | 1008–1027 ms | 933–1409 ms |
+  | barge-in → `interrupted` | 65 ms | 152 ms |
+  | spoke the tool result | yes, Danish | yes, Danish |
+  | «Stop, stop. Vent lige.» heard as | «Stop Stop. Bentley» | «Stop, stop. Vent lige.» |
+  | 2 short turns + barge-in, cost | $0.0078 | $0.0063 |
+
+  One run per model per row — a direction, not a benchmark. An earlier raw-protocol run (auto turns, 24 kHz) had first
+  audio after 625 ms on EU 2.5. One `interrupted` also arrives when a new user turn starts with nothing playing.
+- Failures (server error, server close, `idleTimeoutMs` without a message — default 60 s) end the iterator with `error`.
+
 **Google Cloud Text-to-Speech — `ai.tts` via `override:{ provider:"google" }` (F106.1, v0.83.0).** Chirp 3 HD da-DK, EU
 endpoint (`eu-texttospeech.googleapis.com`, pinned; there is **no fallback to the global host** and a call pointed at it
 reports `usage.region` ≠ `"eu"`). Auth (inline service-account JSON), first hit wins: `googleTtsAdapter({ credentials })` → env `GOOGLE_TTS_CREDENTIALS` (a service account with only the role Text-to-Speech needs) → env `GOOGLE_VERTEX_CREDENTIALS` (the shared Vertex account). Per client, not per call: `createAI({ providers: { ...defaultProviders, google: googleTtsAdapter({ credentials }) } })`.

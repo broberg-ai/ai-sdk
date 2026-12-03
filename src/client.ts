@@ -31,6 +31,7 @@ import {
   embeddingInputSchema,
   transcribeInputSchema,
   transcribeStreamInputSchema,
+  liveInputSchema,
   ttsStreamInputSchema,
   ocrInputSchema,
   moderationInputSchema,
@@ -52,6 +53,7 @@ import type {
   EmbeddingInput,
   TranscribeInput,
   TranscribeStreamInput,
+  LiveInput,
   TtsStreamInput,
   OcrInput,
   ModerationInput,
@@ -65,6 +67,7 @@ import type {
   ChatStreamEvent,
   TranscribeStreamEvent,
   TtsStreamEvent,
+  LiveSession,
   ImageResult,
   AnimateResult,
   TrainStyleResult,
@@ -220,6 +223,9 @@ const TRANSCRIBE_MODEL_BY_PROVIDER: Record<string, string> = {
   azure: "fast-transcription",
 };
 /** Live transcription route (F086.1) — Mistral Voxtral Realtime 3, EU, WebSocket. */
+/** F107.1 — live speech-to-speech. EU model by default; the US model is reached ONLY by region:"us" (explicit). */
+const DEFAULT_LIVE_SPEC: TierSpec = { provider: "vertex", model: "gemini-live-2.5-flash-native-audio", transport: "http" };
+const US_LIVE_MODEL = "gemini-3.8-live";
 const DEFAULT_TRANSCRIBE_STREAM_SPEC: TierSpec = { provider: "mistral", model: "voxtral-mini-transcribe-realtime-3-0", transport: "http" };
 /** The model each streaming-STT provider is booked as when an override names only the provider (F105.1). */
 const TRANSCRIBE_STREAM_MODEL_BY_PROVIDER: Record<string, string> = {
@@ -726,6 +732,59 @@ export function createAI(config: AiConfig = {}): AiClient {
     }
   }
 
+  /** F107.1 — one live session, one route, no fallback (a conversation cannot be replayed elsewhere). */
+  async function liveImpl(input: LiveInput): Promise<LiveSession> {
+    input = liveInputSchema.parse(input);
+    const wantUs = input.region === "us";
+    const base: TierSpec = wantUs ? { ...DEFAULT_LIVE_SPEC, model: US_LIVE_MODEL } : DEFAULT_LIVE_SPEC;
+    const spec = withOverride(base, input.override, "live");
+    const floating = checkPinning(spec, input.allowFloating);
+    await preflight(spec, 0, 0);
+    const adapter = pickProvider(spec.provider);
+    if (!adapter.live) throw new Error(`createAI: provider "${spec.provider}" does not support live — use override:{ provider:"vertex" }`);
+    const region = input.region === "eu" || input.region === "us" ? (wantUs ? "us-central1" : undefined) : input.region;
+    const t0 = performance.now();
+    const labels = { ...cfg.labels, ...input.labels };
+    const session = await adapter.live({
+      system: input.system,
+      language: input.language ?? "da-DK",
+      voice: input.voice,
+      tools: input.tools,
+      hints: input.hints,
+      turnDetection: input.turnDetection ?? "auto",
+      outputSampleRate: input.outputSampleRate ?? 24000,
+      region,
+      idleTimeoutMs: input.idleTimeoutMs ?? 60000,
+      spec,
+    });
+    const inner = session.events;
+    return {
+      ...session,
+      events: {
+        async *[Symbol.asyncIterator]() {
+          for await (const ev of inner) {
+            if (ev.type === "done") {
+              enrich(ev.usage, "live", undefined, input.purpose, performance.now() - t0, input.labels);
+              if (floating) ev.usage.floating = true;
+              await settle(ev.usage);
+              await report(ev.usage);
+            }
+            if (ev.type === "error") {
+              await reportFailure(
+                { provider: spec.provider, model: spec.model, transport: spec.transport, capability: "live",
+                  ...(input.purpose ? { purpose: input.purpose } : {}),
+                  ...(Object.keys(labels).length ? { labels } : {}),
+                  latencyMs: Math.round(performance.now() - t0) },
+                new Error(ev.message),
+              );
+            }
+            yield ev;
+          }
+        },
+      },
+    };
+  }
+
   /** Streaming TTS (F104.1). One route, no fallback: chunks already yielded cannot be taken back.
    *  Every failure ends as an error event. */
   async function* ttsStreamImpl(input: TtsStreamInput): AsyncIterable<TtsStreamEvent> {
@@ -1206,6 +1265,7 @@ export function createAI(config: AiConfig = {}): AiClient {
     },
 
     transcribeStream: transcribeStreamImpl,
+    live: liveImpl,
     ttsStream: ttsStreamImpl,
 
     batch: {

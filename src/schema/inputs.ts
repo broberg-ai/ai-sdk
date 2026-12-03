@@ -15,6 +15,7 @@ import type {
   EmbeddingResult,
   TranscribeResult,
   TranscribeStreamEvent,
+  LiveSession,
   TtsStreamEvent,
   OcrResult,
   ModerationResult,
@@ -315,6 +316,27 @@ export const transcribeStreamInputSchema = z.object({
   labels: z.record(z.string(), z.string()).optional(),
 });
 
+// F107.1 — a speech-to-speech session (Gemini Live on Vertex). EU by default; region:"us" is an explicit,
+// per-call opt-in to the US-only newer model (owner's test exception to D-dfbb93) — never a default, never a fallback.
+export const liveInputSchema = z.object({
+  system: z.string().optional(),
+  language: z.string().regex(/^[a-z]{2}-[A-Z]{2}$/, 'language is a BCP-47 locale such as "da-DK"').optional(),
+  voice: z.string().optional(),
+  tools: z
+    .array(z.object({ name: z.string().min(1), description: z.string().optional(), parameters: z.record(z.string(), z.unknown()).optional() }))
+    .optional(),
+  hints: z.array(z.string()).max(L.phrases).optional(),
+  turnDetection: z.enum(["auto", "manual"]).optional(),
+  outputSampleRate: z.union([z.literal(16000), z.literal(24000)]).optional(),
+  /** "eu" (default) | "us" (explicit opt-in) | a Vertex region id such as "europe-west1". */
+  region: z.string().optional(),
+  idleTimeoutMs: z.number().int().positive().optional(),
+  override: tierSpecSchema.partial().optional(),
+  purpose: z.string().optional(),
+  allowFloating: z.boolean().optional(),
+  labels: z.record(z.string(), z.string()).optional(),
+});
+
 // OCR (F016.2) — document/image → structured markdown text, billed per page.
 export const ocrInputSchema = z.object({
   /** A URL, data-URL, or raw bytes of the document/image. */
@@ -508,6 +530,7 @@ export type EmbeddingInput = z.infer<typeof embeddingInputSchema>;
 export type TranscribeInput = z.infer<typeof transcribeInputSchema>;
 export type TtsStreamInput = z.infer<typeof ttsStreamInputSchema>;
 export type TranscribeStreamInput = z.infer<typeof transcribeStreamInputSchema>;
+export type LiveInput = z.infer<typeof liveInputSchema>;
 export type OcrInput = z.infer<typeof ocrInputSchema>;
 export type ModerationInput = z.infer<typeof moderationInputSchema>;
 export type JudgeInput = z.infer<typeof judgeInputSchema>;
@@ -542,6 +565,9 @@ export interface AiClient {
   /** F086.1 — live speech-to-text: send PCM s16le in as it is recorded, read text out as it is
    *  spoken. Mistral Voxtral Realtime (EU). Ends with a `done` (whole text + usage) or an `error`. */
   transcribeStream(input: TranscribeStreamInput): AsyncIterable<TranscribeStreamEvent>;
+  /** F107.1 — a speech-to-speech session: PCM in, PCM out, transcripts, tool calls, interruption.
+   *  Gemini Live 2.5 on Vertex EU by default; region:"us" opts in to the US-only 3.x model for a test. */
+  live(input: LiveInput): Promise<LiveSession>;
   /** F104.1 — streaming speech synthesis: audio chunks while Azure is still sending, so a live
    *  conversation can play the first audio before the sentence is finished. Azure da-DK (EU) by
    *  default; `format:"raw-16khz-16bit-mono-pcm"` gives raw PCM s16le 16 kHz. */
