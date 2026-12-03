@@ -616,7 +616,7 @@ for await (const ev of ai.transcribeStream({ audio: pcmChunks, language: "da", o
 
 **Google Cloud Text-to-Speech — `ai.tts` via `override:{ provider:"google" }` (F106.1, v0.83.0).** Chirp 3 HD da-DK, EU
 endpoint (`eu-texttospeech.googleapis.com`, pinned; there is **no fallback to the global host** and a call pointed at it
-reports `usage.region` ≠ `"eu"`). Auth: the same GCP service account as Vertex (`GOOGLE_VERTEX_CREDENTIALS`, inline JSON).
+reports `usage.region` ≠ `"eu"`). Auth (inline service-account JSON), first hit wins: `googleTtsAdapter({ credentials })` → env `GOOGLE_TTS_CREDENTIALS` (a service account with only the role Text-to-Speech needs) → env `GOOGLE_VERTEX_CREDENTIALS` (the shared Vertex account). Per client, not per call: `createAI({ providers: { ...defaultProviders, google: googleTtsAdapter({ credentials }) } })`.
 
 ```ts
 const { audio, mimeType, usage } = await ai.tts({

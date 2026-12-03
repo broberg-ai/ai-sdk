@@ -60,6 +60,32 @@ describe("google TTS adapter (F106)", () => {
     expect(n2.usage.costUsd).toBeCloseTo(0.016, 10);
   });
 
+  test("credentials: config wins, then GOOGLE_TTS_CREDENTIALS, else the shared Vertex key", async () => {
+    const other = JSON.stringify({ ...JSON.parse(CREDS), client_email: "tts-only@p.iam.gserviceaccount.com" });
+    const seen: string[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      if (String(url).includes("oauth2")) {
+        const jwt = new URLSearchParams(String(init!.body)).get("assertion")!;
+        seen.push(JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString()).iss);
+        return new Response(JSON.stringify({ access_token: "t", expires_in: 3600 }));
+      }
+      return new Response(JSON.stringify({ audioContent: "AQ==" }));
+    }) as unknown as typeof fetch;
+    const saved = { tts: process.env.GOOGLE_TTS_CREDENTIALS, vx: process.env.GOOGLE_VERTEX_CREDENTIALS };
+    try {
+      process.env.GOOGLE_VERTEX_CREDENTIALS = CREDS;
+      process.env.GOOGLE_TTS_CREDENTIALS = other;
+      await googleTtsAdapter({ fetch: f }).tts!(req());
+      await googleTtsAdapter({ fetch: f, credentials: CREDS }).tts!(req());
+      delete process.env.GOOGLE_TTS_CREDENTIALS;
+      await googleTtsAdapter({ fetch: f }).tts!(req());
+    } finally {
+      if (saved.tts === undefined) delete process.env.GOOGLE_TTS_CREDENTIALS; else process.env.GOOGLE_TTS_CREDENTIALS = saved.tts;
+      if (saved.vx === undefined) delete process.env.GOOGLE_VERTEX_CREDENTIALS; else process.env.GOOGLE_VERTEX_CREDENTIALS = saved.vx;
+    }
+    expect(seen).toEqual(["tts-only@p.iam.gserviceaccount.com", "t@p.iam.gserviceaccount.com", "t@p.iam.gserviceaccount.com"]);
+  });
+
   test("a call pointed at the GLOBAL host never claims eu", async () => {
     const { f } = transport(new Uint8Array([1]));
     const r = await googleTtsAdapter({ credentials: CREDS, fetch: f, baseUrl: "https://texttospeech.googleapis.com/v1" }).tts!(req());

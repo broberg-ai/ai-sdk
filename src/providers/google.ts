@@ -14,6 +14,7 @@ import { DEFAULT_BASE_URLS } from "../cost/default-hosts.js";
 import { mintAccessToken, resolveCredentials } from "./vertex.js";
 import { applyPronunciations, assertPronunciations } from "./pronunciation.js";
 import type { ProviderAdapter, PodcastResult, TtsRequest } from "../types.js";
+import { env } from "../env.js";
 
 /** Google refuses a single request above 5000 bytes of input. */
 const MAX_INPUT_BYTES = 5000;
@@ -106,7 +107,9 @@ export function googleTtsAdapter(
 
   async function token(): Promise<string> {
     if (cached && cached.expiresAt - 60_000 > Date.now()) return cached.token;
-    cached = await mintAccessToken(resolveCredentials(config), fetchImpl);
+    // A key of its own for speech: config.credentials, else GOOGLE_TTS_CREDENTIALS (a service account with ONLY the
+    // role it needs for Text-to-Speech), else the shared Vertex service account (GOOGLE_VERTEX_CREDENTIALS).
+    cached = await mintAccessToken(resolveCredentials({ credentials: config.credentials ?? env().GOOGLE_TTS_CREDENTIALS }), fetchImpl);
     return cached.token;
   }
 
