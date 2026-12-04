@@ -43,6 +43,8 @@ describe("ai.live on Vertex (F107.1)", () => {
     expect(setup.systemInstruction.parts[0].text).toContain("Airina, cardmem");
     expect(setup.tools[0].functionDeclarations[0].name).toBe("get_weather");
     expect(setup.realtimeInputConfig).toBeUndefined(); // auto turn detection by default
+    // F107.4 — the language is pinned on the INPUT transcription too, not only on the output voice.
+    expect(setup.inputAudioTranscription).toEqual({ languageCodes: ["da-DK"] });
     s.sendAudio(new Uint8Array([1, 0])); // queued until setupComplete
     expect(ws.sent.length).toBe(1);
     ws.server({ setupComplete: {} });

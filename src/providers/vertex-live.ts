@@ -171,7 +171,10 @@ export async function openVertexLive(
         ...(sys ? { systemInstruction: { parts: [{ text: sys }] } } : {}),
         ...(toolDecls(req.tools) ? { tools: toolDecls(req.tools) } : {}),
         ...(req.turnDetection === "manual" ? { realtimeInputConfig: { automaticActivityDetection: { disabled: true } } } : {}),
-        inputAudioTranscription: {},
+        // F107.4 — pin the user's language on the INPUT transcription too. Without it Vertex guessed per utterance and
+        // the owner's short Danish turns came back as Korean/Hindi/English (Talk log 2026-12-03). Field name measured
+        // 2026-12-04: `languageCodes` is accepted; `languageCode` is refused («Unknown name … input_audio_transcription»).
+        inputAudioTranscription: { languageCodes: [req.language] },
         outputAudioTranscription: {},
       },
     }));

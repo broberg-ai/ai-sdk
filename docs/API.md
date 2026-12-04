@@ -638,6 +638,11 @@ s.close();                                              // → done with usage (
 ```
 
 - `language` defaults to `"da-DK"`. **Measured: without it the EU model heard Danish as English and did not answer.**
+  From v0.85.1 it also pins the **input transcription** (`inputAudioTranscription.languageCodes`). Before that only the
+  output voice had it, and Vertex guessed per utterance — the owner's short Danish turns came back as Korean/Hindi/English.
+  **Measured 2026-12-04 on five short synthetic words:** «Mange tak» and «Ja tak» transcribed correctly with it (wrong
+  without: «montag», «Ya check»); «Godt» was still wrong («to, to»), and a bare «Ja» / «Nej» came back EMPTY both ways —
+  very short turns remain unreliable to transcribe.
 - `hints` go into the system text — the Live API has no phrase-boost. Measured anyway: «Airina» was heard as «Irene»,
   «Irine», «Ir 1», «Alina» across runs, on both models.
 - **Turn detection:** with `"auto"` a pause after «Hej Airina.» ended the user's turn early in our runs; `"manual"`
