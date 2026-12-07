@@ -1,0 +1,4 @@
+# Network connections seen during the 2026-12-07 run through @broberg/ai-sdk 0.87.1
+lsof sampled every 3 s on the bun process; remote endpoint counts:
+
+ 108 127.0.0.1:8080
