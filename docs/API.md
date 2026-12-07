@@ -614,6 +614,28 @@ for await (const ev of ai.transcribeStream({ audio: pcmChunks, language: "da", o
   WAV header on the first frame, an empty frame to end; **server frames are text with `Path:` headers WITHOUT a space after
   the colon** followed by JSON — see the comment in `src/providers/azure.ts`.
 
+**Embla 1.1, local — `ai.chat` via `override:{ provider:"embla", model:"Embla1-1-4bit" }` (F110.1, v0.87.0).** Sevren's
+Danish model (Copenhagen, MIT) running on YOUR machine under embla-metal: OpenAI-compatible `/v1` on `127.0.0.1:8080`
+(override with env `EMBLA_URL`), no key, no Authorization header, `usage.costUsd` 0 (`costBasis:"computed"`). Override
+only — never a tier default, never a fallback; an unreachable server is an error naming the address.
+
+```ts
+const r = await ai.chat({ prompt, maxTokens: 1024, override: { provider: "embla", model: "Embla1-1-4bit" } });
+r.text;       // the answer
+r.reasoning;  // its thinking (English), returned SEPARATELY — never mixed into text
+```
+
+- **It thinks before it answers**, 3–4× the answer's tokens, and the thinking counts in `maxTokens`. Too low a budget
+  used to give an empty answer; now it THROWS «spent its whole output budget thinking» instead of an empty success.
+  `reasoningEffort` is not supported here (refused).
+- **Measured 2026-12-07 through `ai.chat` (cb-2 → ssh tunnel → embla-metal on the M1):** «Hvad hedder Danmarks
+  hovedstad?» → «Danmarks hovedstad er København.» in 4.3 s, 136 output tokens incl. 498 characters of thinking;
+  `maxTokens: 60` → the thinking error after 1.0 s. The server reports `context_length` 32 768 (buzzalert measured
+  ~40–60 tok/s and a weak external reasoning score, 31/100).
+- **Residency:** the call never leaves the machine, but a loopback host cannot tell the SDK where that machine is —
+  `usage.region` is `"unknown"`, so a guard requiring `"eu"` refuses it, by design. embla-metal has NO auth: keep it on
+  127.0.0.1 (its README warns against exposing it).
+
 **Live speech-to-speech — `ai.live` (F107.1, v0.84.0).** One bidirectional session to a native-audio model: PCM in,
 PCM out, transcripts of both sides, tool calls, interruption. **Gemini Live 2.5 on Vertex EU by default**
 (`gemini-live-2.5-flash-native-audio`, europe-west4; also europe-west1/north1). `region:"us"` is an **explicit, per-call

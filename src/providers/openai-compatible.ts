@@ -55,6 +55,9 @@ export interface OpenAICompatibleConfig {
    *  `reasoning:{enabled:false}` (OpenRouter), not Mistral's flat `reasoning_effort`.
    *  A reasoningEffort is mapped onto it instead of being refused. */
   reasoningObject?: boolean;
+  /** F110 — a local server that takes no key (embla-metal on 127.0.0.1): no key is required and NO
+   *  Authorization header is sent. Its calls are a genuine $0 (costBasis "computed"), not «unpriced». */
+  localNoAuth?: boolean;
 }
 
 /** Models that think before answering unless told not to (F074.3). Default sent: "low"
@@ -112,7 +115,7 @@ interface OAToolCall {
 interface OAResponse {
   /** F071.2 — the model that ANSWERED (may differ from the alias we asked for). */
   model?: string;
-  choices?: { message?: { content?: string | null; tool_calls?: OAToolCall[]; reasoning?: unknown; reasoning_details?: unknown[] } }[];
+  choices?: { message?: { content?: string | null; tool_calls?: OAToolCall[]; reasoning?: unknown; reasoning_details?: unknown[]; reasoning_content?: unknown } }[];
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
@@ -325,9 +328,10 @@ export function buildChatBody(
 export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): ProviderAdapter {
   async function chat(req: ChatRequest): Promise<ChatResult> {
     const apiKey = config.apiKey ?? env()[`${config.name.toUpperCase()}_API_KEY`];
-    if (!apiKey) {
+    if (!apiKey && !config.localNoAuth) {
       throw new Error(`${config.name} adapter: API key not set (env ${config.name.toUpperCase()}_API_KEY)`);
     }
+    const auth: Record<string, string> = config.localNoAuth ? {} : { Authorization: `Bearer ${apiKey}` };
     const body = buildChatBody(req, config);
 
     const res = await httpTransport({
@@ -338,7 +342,7 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
         url: `${config.baseUrl}/chat/completions`,
         headers: {
           "content-type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+          ...auth,
           ...config.extraHeaders,
         },
         body,
@@ -366,7 +370,10 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
       throw new Error(
         `${config.name} chat: the model spent its whole output budget thinking and returned no answer ` +
           `(${data.usage?.completion_tokens ?? "?"} completion tokens, empty content). ` +
-          `Raise maxTokens, or bound the thinking with reasoningEffort ("low" or "none").`,
+          // F110 — only point at reasoningEffort where this provider accepts it (Embla refuses it).
+          (config.supportsReasoningEffort || config.reasoningObject
+            ? `Raise maxTokens, or bound the thinking with reasoningEffort ("low" or "none").`
+            : `Raise maxTokens (this model thinks before answering; the thinking counts against the budget).`),
       );
     }
     const cachedIn = data.usage?.prompt_tokens_details?.cached_tokens;
@@ -396,7 +403,14 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
       usage.costBasis = "reported";
     }
     if (typeof data.model === "string" && data.model) usage.servedModel = data.model;
+    if (config.localNoAuth) {
+      usage.costUsd = 0; // F110 — our own machine: a known $0, not a price-table gap
+      usage.costBasis = "computed";
+    }
     const result: ChatResult = { text, usage };
+    // F110 — a model that returns its thinking as `reasoning_content` (Embla): handed back SEPARATELY, never mixed
+    // into `text`.
+    if (typeof msg?.reasoning_content === "string" && msg.reasoning_content.length > 0) result.reasoning = msg.reasoning_content;
     if (toolCalls && toolCalls.length > 0) result.toolCalls = toolCalls;
     return result;
   }
@@ -408,9 +422,10 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
   // tool_calls + usage precede it).
   async function* chatStream(req: ChatRequest): AsyncIterable<ChatStreamEvent> {
     const apiKey = config.apiKey ?? env()[`${config.name.toUpperCase()}_API_KEY`];
-    if (!apiKey) {
+    if (!apiKey && !config.localNoAuth) {
       throw new Error(`${config.name} adapter: API key not set (env ${config.name.toUpperCase()}_API_KEY)`);
     }
+    const auth: Record<string, string> = config.localNoAuth ? {} : { Authorization: `Bearer ${apiKey}` };
     const stripStreamPrefix = makeStreamPrefixStripper(prefixText(req.messages));
     const body: Record<string, unknown> = {
       ...buildChatBody(req, config),
@@ -426,7 +441,7 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
         url: `${config.baseUrl}/chat/completions`,
         headers: {
           "content-type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+          ...auth,
           ...config.extraHeaders,
         },
         body,
@@ -529,6 +544,7 @@ interface OAStreamChunk {
     delta?: {
       content?: string | null | unknown[]; // F098 — reasoning models stream a list of parts
       reasoning?: unknown; // F101 — OpenRouter: the thinking, streamed while content stays ""
+      reasoning_content?: unknown; // F110 — Embla (embla-metal): the thinking under this name
       reasoning_details?: unknown[];
       tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[];
     };
@@ -563,9 +579,10 @@ function contentToText(content: unknown): string {
 
 /** F101 — does this message/delta carry the model's thinking (OpenRouter: `reasoning` /
  *  `reasoning_details`)? Empty strings and empty arrays do not count. */
-function hasReasoning(m: { reasoning?: unknown; reasoning_details?: unknown[] } | undefined): boolean {
+function hasReasoning(m: { reasoning?: unknown; reasoning_details?: unknown[]; reasoning_content?: unknown } | undefined): boolean {
   if (!m) return false;
   if (typeof m.reasoning === "string" && m.reasoning.length > 0) return true;
+  if (typeof m.reasoning_content === "string" && m.reasoning_content.length > 0) return true; // F110
   return Array.isArray(m.reasoning_details) && m.reasoning_details.length > 0;
 }
 

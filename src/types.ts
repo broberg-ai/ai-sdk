@@ -276,6 +276,9 @@ export interface ChatRequest {
 export interface ChatResult {
   text: string;
   toolCalls?: ToolCall[];
+  /** F110 — the model's thinking, when the provider returns it separately (`reasoning_content`, e.g. Embla).
+   *  Never part of `text`. Absent = the provider did not return it. */
+  reasoning?: string;
   usage: Usage;
 }
 

@@ -42,6 +42,7 @@ export { elevenlabsAdapter, ELEVENLABS_DANISH_VOICES, resolveVoice } from "./pro
 export { azureAdapter, AZURE_DANISH_VOICES, AZURE_DANISH_VOICE_LIST, listAzureDanishVoices, resolveAzureVoice } from "./providers/azure.js";
 export type { AzureVoiceInfo } from "./providers/azure.js";
 export { vertexAdapter } from "./providers/vertex.js";
+export { emblaAdapter, EMBLA_DEFAULT_URL, EMBLA_MODEL } from "./providers/embla.js";
 export { LIVE_MODEL_REGIONS } from "./providers/vertex-live.js";
 // F106 — Google Cloud Text-to-Speech; exported so a consumer can pass its own service account: createAI({ providers: { ...defaultProviders, google: googleTtsAdapter({ credentials }) } }).
 export { googleTtsAdapter, GOOGLE_DANISH_VOICE_LIST } from "./providers/google.js";

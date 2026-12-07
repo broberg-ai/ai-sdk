@@ -20,6 +20,7 @@ import { bflAdapter } from "./bfl.js";
 import { recraftAdapter } from "./recraft.js";
 import { googleTtsAdapter } from "./google.js";
 import { localAdapter } from "./local.js";
+import { emblaAdapter } from "./embla.js";
 import type { ProviderAdapter } from "../types.js";
 
 export const defaultProviders: Record<string, ProviderAdapter> = {
@@ -44,4 +45,6 @@ export const defaultProviders: Record<string, ProviderAdapter> = {
   recraft: recraftAdapter(),
   // F095 — embeddings on our own machines (Ollama), $0. Only via override; never a default.
   local: localAdapter(),
+  // F110 — Embla 1.1 on this machine (embla-metal, 127.0.0.1:8080), $0. Only via override; never a default.
+  embla: emblaAdapter(),
 };
