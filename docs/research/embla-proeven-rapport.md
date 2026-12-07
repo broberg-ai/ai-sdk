@@ -4,7 +4,7 @@ Målt 7/12 2026 på cb-m1, Embla 1.1 (4-bit), 37 opgaver fra 19 af flådens sess
 
 ## Kort svar
 
-Embla er brugbar til **mekaniske opgaver med fast form** (udtræk til JSON, sortering, oversættelse, tags, korte resuméer). Den er **ikke til at stole på** til opgaver hvor sproget og forståelsen er hele pointen: statusrapporter til dig, fejlforklaringer og korrektur. Ingen opgave faldt helt, men 13 af 37 blev kun delvist løst, og to af de "bestod"-svar jeg læste igennem var svagere, end maskinbedømmelsen siger.
+Embla er brugbar til **mekaniske opgaver med fast form** (udtræk til JSON, sortering, oversættelse, tags, korte resuméer). Den er **ikke til at stole på** til opgaver hvor sproget og forståelsen er hele pointen: statusrapporter til dig, fejlforklaringer og korrektur. Ingen opgave faldt helt, men 13 af 37 blev kun delvist løst, og det ene "bestod"-svar jeg læste igennem (K4) var svagere, end maskinbedømmelsen siger. De øvrige bestod-svar har jeg ikke læst manuelt.
 
 ## Pr. kategori
 
