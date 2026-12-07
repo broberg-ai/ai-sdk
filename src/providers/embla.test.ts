@@ -23,6 +23,13 @@ describe("embla adapter (F110)", () => {
     expect(r.reasoning).toBe("The user greets me.");
     expect(r.usage.costUsd).toBe(0);
     expect(r.usage.costBasis).toBe("computed");
+    expect(r.usage.region).toBe("eu"); // loopback = this machine; owner 2026-12-07: fleet machines are EU/DK
+  });
+
+  test("a remote EMBLA_URL does not inherit the EU claim", async () => {
+    const { f } = fake({ choices: [{ message: { content: "Hej" } }], usage: {} });
+    const r = await emblaAdapter({ fetch: f, baseUrl: "http://embla.example.com/v1" }).chat!({ messages: [{ role: "user", content: "x" }], spec } as any);
+    expect(r.usage.region).not.toBe("eu");
   });
 
   test("only thinking, empty answer → the F101 error, never an empty success", async () => {

@@ -632,9 +632,11 @@ r.reasoning;  // its thinking (English), returned SEPARATELY — never mixed int
   hovedstad?» → «Danmarks hovedstad er København.» in 4.3 s, 136 output tokens incl. 498 characters of thinking;
   `maxTokens: 60` → the thinking error after 1.0 s. The server reports `context_length` 32 768 (buzzalert measured
   ~40–60 tok/s and a weak external reasoning score, 31/100).
-- **Residency:** the call never leaves the machine, but a loopback host cannot tell the SDK where that machine is —
-  `usage.region` is `"unknown"`, so a guard requiring `"eu"` refuses it, by design. embla-metal has NO auth: keep it on
-  127.0.0.1 (its README warns against exposing it).
+- **Residency (v0.87.1):** on a loopback host (`127.0.0.1`/`localhost`, the default) `usage.region` is `"eu"` — the call
+  never leaves the machine the SDK runs on, and every fleet machine is EU-bound (owner 2026-12-07: «maskinen står her hos
+  mig … EU/DK»; D-2287db). A remote `EMBLA_URL` is NOT given that claim (host-derived, normally `"unknown"`). 0.87.0
+  reported `"unknown"` for loopback too. embla-metal has NO auth: keep it on 127.0.0.1 (its README warns against
+  exposing it).
 
 **Live speech-to-speech — `ai.live` (F107.1, v0.84.0).** One bidirectional session to a native-audio model: PCM in,
 PCM out, transcripts of both sides, tool calls, interruption. **Gemini Live 2.5 on Vertex EU by default**

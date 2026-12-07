@@ -7,8 +7,8 @@
 // error, and the thinking comes back separately as ChatResult.reasoning.
 //
 // Override only — never a tier default, never a fallback. An unreachable server is an error naming the address;
-// nothing is sent anywhere else. Residency: the call never leaves the machine, but a loopback host cannot tell
-// the SDK WHERE that machine is, so usage.region stays "unknown" (an `eu`-only guard refuses it, by design).
+// nothing is sent anywhere else. Residency: on a loopback host the call never leaves this machine, and the owner
+// placed every fleet machine in the EU (2026-12-07, see isLoopback) — usage.region "eu". A remote EMBLA_URL: host-derived.
 import { makeOpenAICompatibleAdapter } from "./openai-compatible.js";
 import type { ChatRequest, ChatResult, ProviderAdapter } from "../types.js";
 import { env } from "../env.js";
@@ -18,13 +18,27 @@ export const EMBLA_DEFAULT_URL = "http://127.0.0.1:8080/v1";
 /** The one model embla-metal serves (GET /v1/models, 2026-12-07). */
 export const EMBLA_MODEL = "Embla1-1-4bit";
 
+/** F110 — owner 2026-12-07: «maskinen står her hos mig … så det kan du godt skrive. EU/DK». A loopback host IS the
+ *  machine the SDK runs on, and every machine in this fleet is EU-bound (D-2287db; the M1 is in Denmark) — so a
+ *  loopback Embla reports "eu". Any other EMBLA_URL keeps the host-derived answer ("unknown" unless we know the host). */
+export function isLoopback(url: string): boolean {
+  try {
+    const h = new URL(url).hostname;
+    return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
 export function emblaAdapter(config: { baseUrl?: string; fetch?: typeof fetch } = {}): ProviderAdapter {
   const baseUrl = () => (config.baseUrl ?? env().EMBLA_URL ?? EMBLA_DEFAULT_URL).replace(/\/$/, "");
   const inner = () => makeOpenAICompatibleAdapter({ name: "embla", baseUrl: baseUrl(), fetch: config.fetch, localNoAuth: true });
 
   async function chat(req: ChatRequest): Promise<ChatResult> {
     try {
-      return await inner().chat!(req);
+      const r = await inner().chat!(req);
+      if (isLoopback(baseUrl())) r.usage.region = "eu";
+      return r;
     } catch (e) {
       const msg = (e as Error).message ?? String(e);
       // A refused connection is not «the model failed» — name the address and the fix.
