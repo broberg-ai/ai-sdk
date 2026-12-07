@@ -1,0 +1,4 @@
+# Network connections seen during the 2026-12-07 run
+lsof sampled every 3 s on the bun process; remote endpoint counts:
+
+ 106 127.0.0.1:8080

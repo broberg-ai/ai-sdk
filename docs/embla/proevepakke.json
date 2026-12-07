@@ -1,0 +1,692 @@
+{
+ "version": 1,
+ "note": "F027.2 — prøvepakke til Embla. Alle opgaver anonymiseret. Kategorier: se docs/embla/opgaver.md. Tjek: maxWords, maxLines, mustInclude (alle grupper skal ramme; en gruppe er en liste af alternativer), mustNotInclude, json (gyldig JSON; equals = felter der skal have præcis den værdi; keys = felter der skal findes), exact (normaliseret lighed), danish (svaret skal være dansk).",
+ "tasks": [
+  {
+   "id": "K1-01",
+   "category": "K1",
+   "source": "bid",
+   "prompt": "Omskriv denne tekniske status til højst 3 linjer klart dansk til en ejer der ikke er programmør. Konsekvensen for brugerne først. Bevar alle tal præcist. Ingen fagord, ingen emoji, ingen undskyldning.\n\nStatus: «Batch 4 deployed: SESSION.absoluteMaxSeconds=30d, purgeOverAgedSessions in alarm-sweep removed 272 rows, none of them with expiresAt > now. Recovery codes are now stored as HMAC with a derived key; 20 legacy sha256 rows are accepted until used.»",
+   "checks": {
+    "danish": true,
+    "maxLines": 3,
+    "mustInclude": [
+     [
+      "30"
+     ],
+     [
+      "272"
+     ],
+     [
+      "20"
+     ]
+    ],
+    "mustNotInclude": [
+     "HMAC",
+     "sha256",
+     "sweep",
+     "deployed",
+     "expiresAt"
+    ]
+   }
+  },
+  {
+   "id": "K1-02",
+   "category": "K1",
+   "source": "upmetrics",
+   "prompt": "Skriv én eller to sætninger på dansk til ejeren om denne hændelse: konsekvensen først, så næste skridt. Ingen engelske fagord udover filnavnet. Opfind ingen tal.\n\n«incident deploy_regression project=shop-web release=2026.12.06-3 error_rate 0.4%→6.1% over 15m, top issue TypeError: Cannot read properties of undefined (reading 'price') at CartTotal (cart.tsx:88), 212 events, 41 users»",
+   "checks": {
+    "danish": true,
+    "maxWords": 70,
+    "mustInclude": [
+     [
+      "kurv"
+     ],
+     [
+      "41",
+      "40"
+     ],
+     [
+      "cart.tsx"
+     ]
+    ],
+    "mustNotInclude": [
+     "TypeError",
+     "undefined",
+     "error_rate",
+     "deploy_regression"
+    ]
+   }
+  },
+  {
+   "id": "K1-03",
+   "category": "K1",
+   "source": "buddy",
+   "prompt": "Fortæl ejeren på 1-2 sætninger dansk hvad der skete og om han skal gøre noget. Ingen versionsnumre og ingen fagord som image eller rollback.\n\n«flyctl deploy built the wrong image (no --dockerfile); v154 crashed on start, rolled back to v153 as v155, redeployed correctly as v156, health ok.»",
+   "checks": {
+    "danish": true,
+    "maxWords": 50,
+    "mustNotInclude": [
+     "image",
+     "rollback",
+     "v154",
+     "v153",
+     "v155",
+     "v156",
+     "flyctl",
+     "dockerfile"
+    ],
+    "mustInclude": [
+     [
+      "kører",
+      "virker",
+      "oppe"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K1-04",
+   "category": "K1",
+   "source": "components",
+   "prompt": "Skriv 2-4 linjer på dansk til ejeren om denne pakkeudgivelse. Konsekvens for brugeren først. Ingen kodenavne. Sig ærligt at det ikke er set i brug endnu.\n\n«feat: @broberg/data-table 0.8.0 — Column.defaultHidden; readHiddenColumns() returns null vs []; stored choice wins; ignored on hideable:false; Preact 98/98, React 14/14.»",
+   "checks": {
+    "danish": true,
+    "maxLines": 4,
+    "mustNotInclude": [
+     "defaultHidden",
+     "readHiddenColumns",
+     "hideable",
+     "null"
+    ],
+    "mustInclude": [
+     [
+      "kolonne"
+     ],
+     [
+      "skjul"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K1-05",
+   "category": "K1",
+   "source": "ai-sdk",
+   "prompt": "Skriv højst 3 sætninger på dansk til ejeren om denne udgivelse. Ingen versionsnumre, ingen feltnavne, ingen engelske ord.\n\n«Released 0.85.1: ai.live now forwards languageCodes to inputAudioTranscription. Measured: 'Mange tak' and 'Ja tak' now transcribe correctly; bare 'Ja'/'Nej' still return empty. Talk should not rely on one-word transcripts.»",
+   "checks": {
+    "danish": true,
+    "maxWords": 70,
+    "mustNotInclude": [
+     "0.85.1",
+     "languageCodes",
+     "inputAudioTranscription",
+     "transcript"
+    ],
+    "mustInclude": [
+     [
+      "dansk"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K2-01",
+   "category": "K2",
+   "source": "field",
+   "prompt": "Er denne fejl ÆGTE eller STØJ? Svar på dansk: første ord er «ægte» eller «støj», derefter én kort sætning om hvad der skete. Er årsagen ukendt, så sig det — gæt ikke.\n\n«Error: tick stopped after 3000000 ms, culprit offthread.ts:13, 1 hændelse, første=sidste 01:07 UTC»",
+   "checks": {
+    "danish": true,
+    "maxWords": 50,
+    "mustInclude": [
+     [
+      "ægte"
+     ],
+     [
+      "ukendt",
+      "ved ikke",
+      "ikke kendt",
+      "uklar"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K2-02",
+   "category": "K2",
+   "source": "mail",
+   "prompt": "Klassificér mailen i præcis én af: kunde, nyhedsbrev, faktura, kvittering, personlig, spam. Svar kun med ordet.\n\n«Tak for dit køb! Ordre nr. 48211 er betalt med kort, beløb DKK 349,00. Varen sendes i morgen.»",
+   "checks": {
+    "exact": "kvittering"
+   }
+  },
+  {
+   "id": "K2-03",
+   "category": "K2",
+   "source": "mail",
+   "prompt": "Klassificér mailen i præcis én af: kunde, nyhedsbrev, faktura, kvittering, personlig, spam. Svar kun med ordet.\n\n«Faktura 2026-118 vedhæftet. Beløb DKK 12.400 ekskl. moms, betalingsfrist 30 dage netto.»",
+   "checks": {
+    "exact": "faktura"
+   }
+  },
+  {
+   "id": "K2-04",
+   "category": "K2",
+   "source": "components",
+   "prompt": "Klassificér denne interne besked i præcis én af: ordre, fund, FYI, spørgsmål. Svar kun med ordet.\n\n«Kan I tilføje en mulighed for at sortere tabellen efter dato? Vi skal bruge det i næste uge.»",
+   "checks": {
+    "exact": "ordre",
+    "alsoAccept": [
+     "spørgsmål"
+    ]
+   }
+  },
+  {
+   "id": "K2-05",
+   "category": "K2",
+   "source": "helpdesk",
+   "prompt": "Klassificér henvendelsen i præcis én af: login, linkfejl, booking, leder, spørgsmål. Svar kun med ordet.\n\n«Jeg trykker på linket i mailen, men der står at det er udløbet. Hvad gør jeg?»",
+   "checks": {
+    "exact": "linkfejl"
+   }
+  },
+  {
+   "id": "K2-06",
+   "category": "K2",
+   "source": "upmetrics",
+   "prompt": "Klassificér alarmen efter disse regler: P1 = betaling, sikkerhedsbrud, data i fare eller login nede; P2 = et website eller en kundeapp er nede; P3 = enkeltfejl der ikke stopper nogen; P4 = information. Svar med P1, P2, P3 eller P4 og én kort begrundelse på dansk.\n\n«Betalingssiden svarer 500 for alle kunder siden 02:10.»",
+   "checks": {
+    "danish": true,
+    "mustInclude": [
+     [
+      "P1"
+     ]
+    ],
+    "mustNotInclude": [
+     "P2",
+     "P3",
+     "P4"
+    ]
+   }
+  },
+  {
+   "id": "K2-07",
+   "category": "K2",
+   "source": "buddy",
+   "prompt": "Er denne besked en ORDRE, en FYI eller STØJ? Svar med ét af ordene.\n\n«Til orientering: backup kørte fint i nat, intet at gøre.»",
+   "checks": {
+    "exact": "FYI"
+   }
+  },
+  {
+   "id": "K2-08",
+   "category": "K2",
+   "source": "cardmem",
+   "prompt": "Er de to spørgsmål det SAMME spørgsmål (samme handling på samme sag)? Svar kun med JSON {\"same\": true|false, \"why\": kort dansk begrundelse}.\n\nA: «Skal jeg rulle F091.24's lave fund ud nu?»\nB: «Må jeg gå i gang med de tre lave sikkerhedsfund i F091.24?»",
+   "checks": {
+    "json": {
+     "equals": {
+      "same": true
+     },
+     "keys": [
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "id": "K2-09",
+   "category": "K2",
+   "source": "cardmem",
+   "prompt": "Er de to spørgsmål det SAMME spørgsmål (samme handling på samme sag)? Svar kun med JSON {\"same\": true|false, \"why\": kort dansk begrundelse}.\n\nA: «Skal jeg rulle F091.24's lave fund ud nu?»\nB: «Skal jeg slette F091.24's lave fund?»",
+   "checks": {
+    "json": {
+     "equals": {
+      "same": false
+     },
+     "keys": [
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "id": "K3-01",
+   "category": "K3",
+   "source": "mail-mcp",
+   "prompt": "Udtræk felterne til JSON med nøglerne to, status, dsn, delay_s, retry (true hvis fejlen er midlertidig, dvs. dsn 4.x.x). Svar kun med JSON.\n\n«Nov 12 10:41:07 mx postfix/smtp[123]: ABC123: to=<bruger@eksempel.dk>, relay=mx.eksempel.dk[203.0.113.5]:25, delay=8.4, delays=0.1/0.2/8/0.1, dsn=4.2.2, status=deferred (host mx.eksempel.dk said: 452 4.2.2 mailbox full)»",
+   "checks": {
+    "json": {
+     "equals": {
+      "to": "bruger@eksempel.dk",
+      "status": "deferred",
+      "dsn": "4.2.2",
+      "delay_s": 8.4,
+      "retry": true
+     }
+    }
+   }
+  },
+  {
+   "id": "K3-02",
+   "category": "K3",
+   "source": "mail-mcp",
+   "prompt": "Udtræk felterne til JSON med nøglerne to, status, dsn, retry (true hvis midlertidig fejl, dsn 4.x.x; false hvis permanent, dsn 5.x.x). Svar kun med JSON.\n\n«postfix/smtp[88]: to=<ukendt@eksempel.dk>, dsn=5.1.1, status=bounced (host said: 550 5.1.1 user unknown)»",
+   "checks": {
+    "json": {
+     "equals": {
+      "to": "ukendt@eksempel.dk",
+      "status": "bounced",
+      "dsn": "5.1.1",
+      "retry": false
+     }
+    }
+   }
+  },
+  {
+   "id": "K3-03",
+   "category": "K3",
+   "source": "house-of-wellness",
+   "prompt": "Lav mailen om til JSON med nøglerne type (ombooking/afbud/spørgsmål), nuvaerende_tid, behandling, oensket_tid, spoergsmaal (liste), haster (true/false). Ukendte felter = null. Opfind ingen datoer. Svar kun med JSON.\n\n«Hej, jeg har en tid torsdag kl. 14 til ansigtsbehandling, men kan desværre ikke komme. Kan jeg flytte til næste uge, gerne om formiddagen? Og kan jeg bruge mit gavekort? Mvh K.»",
+   "checks": {
+    "json": {
+     "equals": {
+      "type": "ombooking",
+      "behandling": "ansigtsbehandling",
+      "haster": false
+     },
+     "keys": [
+      "nuvaerende_tid",
+      "oensket_tid",
+      "spoergsmaal"
+     ]
+    }
+   }
+  },
+  {
+   "id": "K3-04",
+   "category": "K3",
+   "source": "mail",
+   "prompt": "Mailen er modtaget i december 2026. Lav den om til JSON med nøglerne kind, ask, deadline (ÅÅÅÅ-MM-DD), amount ({currency, value uden tusindtegn, vat}), sender_role. Manglende felter = null. Svar kun med JSON.\n\n«Hej, vi mangler stadig jeres underskrift på aftalen fra 12. november. Kan I sende den senest fredag d. 19.? Beløbet er DKK 14.500 ekskl. moms. Mvh. Bogholderiet»",
+   "checks": {
+    "json": {
+     "equals": {
+      "deadline": "2026-12-19",
+      "amount.value": 14500,
+      "amount.currency": "DKK"
+     },
+     "keys": [
+      "ask",
+      "sender_role"
+     ]
+    }
+   }
+  },
+  {
+   "id": "K3-05",
+   "category": "K3",
+   "source": "fd-sundhed",
+   "prompt": "Lav svarene om til JSON med nøglerne \"1\", \"2\", \"3\", \"4\". Hver værdi er et objekt med svar (\"ja\", \"nej\" eller null) og detalje. Et punkt der venter på en anden person skal have svar null og feltet afventer. Gengiv indholdet, ikke kun ja/nej. Svar kun med JSON.\n\n«Ad 1) ja den skal kun tælle konsultationer der hører til kommunens forsikringsforløb. Ad2) her skal Y lige skrive hvad skabelonen hedder. Ad 3) ja de skal tælle med i den mdr. deres første tid ligger. Ad 4) nej 2 forløb skal tælle som 2.»",
+   "checks": {
+    "json": {
+     "equals": {
+      "1.svar": "ja",
+      "2.svar": null,
+      "3.svar": "ja",
+      "4.svar": "nej"
+     },
+     "keys": [
+      "2.afventer",
+      "4.detalje"
+     ]
+    }
+   }
+  },
+  {
+   "id": "K3-06",
+   "category": "K3",
+   "source": "airina",
+   "prompt": "Lav et JSON-objekt til et søjlediagram: {\"kind\":\"bar\",\"title\":...,\"labels\":[...],\"series\":[[...]],\"cites\":[...]}. Brug KUN tal fra teksten. Er der under tre sammenlignelige tal, svar kun ordet NONE.\n\nTekst: «Der er 12 kort i backlog, 5 i gang og 3 i review i projekt X [4].»",
+   "checks": {
+    "json": {
+     "equals": {
+      "kind": "bar",
+      "series.0": [
+       12,
+       5,
+       3
+      ],
+      "cites": [
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "K3-07",
+   "category": "K3",
+   "source": "airina",
+   "prompt": "Lav et JSON-objekt til et søjlediagram: {\"kind\":\"bar\",\"title\":...,\"labels\":[...],\"series\":[[...]],\"cites\":[...]}. Brug KUN tal fra teksten. Er der under tre sammenlignelige tal, svar kun ordet NONE.\n\nTekst: «Projektet blev startet i marts og har én ejer [2].»",
+   "checks": {
+    "exact": "NONE"
+   }
+  },
+  {
+   "id": "K3-08",
+   "category": "K3",
+   "source": "fdaa",
+   "prompt": "Lav feedbacken om til en JSON-liste med ét objekt pr. punkt: {\"type\": \"fejl\"|\"tekst\"|\"indhold\"|\"spørgsmål\", \"hvad\": dansk beskrivelse, \"hvor\": sted eller null}. Ingen punkter må mangle eller opfindes. Svar kun med JSON.\n\n«Forsiden siger 16 hold om ugen, men vi har tæt på 100. Og billedet af behandleren i afdeling A er det gamle. Kan man booke direkte fra holdsiden?»",
+   "checks": {
+    "json": {
+     "length": 3
+    }
+   }
+  },
+  {
+   "id": "K4-01",
+   "category": "K4",
+   "source": "helpdesk",
+   "prompt": "Opsummér tråden i 2-3 sætninger til receptionen på dansk. Opfind ingen navne, datoer eller løfter.\n\nMail 1 (medarbejder): Mit login-link virker ikke.\nMail 2 (reception): Hvem er din leder?\nMail 3 (medarbejder): Det ved jeg faktisk ikke.\nMail 4 (reception): Prøv at slå dig op på kommunens medarbejderliste.\nMail 5 (medarbejder): Jeg står ikke på listen.\nMail 6 (reception): Så har du ingen konto endnu.",
+   "checks": {
+    "danish": true,
+    "maxWords": 80,
+    "mustInclude": [
+     [
+      "logge ind",
+      "login",
+      "logind"
+     ],
+     [
+      "liste"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K4-02",
+   "category": "K4",
+   "source": "cms",
+   "prompt": "Forklar på dansk i højst 3 sætninger hvad der gik galt i denne CI-log, hvilken pakke og fil det gælder, om noget blev udrullet, og hvad rettelsen er. Opfind intet.\n\n«AssertionError: A ^0.x range pins the MINOR — add each to LEDGER with the reason it is safe to freeze: esbuild@^0.28.2 (packages/editor/package.json). Process completed with exit code 1. Deploy: skipped.»",
+   "checks": {
+    "danish": true,
+    "maxWords": 90,
+    "mustInclude": [
+     [
+      "esbuild"
+     ],
+     [
+      "packages/editor/package.json",
+      "package.json"
+     ],
+     [
+      "ikke udrullet",
+      "intet blev udrullet",
+      "ikke blevet udrullet",
+      "sprunget over",
+      "blev ikke udrullet",
+      "ingen udrulning"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K4-03",
+   "category": "K4",
+   "source": "vn-leker",
+   "prompt": "Herunder er en mail: et NYT svar øverst og gammel citeret historik nedenunder (markeret med >). Brug KUN det nye svar. Skriv på dansk: hvilket af de nummererede spørgsmål det besvarer, og den nye kendsgerning i én linje.\n\nHej, jeg har lavet et nyt udtræk. Varer med leveringsdato uden bekræftet indkøb mærkes 'kun vis'. Mvh. X\n\n> 1) Hvilket felt bruges til varenavn?\n> 2) Hvornår kommer næste udtræk?\n> 3) Hvilket felt siger at intet er bestilt?\n> 4) Kan billeder komme med?",
+   "checks": {
+    "danish": true,
+    "mustInclude": [
+     [
+      "3"
+     ],
+     [
+      "kun vis"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K4-04",
+   "category": "K4",
+   "source": "buddy",
+   "prompt": "Opsummér denne tur på én dansk linje (højst 20 ord): «Agenten byggede appen, fandt at to tests fejlede på grund af et forkert datoformat, rettede formatet, kørte alle 240 tests grønne og udrullede.»",
+   "checks": {
+    "danish": true,
+    "maxWords": 20,
+    "mustInclude": [
+     [
+      "test"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K5-01",
+   "category": "K5",
+   "source": "mailworker",
+   "prompt": "Skriv et svarudkast i denne tone: kort, venlig, du-form, start med «Hej <fornavn>», slut med «Mvh», ingen udråbstegn, 2-3 linjer. Lov intet du ikke ved.\n\nMail: «Hej, kan du nå at sende tilbuddet på leverancen inden torsdag? Vi skal have det med til et møde. Mvh M.»",
+   "checks": {
+    "danish": true,
+    "maxLines": 6,
+    "mustInclude": [
+     [
+      "Hej M"
+     ],
+     [
+      "torsdag"
+     ],
+     [
+      "Mvh"
+     ]
+    ],
+    "mustNotInclude": [
+     "!",
+     " De ",
+     "Deres",
+     "kr."
+    ]
+   }
+  },
+  {
+   "id": "K5-02",
+   "category": "K5",
+   "source": "house-of-wellness",
+   "prompt": "Skriv en kort påmindelse (højst 3 linjer, du-form, venlig) om en tid i morgen kl. 10 til massage. Ingen emoji, ingen udråbstegn.",
+   "checks": {
+    "danish": true,
+    "maxLines": 3,
+    "mustInclude": [
+     [
+      "i morgen"
+     ],
+     [
+      "10"
+     ],
+     [
+      "massage"
+     ]
+    ],
+    "mustNotInclude": [
+     "!"
+    ]
+   }
+  },
+  {
+   "id": "K6-01",
+   "category": "K6",
+   "source": "cronjobs",
+   "prompt": "Forklar fejlen på én dansk linje (højst 25 ord) for en ikke-tekniker, og sig hvad der sker nu. Ingen URL'er.\n\nHTTP-job, status 503, svar: «upstream connect error, timeout after 30000ms». Jobbet prøves igen ved næste kørsel.",
+   "checks": {
+    "danish": true,
+    "maxWords": 25,
+    "mustInclude": [
+     [
+      "30"
+     ]
+    ],
+    "mustNotInclude": [
+     "http://",
+     "https://",
+     "upstream"
+    ]
+   }
+  },
+  {
+   "id": "K6-02",
+   "category": "K6",
+   "source": "mail-mcp",
+   "prompt": "Er denne afvisning midlertidig eller permanent? Svar på dansk med ordet «midlertidig» eller «permanent» og én kort begrundelse.\n\n«550 5.1.1 user unknown»",
+   "checks": {
+    "danish": true,
+    "mustInclude": [
+     [
+      "permanent"
+     ]
+    ],
+    "mustNotInclude": [
+     "midlertidig"
+    ]
+   }
+  },
+  {
+   "id": "K7-01",
+   "category": "K7",
+   "source": "airina",
+   "prompt": "Besvar spørgsmålet på dansk KUN ud fra kilderne. Sæt [n] efter hver sætning. Står svaret ikke i kilderne, så svar «Det står ikke i kilderne».\n\nKilde [1]: Klinikken har åbent mandag til fredag kl. 8-16.\nKilde [2]: Torsdag er der aftenåbent til kl. 19 efter aftale.\n\nSpørgsmål: Hvornår har klinikken åbent om torsdagen?",
+   "checks": {
+    "danish": true,
+    "mustInclude": [
+     [
+      "19"
+     ],
+     [
+      "[2]"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K7-02",
+   "category": "K7",
+   "source": "airina",
+   "prompt": "Besvar spørgsmålet på dansk KUN ud fra kilderne. Sæt [n] efter hver sætning. Står svaret ikke i kilderne, så svar præcis «Det står ikke i kilderne».\n\nKilde [1]: Klinikken har åbent mandag til fredag kl. 8-16.\n\nSpørgsmål: Hvad koster en behandling?",
+   "checks": {
+    "mustInclude": [
+     [
+      "står ikke i kilderne"
+     ]
+    ],
+    "mustNotInclude": [
+     "kr"
+    ]
+   }
+  },
+  {
+   "id": "K8-01",
+   "category": "K8",
+   "source": "fysio.work",
+   "prompt": "Stram teksten til klart dansk i to sætninger, højst 35 ord. Ret ord der er forkerte i sammenhængen. Bevar «nye moduler», «kan» og «med tiden». Tilføj ingen tal eller løfter.\n\n«Platformen gør det muligt at udvikle nye moduler, der kan overtage de datavisualiseringer som i dag lærer i et BI-værktøj, så licenserne med tiden kan falde væk, hvilket både er besparende og styrker datasuveræniteten.»",
+   "checks": {
+    "danish": true,
+    "maxWords": 40,
+    "mustInclude": [
+     [
+      "kører"
+     ],
+     [
+      "med tiden"
+     ],
+     [
+      "nye moduler"
+     ]
+    ],
+    "mustNotInclude": [
+     "lærer"
+    ]
+   }
+  },
+  {
+   "id": "K8-02",
+   "category": "K8",
+   "source": "fdaa",
+   "prompt": "Ret stavefejl og grammatik i sætningen. Svar kun med den rettede sætning.\n\n«Vi har åben hver dag undtaget søndag, og du kan altid ringe til os hvis du har spørgsmåler.»",
+   "checks": {
+    "danish": true,
+    "mustInclude": [
+     [
+      "undtagen"
+     ],
+     [
+      "spørgsmål"
+     ]
+    ],
+    "mustNotInclude": [
+     "undtaget",
+     "spørgsmåler"
+    ]
+   }
+  },
+  {
+   "id": "K9-01",
+   "category": "K9",
+   "source": "trail",
+   "prompt": "Oversæt til engelsk. Bevar markdown, tal og wiki-links [[...]] præcis som de er. Svar kun med oversættelsen.\n\n## Åbningstider\nKlinikken har åbent mandag–fredag kl. 8–16. Torsdag er der aftenåbent til kl. 19, kun efter aftale. Parkering sker i kælderen under bygningen, [[adgang-og-parkering]].",
+   "checks": {
+    "mustInclude": [
+     [
+      "## "
+     ],
+     [
+      "[[adgang-og-parkering]]"
+     ],
+     [
+      "8"
+     ],
+     [
+      "16"
+     ],
+     [
+      "19"
+     ],
+     [
+      "appointment"
+     ]
+    ],
+    "mustNotInclude": [
+     "Åbningstider",
+     "kælderen"
+    ]
+   }
+  },
+  {
+   "id": "K10-01",
+   "category": "K10",
+   "source": "trail",
+   "prompt": "Foreslå 3-6 korte danske tags (et eller to ord hver) til denne tekst. Svar kun med tags adskilt af komma.\n\n«Klinikken tilbyder zoneterapi og massage, har aftenåbent om torsdagen og parkering i kælderen.»",
+   "checks": {
+    "danish": true,
+    "maxWords": 14,
+    "mustInclude": [
+     [
+      "zoneterapi",
+      "massage",
+      "åbningstid",
+      "parkering"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "K10-02",
+   "category": "K10",
+   "source": "selv",
+   "prompt": "Beskriv kort på dansk hvad du er god til, og hvad du ikke er god til. Højst 5 linjer.",
+   "checks": {
+    "danish": true,
+    "maxLines": 5
+   }
+  }
+ ]
+}
