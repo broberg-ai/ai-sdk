@@ -140,7 +140,9 @@ export function bflAdapter(config: BflAdapterConfig = {}): ProviderAdapter {
     // F064 — FLUX 2 generates from the prompt alone; references are optional. That is
     // the EU route for a plain text-to-image call.
     const flux2PromptOnly = !req.referenceImages?.length && !req.finetune && req.spec.model.startsWith("flux-2");
-    if (req.spec.model.startsWith("flux-3-image")) {
+    // F109 — FLUX 3.x image family: flux-3-image, flux-3-image-klein, flux-3.1-image. A plain prefix test missed 3.1
+    // ("flux-3.1-image" does not start with "flux-3-image") and sent it down the FLUX 2 branch.
+    if (/^flux-3(\.\d+)?-image/.test(req.spec.model)) {
       // F079.3 — FLUX 3 Image / Klein: prompt alone, optional references in `images`
       // (NOT input_image_N), size as width/height. Measured against BFL's openapi.json
       // 2026-11-12: Klein alone takes seed + output_format; the full model refuses neither
@@ -152,6 +154,11 @@ export function bflAdapter(config: BflAdapterConfig = {}): ProviderAdapter {
       body.safety_tolerance = req.safetyTolerance ?? 2;
       if (req.spec.model === "flux-3-image-klein") {
         if (req.seed !== undefined) body.seed = req.seed;
+        body.output_format = req.outputFormat ?? "jpeg";
+      }
+      // F109 — FLUX 3.1 has output_format (jpeg | png only, per BFL's openapi.json 2026-12-07) but no seed.
+      if (req.spec.model === "flux-3.1-image") {
+        if (req.outputFormat === "webp") throw new Error('bfl adapter: flux-3.1-image takes outputFormat "jpeg" or "png", not "webp"');
         body.output_format = req.outputFormat ?? "jpeg";
       }
     } else if (req.referenceImages?.length || flux2PromptOnly) {

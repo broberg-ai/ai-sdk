@@ -762,6 +762,10 @@ There is no stem/ending split (`<lang>style</lang>t`): it was not right for eith
 await ai.image({ prompt, width: 1024, height: 1024, allowFloating: true,
   override: { provider: "bfl", model: "flux-3-image" } });        // $0.048 at 1k
 await ai.image({ prompt, override: { provider: "bfl", model: "flux-3-image-klein" }, allowFloating: true }); // $0.009 at 1k
+// F109 (v0.86.0): FLUX 3.1 — ready, but measured 2026-12-07 NOT deployed in BFL's EU region yet (503 «unavailable in this
+// region»); it works only on BFL's global host (US, 1.5 credits = $0.015 at 1 MP). We do not route it outside the EU; the
+// call below starts working the day BFL deploys 3.1 in the EU. Takes outputFormat jpeg | png (not webp), no seed.
+await ai.image({ prompt, override: { provider: "bfl", model: "flux-3.1-image" }, allowFloating: true });
 ```
 
 Prompt alone is enough; `referenceImages` go to BFL's `images` field (style/subject

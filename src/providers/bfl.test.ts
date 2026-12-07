@@ -369,7 +369,7 @@ test("audio:false on a route that always makes sound is refused; a known-silent 
 });
 
 // ── F079.3 — FLUX 3 Image + Klein, prompt alone, EU-pinned ─────────────────────
-for (const model of ["flux-3-image", "flux-3-image-klein"] as const) {
+for (const model of ["flux-3-image", "flux-3-image-klein", "flux-3.1-image"] as const) {
   test(`F079.3 ${model}: prompt alone hits /v1/${model} on api.eu.bfl.ai with the real credit cost`, async () => {
     const calls: string[] = [];
     let body: Record<string, unknown> = {};
@@ -393,9 +393,19 @@ for (const model of ["flux-3-image", "flux-3-image-klein"] as const) {
     expect(body.input_image).toBeUndefined();
     // Klein alone has seed/output_format in BFL's schema
     expect(body.seed).toBe(model === "flux-3-image-klein" ? 5 : undefined);
-    expect(body.output_format).toBe(model === "flux-3-image-klein" ? "jpeg" : undefined);
+    // Klein and 3.1 have output_format; only the full 3.0 model has neither (F109: 3.1 added).
+    expect(body.output_format).toBe(model === "flux-3-image" ? undefined : "jpeg");
   });
 }
+
+test("F109 flux-3.1-image refuses webp (BFL allows jpeg | png) and is a latest-only route", async () => {
+  const adapter = bflAdapter({ apiKey: "k", fetch: flux2Fetch({ calls: [], body: () => {}, cost: 1 }) });
+  await expect(
+    adapter.image!({ prompt: "x", outputFormat: "webp", spec: { provider: "bfl", model: "flux-3.1-image", transport: "http" } }),
+  ).rejects.toThrow(/jpeg" or "png/);
+  const { isFloatingRoute } = await import("../availability/registry.js");
+  expect(isFloatingRoute("bfl", "flux-3.1-image")).toBe(true);
+});
 
 test("F079.3 flux-3-image references go in `images`, not input_image_N", async () => {
   const calls: string[] = [];

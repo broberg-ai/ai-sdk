@@ -118,6 +118,15 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
     checkedAt: MEDIA_PRICING_CHECKED_AT,
     source: "measured 2026-11-12: submit cost 4.8 credits at 1024x1024, /v1/credits delta matched",
   },
+  // F109 — FLUX 3.1 Image. MEASURED 2026-12-07: the EU host refuses it («FLUX 3.1 deployment 'flux-3-1-image' is
+  // unavailable in this region», 503); the global host routed it to api.us10.bfl.ai and the submit reported 1.5 credits
+  // at 1.05 MP. That is a US price — the EU price is unknown until BFL deploys 3.1 there. Fallback only (BFL reports cost).
+  "bfl:flux-3.1-image": {
+    unit: "per_image",
+    usd: 0.015,
+    checkedAt: "2026-12-07",
+    source: "measured 2026-12-07 on BFL's global host (US): submit cost 1.5 credits at 1024x1024; EU host answered 503 unavailable",
+  },
   "bfl:flux-3-image-klein": {
     unit: "per_image",
     usd: 0.009,
