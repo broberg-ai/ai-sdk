@@ -1,0 +1,2 @@
+# Network connections during the F112 round-2 run (2026-12-08, cb-m1, clean clone at 208a7de, pack proevepakke-v2.json)
+lsof sampled every 3 s on the bun process. Remote endpoints seen: 127.0.0.1:8080 only. run.ts exit code 0, 62/62 answered, 0 empty.
