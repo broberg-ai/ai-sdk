@@ -58,7 +58,7 @@ Bemærk: nogle af mine nye prompts giver næsten svaret (eksempler og hints). Fo
 
 **Kan overtage lokalt, med menneske i løkken eller en kontrol bagefter:**
 1. Svar ud fra kilder (K7), hvis prompten kræver «rigtigt nummer» og «Det står ikke i kilderne». Det er nu den stærkeste kategori, også mod en skjult kommando i kilden.
-2. Mailudkast til *første udkast* (K5), altid læst af et menneske. Hver tredje-fjerde havde en fejl, som maskinen ikke så.
+2. Mailudkast til *første udkast* (K5), altid læst af et menneske. 3 af de 6 nye havde en fejl, som maskinen ikke så.
 3. Udtræk til JSON, sortering, oversættelse og tags som i runde 1.
 
 **Stadig ikke:** statusrapporter til dig (K1), korrektur (K8) og fejlforklaringer uden en regel i prompten (K6). Her er kvaliteten ujævn, og et menneske ville nå at rette mere, end det sparede.
