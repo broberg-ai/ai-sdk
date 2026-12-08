@@ -1,5 +1,5 @@
 // F027.2 — run the Embla test pack against the LOCAL Embla server on this Mac and grade every answer.
-// Usage: bun scripts/embla/run.ts [--only K3] [--out docs/embla/results/<date>.json]
+// Usage: bun scripts/embla/run.ts [--only K3] [--pack docs/embla/proevepakke-v2.json] [--out docs/embla/results/<date>.json]
 // Only localhost is called; no task data leaves the machine. Exits 0 even when tasks fail —
 // a failed task is a result, not a crash.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -24,7 +24,8 @@ const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 const date = new Date().toISOString().slice(0, 10);
 const out = args.includes("--out") ? args[args.indexOf("--out") + 1]! : `docs/embla/results/${date}.json`;
 
-const pack = JSON.parse(readFileSync("docs/embla/proevepakke.json", "utf8")) as { tasks: Task[] };
+const packPath = args.includes("--pack") ? args[args.indexOf("--pack") + 1]! : "docs/embla/proevepakke.json";
+const pack = JSON.parse(readFileSync(packPath, "utf8")) as { tasks: Task[] };
 const tasks = pack.tasks.filter((t) => !only || t.category === only);
 
 // Through @broberg/ai-sdk's embla provider (0.87.1+), which reads the same EMBLA_URL. costSink null:
