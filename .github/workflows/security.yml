@@ -39,4 +39,4 @@ jobs:
     permissions:
       contents: read
     uses: broberg-ai/components/.github/workflows/security-gate.yml@541398da91c03b77fc4fa207c6ea9fd38a964046 # security-gate-v1.1.0
-    with: { engine-ref: security-gate-v1.1.0, runs-on: broberg-runner }
+    with: { engine-ref: security-gate-v1.1.0 }
