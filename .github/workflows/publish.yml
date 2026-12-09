@@ -3,12 +3,7 @@ name: publish
 # Publishes @broberg/ai-sdk to npm via OIDC Trusted Publishing — NO token/secret.
 # Triggers:
 #   • push a tag matching v*  (e.g. v0.1.1)  → publishes that commit
-#   • manual run (Actions → publish → Run workflow) = a REHEARSAL: everything up to and including `npm pack`,
-#     no publish.
-#
-# runner F003 / cardmem F003.2 (owner 9 Dec 2026): everything heavy runs on broberg-runner (CIrkus); GitHub runs
-# ONLY `npm publish` of the tarball CIrkus built, because npm Trusted Publishing accepts only GitHub-hosted
-# runners. Reference: broberg-ai/lens 3084309.
+#   • manual run (Actions → publish → Run workflow)
 #
 # PREREQUISITE (one-time): the package must already exist on npm AND have a
 # Trusted Publisher configured at npmjs.com → @broberg/ai-sdk → Settings →
@@ -21,13 +16,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  # CIrkus: install, build, test, every guard, pack. Red here → GitHub never starts.
-  build:
-    runs-on: broberg-runner
-    timeout-minutes: 30
+  publish:
+    # F001.7 CIrkus: deliberately STAYS on a GitHub-hosted runner. npm Trusted Publishing (OIDC + provenance) accepts tokens
+    # only from GitHub-hosted runners; self-hosted/custom runners are not supported by npm (docs.npmjs.com/trusted-publishers,
+    # read 2026-12-09). One run per release (~a few min), so the paid minutes are small. Revisit when npm supports custom runners.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
-      actions: read # the security-run guard below reads this commit's workflow runs
+      actions: read # F108.1 — the security-run check below reads this commit's workflow runs
+      id-token: write # lets GitHub mint the OIDC token npm exchanges for publish
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (F100: pinned 2026-11-28)
 
@@ -112,7 +110,6 @@ jobs:
           "
 
       - name: Guard — version not already on npm
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           PKG=$(node -p "require('./package.json').version")
           if npm view "@broberg/ai-sdk@$PKG" version >/dev/null 2>&1; then
@@ -130,86 +127,18 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          # curl + node, not the gh CLI: the CIrkus image does not list gh.
           for i in $(seq 1 10); do
-            r=$(curl -fsS -H "authorization: Bearer $GH_TOKEN" -H "accept: application/vnd.github+json" \
-                 "https://api.github.com/repos/$REPO/actions/workflows/security.yml/runs?head_sha=$SHA&per_page=20" \
-                 | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const w=(JSON.parse(s).workflow_runs||[]).sort((a,b)=>a.created_at<b.created_at?-1:1).pop();console.log(w?w.status+" "+w.conclusion:"none")})' || echo "error")
+            r=$(gh api "repos/$REPO/actions/workflows/security.yml/runs?head_sha=$SHA&per_page=20" \
+                 --jq '.workflow_runs | sort_by(.created_at) | last | "\(.status) \(.conclusion)"' || echo "error")
             case "$r" in
               "completed success") echo "security run is green"; exit 0 ;;
               completed*) echo "::error::security run finished «$r» — not publishing"; exit 1 ;;
-              none|error) echo "::error::no security run found for $SHA — not publishing"; exit 1 ;;
+              "null null"|error) echo "::error::no security run found for $SHA — not publishing"; exit 1 ;;
             esac
             echo "security run still $r — waiting"; sleep 30
           done
           echo "::error::the security run was not done within 5 min — not publishing"; exit 1
 
-      # `npm pack` runs on the exact tree that passed every check above. npm (not bun) packs; the publish job
-      # ships this very tarball.
-      - name: Pack
-        run: mkdir -p "$RUNNER_TEMP/pkg" && npm pack --pack-destination "$RUNNER_TEMP/pkg" && ls -l "$RUNNER_TEMP/pkg"
-
-      # The ONE thing GitHub gets: the exact tarball that passed every check above. A rehearsal stops here.
-      - name: Hand the tarball to the publish job
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: tarball
-          path: ${{ runner.temp }}/pkg/*.tgz
-          if-no-files-found: error
-          retention-days: 1
-
-  # GitHub-hosted ONLY because npm Trusted Publishing requires it: no checkout, no install, no tests.
-  publish:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      id-token: write # lets GitHub mint the OIDC token npm exchanges for publish
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: tarball
-          path: pkg
-
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0 (F100: pinned 2026-11-28)
-        with:
-          node-version: 22 # resolves to >=22.14, required by OIDC publishing
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false # a publishing job must not restore a cache (zizmor cache-poisoning)
-
-      # OIDC trusted publishing needs npm CLI >= 11.5.1. Pinned to 11.5.1 (NOT @latest): npm v12 breaks
-      # `npm publish --provenance` with "Cannot find module 'sigstore'" (fleet-wide, flagged 2026-07-10).
-      - name: Upgrade npm
-        run: npm install -g npm@11.5.1
-
-      # The tarball must BE the tagged package: name and version from the tag.
-      - name: Guard — tarball is the tagged package
-        id: pkg
-        run: |
-          set -euo pipefail
-          n=$(ls pkg/*.tgz | wc -l | tr -d " "); [ "$n" = 1 ] || { echo "::error::expected exactly one tarball, found $n"; exit 1; }
-          TGZ=$(ls pkg/*.tgz)
-          META=$(tar -xOzf "$TGZ" package/package.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);console.log(p.name+" "+p.version)})')
-          NAME=${META% *}; VER=${META#* }
-          TAGVER="${GITHUB_REF_NAME#v}"
-          if [ "$NAME" != "@broberg/ai-sdk" ] || [ "$VER" != "$TAGVER" ]; then
-            echo "::error::tarball is $NAME@$VER, tag $GITHUB_REF_NAME wants @broberg/ai-sdk@$TAGVER"; exit 1
-          fi
-          echo "tgz=$TGZ" >> "$GITHUB_OUTPUT"; echo "name=$NAME" >> "$GITHUB_OUTPUT"; echo "version=$VER" >> "$GITHUB_OUTPUT"
-
       # npm (not bun) does the OIDC token exchange + provenance. No NODE_AUTH_TOKEN.
       - name: Publish (OIDC)
-        run: npm publish "${{ steps.pkg.outputs.tgz }}" --access public --provenance
-
-      # A green publish is not proof: the registry lags minutes (lens read 404 for ~3 min, 9 Dec 2026).
-      - name: Read back from the registry
-        run: |
-          for i in $(seq 1 30); do
-            v=$(npm view "${{ steps.pkg.outputs.name }}@${{ steps.pkg.outputs.version }}" version --prefer-online 2>/dev/null || true)
-            [ "$v" = "${{ steps.pkg.outputs.version }}" ] && { echo "on npm: ${{ steps.pkg.outputs.name }}@$v"; exit 0; }
-            sleep 10
-          done
-          echo "::error::${{ steps.pkg.outputs.name }}@${{ steps.pkg.outputs.version }} not on registry.npmjs.org after 5 min"; exit 1
+        run: npm publish --access public --provenance
