@@ -16,38 +16,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  # F108.1 — a red security run on this commit stops the publish. Waits for THIS commit's
-  # own `security` run (does not re-run the checks). No `if: push` guard: this workflow has
-  # no pull_request trigger, and a manual run must not publish a red commit either.
-  security-gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    permissions:
-      actions: read
-    steps:
-      - name: Wait for this commit's security run to be green
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          for i in $(seq 1 70); do
-            r=$(gh api "repos/$REPO/actions/workflows/security.yml/runs?head_sha=$SHA&per_page=20" \
-                 --jq '.workflow_runs | sort_by(.created_at) | last | "\(.status) \(.conclusion)"' || echo "error")
-            case "$r" in
-              "completed success") echo "security run is green"; exit 0 ;;
-              completed*) echo "security run finished «$r» — not publishing"; exit 1 ;;
-            esac
-            echo "waiting: ${r:-no run yet}"; sleep 30
-          done
-          echo "the security run did not finish within 35 min — not publishing"; exit 1
-
   publish:
-    needs: [security-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read # F108.1 — the security-run check below reads this commit's workflow runs
       id-token: write # lets GitHub mint the OIDC token npm exchanges for publish
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (F100: pinned 2026-11-28)
@@ -140,6 +114,27 @@ jobs:
             exit 1
           fi
           echo "Publishing @broberg/ai-sdk@$PKG"
+
+      # F108.1 — a security run that is not green on THIS commit stops the publish. A STEP, not a job, placed
+      # after build + test so the security run is normally done by now (F485: no extra runner, no 35-min poll).
+      # Checks once: green → go; still running → wait at most 5 min; red, cancelled or missing → fail.
+      - name: Guard — this commit's security run is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          for i in $(seq 1 10); do
+            r=$(gh api "repos/$REPO/actions/workflows/security.yml/runs?head_sha=$SHA&per_page=20" \
+                 --jq '.workflow_runs | sort_by(.created_at) | last | "\(.status) \(.conclusion)"' || echo "error")
+            case "$r" in
+              "completed success") echo "security run is green"; exit 0 ;;
+              completed*) echo "::error::security run finished «$r» — not publishing"; exit 1 ;;
+              "null null"|error) echo "::error::no security run found for $SHA — not publishing"; exit 1 ;;
+            esac
+            echo "security run still $r — waiting"; sleep 30
+          done
+          echo "::error::the security run was not done within 5 min — not publishing"; exit 1
 
       # npm (not bun) does the OIDC token exchange + provenance. No NODE_AUTH_TOKEN.
       - name: Publish (OIDC)
