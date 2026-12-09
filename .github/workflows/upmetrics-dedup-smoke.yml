@@ -15,7 +15,7 @@ on:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: broberg-runner # F001.7 CIrkus — manual dispatch only; the OIDC token is GitHub-minted, so it should work on any runner (NOT verified, Actions is off)
     timeout-minutes: 10
     permissions:
       contents: read

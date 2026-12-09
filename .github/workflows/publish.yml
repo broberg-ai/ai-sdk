@@ -17,6 +17,9 @@ on:
 
 jobs:
   publish:
+    # F001.7 CIrkus: deliberately STAYS on a GitHub-hosted runner. npm Trusted Publishing (OIDC + provenance) accepts tokens
+    # only from GitHub-hosted runners; self-hosted/custom runners are not supported by npm (docs.npmjs.com/trusted-publishers,
+    # read 2026-12-09). One run per release (~a few min), so the paid minutes are small. Revisit when npm supports custom runners.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
