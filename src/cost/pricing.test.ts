@@ -18,7 +18,7 @@ test("DeepSeek V4 is priced via openrouter (catalogue rate, re-read 2026-11-28)"
   // CN-hosted, non-GDPR — but a strong cheap route post-15-Jun. Must not log $0.
   expect(getPrice("openrouter", "deepseek/deepseek-v4-pro")).toBeDefined();
   expect(computeCost("openrouter", "deepseek/deepseek-v4-pro", 1_000_000, 1_000_000)).toBeCloseTo(
-    1.96963, // F099.1: $0.39053 in + $1.5791 out
+    2.38545, // 2026-12-11 OpenRouter live: $0.87725 in + $1.5082 out (was 1.96963 on 2026-11-28)
     6,
   );
   // F067.7: flash rose from $0.028/$0.056 (re-read 2026-10-20).
@@ -114,7 +114,7 @@ test("claude-fable-5-2 is priced, not booked $0 (F099.1, provider list price rea
 test("the four OpenRouter rows that drifted carry the 2026-11-28 catalogue prices (F099.1)", () => {
   const p = (m: string) => getPrice("openrouter", m);
   expect([p("minimax/minimax-m2.7")?.inputPer1M, p("minimax/minimax-m2.7")?.outputPer1M]).toEqual([0.6, 1.8]);
-  expect([p("deepseek/deepseek-v4-pro")?.inputPer1M, p("deepseek/deepseek-v4-pro")?.outputPer1M]).toEqual([0.39053, 1.5791]);
+  expect([p("deepseek/deepseek-v4-pro")?.inputPer1M, p("deepseek/deepseek-v4-pro")?.outputPer1M]).toEqual([0.87725, 1.5082]); // v4-pro re-read 2026-12-11 (upmetrics price_drift); the other rows are the 2026-11-28 snapshot
   expect([p("deepseek/deepseek-v4-flash-0731")?.inputPer1M, p("deepseek/deepseek-v4-flash-0731")?.outputPer1M]).toEqual([0.0456, 0.3]);
   expect([p("deepseek/deepseek-v4-flash")?.inputPer1M, p("deepseek/deepseek-v4-flash")?.outputPer1M]).toEqual([0.09, 0.18]);
 });

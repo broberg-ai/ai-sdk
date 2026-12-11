@@ -170,7 +170,7 @@ export const PRICING: Record<string, PricingEntry> = {
   // Re-read from OpenRouter /api/v1/models 2026-10-02 (F067.5). These moved three
   // times in a month (Sep 3: pro 1.02, Oct 1: flash 0.042, Oct 2: flash 0.028) — an
   // OpenRouter call books usage.cost from the response anyway; this row is the fallback.
-  "openrouter:deepseek/deepseek-v4-pro": { inputPer1M: 0.39053, outputPer1M: 1.5791, version: "2026-11-28-openrouter-catalogue" }, // F099.1 — was 0.2088/0.4176
+  "openrouter:deepseek/deepseek-v4-pro": { inputPer1M: 0.87725, outputPer1M: 1.5082, version: "2026-12-11-openrouter-live" }, // upmetrics price_drift 11 Dec — was 0.39053/1.5791 (F099.1, 28 Nov), 0.2088/0.4176 before
   // F067.7: flash re-read 2026-10-20 — rose from 0.028/0.056.
   "openrouter:openai/gpt-6-astra": { inputPer1M: 10, outputPer1M: 50, version: "2026-11-05-openrouter-live" },
   "openrouter:openai/gpt-6.1-sol": { inputPer1M: 2, outputPer1M: 10, version: "2026-11-05-openrouter-live" },
