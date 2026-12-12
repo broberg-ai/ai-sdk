@@ -1,17 +1,604 @@
 {
-  "generatedAt": "2026-11-28T04:01:01.612Z",
-  "checkedAt": "2026-11-28T04:01:01.612Z",
-  "modelCount": 476,
+  "generatedAt": "2026-12-12T04:01:00.589Z",
+  "checkedAt": "2026-12-12T04:01:00.589Z",
+  "modelCount": 466,
   "models": [
+    {
+      "provider": "openai",
+      "model": "openai/gpt-6.3-astra",
+      "name": "OpenAI: GPT-6.3 Astra",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 8,
+        "output": 40,
+        "cacheReadPer1M": 0.4
+      },
+      "inputModalities": [
+        "file",
+        "image",
+        "text",
+        "audio"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1050000,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "audio",
+        "agentic"
+      ],
+      "description": "GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agentic coding, frontend and physical engineering, and professional work,...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "openai",
+      "model": "openai/gpt-6.3-astra:batch",
+      "name": "OpenAI: GPT-6.3 Astra (batch)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 4,
+        "output": 20,
+        "cacheReadPer1M": 0.2
+      },
+      "inputModalities": [
+        "file",
+        "image",
+        "text",
+        "audio"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1050000,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "audio",
+        "agentic"
+      ],
+      "description": "GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suited for agentic coding, frontend and physical engineering, and professional work,...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "google",
+      "model": "google/gemini-nano-banana-3",
+      "name": "Google: Nano Banana 3",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 1.5,
+        "output": 7.5
+      },
+      "inputModalities": [
+        "image",
+        "text"
+      ],
+      "outputModalities": [
+        "image",
+        "text"
+      ],
+      "contextLength": 131072,
+      "supportsTools": true,
+      "supportsStructuredOutput": false,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.1. It accepts text and image inputs and returns images with optional text....",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "meta",
+      "model": "meta/muse-ember-1.1:free",
+      "name": "Meta: Muse Ember 1.1 (free)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0,
+        "output": 0
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video",
+        "file",
+        "audio"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "audio",
+        "agentic"
+      ],
+      "description": "Muse Ember 1.1 is a lightweight execution model from Meta and the successor to [Muse Ember](/meta/muse-ember). It is suited for high-volume coding and agent work, such as coding subtasks, document...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen/qwen4-35b-a3b",
+      "name": "Qwen: Qwen4 35B A3B",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.024,
+        "output": 0.144,
+        "cacheReadPer1M": 0.0012
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. It is suited for coding, tool-driven agents, and long-running knowledge work, and...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen/qwen4-35b-a3b:tee",
+      "name": "Qwen: Qwen4 35B A3B (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.039,
+        "output": 0.29,
+        "cacheReadPer1M": 0.002925
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. It is suited for coding, tool-driven agents, and long-running knowledge work, and...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "minimax",
+      "model": "minimax/minimax-m4",
+      "name": "MiniMax: MiniMax M4",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.8,
+        "output": 3.1,
+        "cacheReadPer1M": 0.05
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total parameters. It is suited for demanding agentic workloads, including complex software engineering, long-horizon...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "~recursive",
+      "model": "~recursive/flint-latest:free",
+      "name": "Recursive: Flint Latest (free)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0,
+        "output": 0
+      },
+      "inputModalities": [
+        "text"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "agentic"
+      ],
+      "description": "This model always redirects to the latest model in the Flint family.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "recursive",
+      "model": "recursive/flint-v1.1:free",
+      "name": "Recursive: Flint 1.1 (free)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0,
+        "output": 0
+      },
+      "inputModalities": [
+        "text"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "agentic"
+      ],
+      "description": "Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 39.8B total, built for coding agents. It improves agentic coding, multi-turn tool use, and...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "z-ai",
+      "model": "z-ai/glm-5.4",
+      "name": "Z.ai: GLM 5.4",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 1.4,
+        "output": 4.4,
+        "cacheReadPer1M": 0.26
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "GLM-5.4 is Z.ai's first flagship model with native vision capabilities, featuring Z.ai's first Loop Transformer architecture with enhanced reasoning and generalized coding capabilities.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "amazon",
+      "model": "amazon/ergo-1.0",
+      "name": "Amazon Ergo",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 1,
+        "output": 3,
+        "cacheReadPer1M": 0.03
+      },
+      "inputModalities": [
+        "text"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "agentic"
+      ],
+      "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "amazon",
+      "model": "amazon/ergo-1.0:tee",
+      "name": "Amazon Ergo (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.765,
+        "output": 2.385,
+        "cacheReadPer1M": 0.0256275
+      },
+      "inputModalities": [
+        "text"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "agentic"
+      ],
+      "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "scaledown",
+      "model": "scaledown/toolcall:free",
+      "name": "ScaleDown: Toolcall (free)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0,
+        "output": 0
+      },
+      "inputModalities": [
+        "text"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "supportsTools": true,
+      "supportsStructuredOutput": false,
+      "categories": [],
+      "goodFor": [
+        "agentic"
+      ],
+      "description": "Toolcall is a Constrained Decoding Model (CDM) from ScaleDown. ScaleDown Toolcall is constrained to the tools you supply, so it never generates text or content: it only returns the tool...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "~google",
+      "model": "~google/gemini-hydrogen-latest",
+      "name": "Google: Gemini Hydrogen Latest",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 1.5,
+        "output": 7.5,
+        "cacheReadPer1M": 0.075
+      },
+      "inputModalities": [
+        "audio",
+        "file",
+        "image",
+        "text",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "audio",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "This model always redirects to the latest model in the Gemini Hydrogen family.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "~google",
+      "model": "~google/gemini-carbon-latest",
+      "name": "Google: Gemini Carbon Latest",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 4,
+        "output": 20,
+        "cacheReadPer1M": 0.2
+      },
+      "inputModalities": [
+        "audio",
+        "file",
+        "image",
+        "text",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "audio",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "This model always redirects to the latest model in the Gemini Carbon family.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "~google",
+      "model": "~google/gemini-neon-latest",
+      "name": "Google: Gemini Neon Latest",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 3,
+        "output": 15,
+        "cacheReadPer1M": 0.15
+      },
+      "inputModalities": [
+        "audio",
+        "file",
+        "image",
+        "text",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "audio",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "This model always redirects to the latest model in the Gemini Neon family.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "~moonshotai",
+      "model": "~moonshotai/kimi-pro-latest",
+      "name": "MoonshotAI: Kimi Pro Latest",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.2403,
+        "output": 8.1523,
+        "cacheReadPer1M": 0.2
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "frontier"
+      ],
+      "description": "This model always redirects to the latest model in the Kimi Pro family.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "stepfun",
+      "model": "stepfun/step-5",
+      "name": "StepFun: Step 5",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 1,
+        "output": 2.7,
+        "cacheReadPer1M": 0.1
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Step 5 is StepFun’s latest flagship model for agentic work, built on a sparse Mixture-of-Experts (MoE) architecture with 27B active and 600B total parameters. Compared with Step 5 Preview, it...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
     {
       "provider": "inclusionai",
       "model": "inclusionai/lingsante-3.1-air-vl",
       "name": "inclusionAI: LingSante 3.1 Air VL",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.06,
-        "output": 0.18,
-        "cacheReadPer1M": 0.012
+        "input": 0.12,
+        "output": 0.36,
+        "cacheReadPer1M": 0.024
       },
       "inputModalities": [
         "text",
@@ -35,9 +622,40 @@
       "gdprSafe": false
     },
     {
+      "provider": "inclusionai",
+      "model": "inclusionai/ling-3.2-air",
+      "name": "inclusionAI: Ling 3.2 Air",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.5,
+        "output": 1,
+        "cacheReadPer1M": 0.05
+      },
+      "inputModalities": [
+        "text",
+        "image"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": false,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Ling-3.2-air is an open-weight, native multimodal model from inclusionAI designed to combine computational efficiency with strong reasoning, workflow automation, and professional document understanding. It employs a hybrid-linear Mixture-of-Experts (MoE) architecture...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
       "provider": "upstage",
       "model": "upstage/solar-mini-4-5",
-      "name": "Upstage: Solar Mini 4.5 (Preview)",
+      "name": "Upstage: Solar Mini 4.5",
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.01,
@@ -59,7 +677,7 @@
         "fast",
         "edge"
       ],
-      "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step...",
+      "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 34B total and 3B active parameters and a 524K context window. It is a step...",
       "isModerated": false,
       "source": "openrouter",
       "region": "other",
@@ -116,7 +734,7 @@
       ],
       "contextLength": 1048576,
       "supportsTools": true,
-      "supportsStructuredOutput": true,
+      "supportsStructuredOutput": false,
       "categories": [],
       "goodFor": [
         "vision",
@@ -149,6 +767,40 @@
         "text"
       ],
       "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "reasoning",
+        "fast",
+        "edge"
+      ],
+      "description": "Inkling 2 Mini is an open-weight multimodal looped transformer from Thinking Machines Lab, with 3.4B active parameters out of 26.4B total (MoE). Its middle layers run three times with shared...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "thinkingmachines",
+      "model": "thinkingmachines/inkling-2-mini:tee",
+      "name": "Thinking Machines: Inkling 2 Mini (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.0241,
+        "output": 0.0965,
+        "cacheReadPer1M": 0.0113993
+      },
+      "inputModalities": [
+        "text",
+        "image"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
       "supportsTools": true,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -566,9 +1218,9 @@
       "name": "Tencent: Hy4 flash",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.035,
-        "output": 0.1405,
-        "cacheReadPer1M": 0.0015
+        "input": 0.07,
+        "output": 0.281,
+        "cacheReadPer1M": 0.003
       },
       "inputModalities": [
         "text",
@@ -643,7 +1295,7 @@
       "outputModalities": [
         "text"
       ],
-      "contextLength": 1048576,
+      "contextLength": 262144,
       "supportsTools": true,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -735,12 +1387,13 @@
     },
     {
       "provider": "baidu",
-      "model": "baidu/ernie-5.5-flash-preview:free",
-      "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+      "model": "baidu/ernie-5.5-flash-preview",
+      "name": "Baidu: ERNIE-5.5-Flash-Preview",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0,
-        "output": 0
+        "input": 0.28,
+        "output": 1.13,
+        "cacheReadPer1M": 0.028
       },
       "inputModalities": [
         "text"
@@ -798,9 +1451,9 @@
       "name": "Google: Gemini 4 Carbon",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 10,
-        "cacheReadPer1M": 0.1
+        "input": 4,
+        "output": 20,
+        "cacheReadPer1M": 0.2
       },
       "inputModalities": [
         "audio",
@@ -835,9 +1488,9 @@
       "name": "Google: Gemini 4 Carbon (batch)",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 1,
-        "output": 5,
-        "cacheReadPer1M": 0.05
+        "input": 2,
+        "output": 10,
+        "cacheReadPer1M": 0.1
       },
       "inputModalities": [
         "audio",
@@ -867,44 +1520,13 @@
       "gdprSafe": false
     },
     {
-      "provider": "nex-agi",
-      "model": "nex-agi/nex-n2.6",
-      "name": "Nex AGI: Nex-N2.6",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.12,
-        "output": 0.4,
-        "cacheReadPer1M": 0.024
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic"
-      ],
-      "description": "Nex-N2.6 is an agentic model from Nex AGI, built on [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) with about 321B parameters. It is suited for computer use, coding, and long-horizon tasks that involve tools. Compared with...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
       "provider": "thinkingmachines",
       "model": "thinkingmachines/inkling-2-small",
       "name": "Thinking Machines: Inkling 2 Small",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.15,
-        "output": 0.5,
+        "input": 0.3,
+        "output": 1,
         "cacheReadPer1M": 0.03
       },
       "inputModalities": [
@@ -958,7 +1580,7 @@
         "agentic"
       ],
       "description": "Claude Fable 5.2 is Anthropic's most capable model for the most demanding technical work, with gains over Fable 5.1 in coding, reasoning, and vision. In prerelease testing it completed otherwise-infeasible...",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -1028,6 +1650,38 @@
       "isModerated": true,
       "source": "openrouter",
       "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "anthropic",
+      "model": "anthropic/claude-mythos-5.2",
+      "name": "Anthropic: Claude Mythos 5.2",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 8,
+        "output": 40,
+        "cacheReadPer1M": 0.2
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "file"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Claude Mythos 5.2 is the same model as Claude Fable 5.2, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "us",
       "gdprSafe": false
     },
     {
@@ -1189,9 +1843,9 @@
       "name": "Ricursive: Ripple 65B Preview",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.1,
-        "output": 0.3,
-        "cacheReadPer1M": 0.025
+        "input": 0.2,
+        "output": 0.6,
+        "cacheReadPer1M": 0.02
       },
       "inputModalities": [
         "text"
@@ -1199,13 +1853,11 @@
       "outputModalities": [
         "text"
       ],
-      "contextLength": 1048576,
-      "supportsTools": true,
+      "contextLength": 131072,
+      "supportsTools": false,
       "supportsStructuredOutput": true,
       "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
+      "goodFor": [],
       "description": "Ripple-65B-Preview by ricursiveAI, a 65B model with native tool calling, served in BF16.",
       "isModerated": false,
       "source": "openrouter",
@@ -1307,14 +1959,14 @@
       "gdprSafe": false
     },
     {
-      "provider": "particle-ai",
-      "model": "particle-ai/particle-1",
-      "name": "Particle AI: Particle-1",
+      "provider": "openai",
+      "model": "openai/gpt-5.6-cyber",
+      "name": "OpenAI: GPT-5.6 Cyber",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.07,
-        "output": 0.5,
-        "cacheReadPer1M": 0.03
+        "input": 12.5,
+        "output": 75,
+        "cacheReadPer1M": 1.25
       },
       "inputModalities": [
         "text",
@@ -1323,7 +1975,40 @@
       "outputModalities": [
         "text"
       ],
-      "contextLength": 1048576,
+      "contextLength": 400000,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "frontier"
+      ],
+      "description": "GPT-5.6 Cyber is OpenAI's purpose-trained cybersecurity model for approved defenders conducting authorized vulnerability research, exploit validation, and security testing. It accepts text and image input, produces text, supports reasoning, and...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "anthropic",
+      "model": "anthropic/claude-mythos-5",
+      "name": "Anthropic: Claude Mythos 5",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 10,
+        "output": 50,
+        "cacheReadPer1M": 1
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "file"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1000000,
       "supportsTools": true,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -1331,20 +2016,53 @@
         "vision",
         "agentic"
       ],
-      "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
-      "isModerated": false,
+      "description": "Claude Mythos 5 is the same model as Claude Fable 5, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
+      "isModerated": true,
       "source": "openrouter",
-      "region": "other",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "anthropic",
+      "model": "anthropic/claude-mythos-5.1",
+      "name": "Anthropic: Claude Mythos 5.1",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 10,
+        "output": 50,
+        "cacheReadPer1M": 0.25
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "file"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Claude Mythos 5.1 is the same model as Claude Fable 5.1, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "us",
       "gdprSafe": false
     },
     {
       "provider": "particle-ai",
-      "model": "particle-ai/particle-1:free",
-      "name": "Particle AI: Particle-1 (free)",
+      "model": "particle-ai/particle-1",
+      "name": "Particle AI: Particle-1",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0,
-        "output": 0
+        "input": 0.07,
+        "output": 0.5,
+        "cacheReadPer1M": 0.03
       },
       "inputModalities": [
         "text",
@@ -1503,9 +2221,9 @@
       "name": "MoonshotAI: Kimi K3.1 Pro",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.2403,
-        "output": 8.4023,
-        "cacheReadPer1M": 0.2
+        "input": 0.253,
+        "output": 8.1,
+        "cacheReadPer1M": 0.18
       },
       "inputModalities": [
         "text",
@@ -1561,34 +2279,6 @@
       "isModerated": false,
       "source": "openrouter",
       "region": "cn",
-      "gdprSafe": false
-    },
-    {
-      "provider": "recursive",
-      "model": "recursive/flint-v1.0:free",
-      "name": "Recursive: Flint (free)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0,
-        "output": 0
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Flint is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 40B total, built by Recursive's autoresearch system Eureka Machine for coding agents. It is suited...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
       "gdprSafe": false
     },
     {
@@ -1692,6 +2382,39 @@
       "gdprSafe": false
     },
     {
+      "provider": "deepseek",
+      "model": "deepseek/deepseek-v4.1-flash-1017:tee",
+      "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.3,
+        "output": 1.2,
+        "cacheReadPer1M": 0.006
+      },
+      "inputModalities": [
+        "text",
+        "image"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
       "provider": "elorian",
       "model": "elorian/glimpse",
       "name": "Elorian: Glimpse",
@@ -1729,9 +2452,9 @@
       "name": "Reflection: Beam 1.0 501B A23B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.25,
+        "input": 0.3,
         "output": 1,
-        "cacheReadPer1M": 0.05
+        "cacheReadPer1M": 0.04
       },
       "inputModalities": [
         "text"
@@ -1786,64 +2509,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "moondream",
-      "model": "moondream/moondream3-preview",
-      "name": "Moondream: Moondream 3 Preview",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 2.5
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 32000,
-      "supportsTools": false,
-      "supportsStructuredOutput": false,
-      "categories": [],
-      "goodFor": [
-        "vision"
-      ],
-      "description": "Moondream 3 Preview is a vision-language model from Moondream with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and visual reasoning over images, with...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "moondream",
-      "model": "moondream/moondream3.1-9b-a2b",
-      "name": "Moondream: Moondream 3.1",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 2.5
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 32000,
-      "supportsTools": false,
-      "supportsStructuredOutput": false,
-      "categories": [],
-      "goodFor": [
-        "vision"
-      ],
-      "description": "Moondream 3.1 is a vision-language model from Moondream, the successor to Moondream 3 Preview, with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
       "provider": "meta",
       "model": "meta/muse-spark-open",
       "name": "Meta: Muse Spark Open",
@@ -1885,7 +2550,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.15,
-        "output": 0.45,
+        "output": 0.47,
         "cacheReadPer1M": 0.02
       },
       "inputModalities": [
@@ -2003,9 +2668,9 @@
       "name": "Google: Gemini 4 Argon",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 10,
-        "cacheReadPer1M": 0.1
+        "input": 4,
+        "output": 20,
+        "cacheReadPer1M": 0.2
       },
       "inputModalities": [
         "audio",
@@ -2040,9 +2705,9 @@
       "name": "Google: Gemini 4 Argon (batch)",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 1,
-        "output": 5,
-        "cacheReadPer1M": 0.05
+        "input": 2,
+        "output": 10,
+        "cacheReadPer1M": 0.1
       },
       "inputModalities": [
         "audio",
@@ -2167,38 +2832,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "stepfun",
-      "model": "stepfun/step-5-preview",
-      "name": "StepFun: Step 5 Preview",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 1,
-        "output": 2.7,
-        "cacheReadPer1M": 0.1
-      },
-      "inputModalities": [
-        "text",
-        "image",
-        "video"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1000000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic"
-      ],
-      "description": "Step 5 Preview is StepFun's flagship model for agentic work, built on a sparse Mixture-of-Experts architecture (27B active / 600B total parameters). It performs strongly in software engineering and professional...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "cn",
-      "gdprSafe": false
-    },
-    {
       "provider": "anthropic",
       "model": "anthropic/claude-haiku-5.5",
       "name": "Anthropic: Claude Haiku 5.5",
@@ -2300,6 +2933,40 @@
       "gdprSafe": false
     },
     {
+      "provider": "google",
+      "model": "google/gemini-nano-banana-2.1:batch",
+      "name": "Google: Nano Banana 2.1 (batch)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.75,
+        "output": 3.75,
+        "cacheReadPer1M": 0.075
+      },
+      "inputModalities": [
+        "image",
+        "text"
+      ],
+      "outputModalities": [
+        "image",
+        "text"
+      ],
+      "contextLength": 65536,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's image generation and editing model on the Flash tier, succeeding Nano Banana 2 and Nano Banana Pro. It improves product recontextualization,...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
       "provider": "mistralai",
       "model": "mistralai/mistral-large-4-0",
       "name": "Mistral: Mistral Large 4",
@@ -2337,9 +3004,9 @@
       "name": "inclusionAI: Ling 3.1 Flash",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.075,
-        "output": 0.225,
-        "cacheReadPer1M": 0.015
+        "input": 0.3,
+        "output": 0.9,
+        "cacheReadPer1M": 0.06
       },
       "inputModalities": [
         "text"
@@ -2739,37 +3406,6 @@
         "agentic"
       ],
       "description": "Aion 3.5 is a multi-model roleplaying and storytelling system from AionLabs, built on the GLM family of models. It uses a collaborative generation process in which multiple specialized models each...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "upstage",
-      "model": "upstage/solar-mini4",
-      "name": "Upstage: Solar Mini 4",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.05,
-        "output": 0.2,
-        "cacheReadPer1M": 0.005
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 524288,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic",
-        "fast",
-        "edge"
-      ],
-      "description": "Solar Mini 4 is Upstage's compact, cost-efficient language model, a 35B-parameter mixture-of-experts with 3B active parameters and a 524K context window. It is built for agentic use cases where response...",
       "isModerated": false,
       "source": "openrouter",
       "region": "other",
@@ -3411,9 +4047,9 @@
       "name": "DeepSeek: DeepSeek Pro Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.0999,
-        "output": 5,
-        "cacheReadPer1M": 0.0999
+        "input": 0.54912,
+        "output": 1.64736,
+        "cacheReadPer1M": 0.017472
       },
       "inputModalities": [
         "text"
@@ -3441,9 +4077,42 @@
       "name": "DeepSeek: DeepSeek Flash Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.036,
-        "output": 0.5,
-        "cacheReadPer1M": 0.01
+        "input": 0.026,
+        "output": 0.26,
+        "cacheReadPer1M": 0.0013
+      },
+      "inputModalities": [
+        "text",
+        "image"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "This model always redirects to the latest model in the DeepSeek Flash family.",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "other",
+      "gdprSafe": false
+    },
+    {
+      "provider": "~deepseek",
+      "model": "~deepseek/deepseek-flash-latest:tee",
+      "name": "DeepSeek: DeepSeek Flash Latest (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.3,
+        "output": 1.2,
+        "cacheReadPer1M": 0.006
       },
       "inputModalities": [
         "text",
@@ -3538,7 +4207,8 @@
       "inputModalities": [
         "file",
         "image",
-        "text"
+        "text",
+        "audio"
       ],
       "outputModalities": [
         "text"
@@ -3549,10 +4219,11 @@
       "categories": [],
       "goodFor": [
         "vision",
+        "audio",
         "agentic"
       ],
       "description": "This model always redirects to the latest model in the GPT Astra family.",
-      "isModerated": false,
+      "isModerated": true,
       "source": "openrouter",
       "region": "other",
       "gdprSafe": false
@@ -3758,8 +4429,8 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.051,
-        "output": 0.567,
+        "input": 0.05,
+        "output": 0.48,
         "cacheReadPer1M": 0.018
       },
       "inputModalities": [
@@ -3816,70 +4487,6 @@
       "isModerated": false,
       "source": "openrouter",
       "region": "cn",
-      "gdprSafe": false
-    },
-    {
-      "provider": "nex-agi",
-      "model": "nex-agi/nex-n2.5-mini",
-      "name": "Nex AGI: Nex-N2.5-Mini",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.025,
-        "output": 0.1,
-        "cacheReadPer1M": 0.0025
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "fast",
-        "edge"
-      ],
-      "description": "Nex-N2.5 is an agentic model built to turn goals into working, verified outcomes. Its core strength is agentic coding within a visual feedback loop: it can explore codebases, implement multi-file...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "nex-agi",
-      "model": "nex-agi/nex-n2.5-pro",
-      "name": "Nex AGI: Nex-N2.5-Pro",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.075,
-        "output": 0.25,
-        "cacheReadPer1M": 0.015
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "frontier"
-      ],
-      "description": "Nex-N2.5 is an agentic model built to turn goals into working, verified outcomes. Its core strength is agentic coding within a visual feedback loop: it can explore codebases, implement multi-file...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
       "gdprSafe": false
     },
     {
@@ -4313,17 +4920,19 @@
       "gdprSafe": false
     },
     {
-      "provider": "tencent",
-      "model": "tencent/hy4-preview",
-      "name": "Tencent: Hy4 preview",
+      "provider": "~z-ai",
+      "model": "~z-ai/glm-flash-latest",
+      "name": "Z.ai: GLM Flash Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.834,
-        "output": 2.501,
-        "cacheReadPer1M": 0.042
+        "input": 0.0356,
+        "output": 0.0784,
+        "cacheReadPer1M": 0.03
       },
       "inputModalities": [
-        "text"
+        "text",
+        "image",
+        "video"
       ],
       "outputModalities": [
         "text"
@@ -4333,9 +4942,12 @@
       "supportsStructuredOutput": true,
       "categories": [],
       "goodFor": [
-        "agentic"
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
       ],
-      "description": "Tencent: Hy4 preview is a mixture-of-experts model from Tencent, with 49B active parameters out of 770B total. It is designed for coding agents, complex tool-use workflows, and productivity tasks that...",
+      "description": "This model always redirects to the latest model in the GLM Flash family.",
       "isModerated": false,
       "source": "openrouter",
       "region": "other",
@@ -4343,13 +4955,13 @@
     },
     {
       "provider": "~z-ai",
-      "model": "~z-ai/glm-flash-latest",
-      "name": "Z.ai: GLM Flash Latest",
+      "model": "~z-ai/glm-flash-latest:tee",
+      "name": "Z.ai: GLM Flash Latest (TEE)",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.0356,
-        "output": 0.0815,
-        "cacheReadPer1M": 0.03
+        "input": 0.08,
+        "output": 0.5,
+        "cacheReadPer1M": 0.012
       },
       "inputModalities": [
         "text",
@@ -4415,9 +5027,43 @@
       "name": "Z.ai: GLM 5.3 Flash",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.15,
-        "output": 0.5,
-        "cacheReadPer1M": 0.03
+        "input": 0.074,
+        "output": 0.24,
+        "cacheReadPer1M": 0.02
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic",
+        "fast",
+        "edge"
+      ],
+      "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while...",
+      "isModerated": true,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "z-ai",
+      "model": "z-ai/glm-5.3-flash:batch",
+      "name": "Z.ai: GLM 5.3 Flash (batch)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.023,
+        "output": 0.068,
+        "cacheReadPer1M": 0.009
       },
       "inputModalities": [
         "text",
@@ -4445,13 +5091,13 @@
     },
     {
       "provider": "z-ai",
-      "model": "z-ai/glm-5.3-flash:batch",
-      "name": "Z.ai: GLM 5.3 Flash (batch)",
+      "model": "z-ai/glm-5.3-flash:tee",
+      "name": "Z.ai: GLM 5.3 Flash (TEE)",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.023,
-        "output": 0.068,
-        "cacheReadPer1M": 0.009
+        "input": 0.08,
+        "output": 0.5,
+        "cacheReadPer1M": 0.012
       },
       "inputModalities": [
         "text",
@@ -4607,12 +5253,14 @@
       "name": "Z.ai: GLM Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.0699,
-        "output": 1.4,
-        "cacheReadPer1M": 0.0689
+        "input": 1.2,
+        "output": 4,
+        "cacheReadPer1M": 0.22
       },
       "inputModalities": [
-        "text"
+        "text",
+        "image",
+        "video"
       ],
       "outputModalities": [
         "text"
@@ -4622,6 +5270,7 @@
       "supportsStructuredOutput": true,
       "categories": [],
       "goodFor": [
+        "vision",
         "agentic"
       ],
       "description": "This model always redirects to the latest GLM model from Z.ai.",
@@ -4662,7 +5311,7 @@
       "name": "Z.ai: GLM 5.3",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.0699,
+        "input": 0.0697,
         "output": 1.4,
         "cacheReadPer1M": 0.0689
       },
@@ -4755,6 +5404,38 @@
         "input": 0.16,
         "output": 2,
         "cacheReadPer1M": 0.04
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen/qwen3.8-27b:tee",
+      "name": "Qwen: Qwen3.8 27B (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.06,
+        "output": 1.25,
+        "cacheReadPer1M": 0.01632
       },
       "inputModalities": [
         "text",
@@ -4918,9 +5599,9 @@
       "name": "DeepSeek: DeepSeek V4 Pro 0813",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.0999,
-        "output": 5,
-        "cacheReadPer1M": 0.0999
+        "input": 0.55,
+        "output": 2,
+        "cacheReadPer1M": 0.3
       },
       "inputModalities": [
         "text"
@@ -5013,7 +5694,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.05,
-        "output": 0.2,
+        "output": 0.16,
         "cacheReadPer1M": 0.01
       },
       "inputModalities": [
@@ -5069,9 +5750,9 @@
       "name": "Sakana: Sakana Namazu",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.95,
-        "output": 4,
-        "cacheReadPer1M": 0.15
+        "input": 1.9,
+        "output": 6,
+        "cacheReadPer1M": 0.3
       },
       "inputModalities": [
         "text",
@@ -5188,35 +5869,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "inclusionai",
-      "model": "inclusionai/ling-3.0-tiny",
-      "name": "inclusionAI: Ling 3.0 Tiny",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.015,
-        "output": 0.045,
-        "cacheReadPer1M": 0.003
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Ling 3.0 Tiny is a mixture-of-experts model from InclusionAI, with 1.3B active parameters out of 7.9B total. It is designed for responsive agents, instruction following, and multi-turn conversations, with switchable...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
       "provider": "meta",
       "model": "meta/muse-spark-1.2",
       "name": "Meta: Muse Spark 1.2",
@@ -5255,9 +5907,9 @@
       "name": "DeepSeek: DeepSeek V4 Flash Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.04532,
-        "output": 0.13596,
-        "cacheReadPer1M": 0.001442
+        "input": 0.0458,
+        "output": 0.27,
+        "cacheReadPer1M": 0.035
       },
       "inputModalities": [
         "text"
@@ -5286,9 +5938,9 @@
       "name": "DeepSeek: DeepSeek V4 Flash 0731",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.0456,
-        "output": 0.3,
-        "cacheReadPer1M": 0.035
+        "input": 0.06,
+        "output": 0.18,
+        "cacheReadPer1M": 0.015
       },
       "inputModalities": [
         "text"
@@ -5701,9 +6353,9 @@
       "name": "Thinking Machines: Inkling",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 1,
-        "output": 4.05,
-        "cacheReadPer1M": 0.17
+        "input": 1.2,
+        "output": 5,
+        "cacheReadPer1M": 0.27
       },
       "inputModalities": [
         "text",
@@ -5736,7 +6388,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.192,
-        "output": 16,
+        "output": 15.9,
         "cacheReadPer1M": 0.182
       },
       "inputModalities": [
@@ -5986,7 +6638,7 @@
         "frontier"
       ],
       "description": "GPT-5.6 Terra Pro is the same underlying model as [GPT-5.6 Terra](https://openrouter.ai/openai/gpt-5.6-terra), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
-      "isModerated": false,
+      "isModerated": true,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -6096,9 +6748,9 @@
       "name": "OpenAI: GPT-5.6 Sol Pro",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 4,
-        "output": 20,
-        "cacheReadPer1M": 0.4
+        "input": 5,
+        "output": 30,
+        "cacheReadPer1M": 0.5
       },
       "inputModalities": [
         "file",
@@ -6129,9 +6781,9 @@
       "name": "OpenAI: GPT-5.6 Sol Pro (batch)",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 10,
-        "cacheReadPer1M": 0.2
+        "input": 2.5,
+        "output": 15,
+        "cacheReadPer1M": 0.25
       },
       "inputModalities": [
         "file",
@@ -6162,9 +6814,9 @@
       "name": "OpenAI: GPT-5.6 Sol",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 4,
-        "output": 20,
-        "cacheReadPer1M": 0.4
+        "input": 5.5,
+        "output": 33,
+        "cacheReadPer1M": 0.55
       },
       "inputModalities": [
         "file",
@@ -6184,7 +6836,7 @@
         "frontier"
       ],
       "description": "GPT-5.6 Sol is the flagship model in OpenAI's GPT-5.6 series. It is suited for complex reasoning, coding, and agentic workflows, and is particularly strong at command-line and multi-step coding tasks...",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -6195,9 +6847,9 @@
       "name": "OpenAI: GPT-5.6 Sol (batch)",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 10,
-        "cacheReadPer1M": 0.2
+        "input": 2.5,
+        "output": 15,
+        "cacheReadPer1M": 0.25
       },
       "inputModalities": [
         "file",
@@ -6281,7 +6933,7 @@
         "agentic"
       ],
       "description": "This model always redirects to the latest Grok model from xAI.",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "other",
       "gdprSafe": false
@@ -6341,35 +6993,6 @@
         "agentic"
       ],
       "description": "Aion-3.0 is a multi-model roleplaying and storytelling system from AionLabs, built on the GLM family of models. It uses a collaborative generation process in which multiple specialized models each contribute...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "tencent",
-      "model": "tencent/hy3",
-      "name": "Tencent: Hy3",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.132,
-        "output": 0.528,
-        "cacheReadPer1M": 0.033
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Hy3 is a 295B-parameter Mixture-of-Experts model from Tencent (21B active, 192 experts with top-8 routing) built for reasoning, agentic workflows, and real-world production use. It supports a configurable reasoning effort:...",
       "isModerated": false,
       "source": "openrouter",
       "region": "other",
@@ -6449,6 +7072,39 @@
         "unit": "per_1m_tokens",
         "input": 0.25,
         "output": 1.5
+      },
+      "inputModalities": [
+        "image",
+        "text"
+      ],
+      "outputModalities": [
+        "image",
+        "text"
+      ],
+      "contextLength": 65536,
+      "supportsTools": false,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "fast",
+        "edge"
+      ],
+      "description": "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image) is Google's fastest, most cost-efficient Gemini image model, built for high-velocity developer pipelines and rapid-fire visual exploration. It delivers text-to-image generation...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "google",
+      "model": "google/gemini-3.1-flash-lite-image:batch",
+      "name": "Google: Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image) (batch)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.125,
+        "output": 0.75,
+        "cacheReadPer1M": 0.0125
       },
       "inputModalities": [
         "image",
@@ -6577,38 +7233,9 @@
       "name": "Z.ai: GLM 5.2",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.62,
-        "output": 2.42,
-        "cacheReadPer1M": 0.14
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1048576,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "GLM 5.2 is a large-scale reasoning model from Z.ai. It supports text input and output with a 1M-token context window, and is suited for long-horizon agent workflows, project-level software engineering,...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "cn",
-      "gdprSafe": false
-    },
-    {
-      "provider": "z-ai",
-      "model": "z-ai/glm-5.2:batch",
-      "name": "Z.ai: GLM 5.2 (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.322,
-        "output": 0.989,
-        "cacheReadPer1M": 0.109
+        "input": 0.007,
+        "output": 5.8,
+        "cacheReadPer1M": 0.006
       },
       "inputModalities": [
         "text"
@@ -6635,9 +7262,9 @@
       "name": "MoonshotAI: Kimi K2.7 Code",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.6,
-        "output": 3,
-        "cacheReadPer1M": 0.12
+        "input": 0.63,
+        "output": 3.5,
+        "cacheReadPer1M": 0.15
       },
       "inputModalities": [
         "text",
@@ -6759,43 +7386,13 @@
     },
     {
       "provider": "nvidia",
-      "model": "nvidia/nemotron-3.5-content-safety",
-      "name": "NVIDIA: Nemotron 3.5 Content Safety",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.2,
-        "output": 0.2
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 131072,
-      "supportsTools": false,
-      "supportsStructuredOutput": false,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "moderation"
-      ],
-      "description": "NVIDIA Nemotron 3.5 Content Safety is a compact 4B-parameter multimodal guardrail model from NVIDIA, fine-tuned from Google Gemma-3-4B. It moderates both inputs to and responses from LLMs and VLMs, accepting...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "nvidia",
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "name": "NVIDIA: Nemotron 3 Ultra",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.5,
-        "output": 2.2,
-        "cacheReadPer1M": 0.1
+        "input": 0.3,
+        "output": 1.2,
+        "cacheReadPer1M": 0.06
       },
       "inputModalities": [
         "text"
@@ -6850,9 +7447,9 @@
       "name": "Qwen: Qwen3.7 Plus",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.32,
-        "output": 1.28,
-        "cacheReadPer1M": 0.064
+        "input": 0.2208,
+        "output": 0.8808,
+        "cacheReadPer1M": 0.0448
       },
       "inputModalities": [
         "text",
@@ -7551,9 +8148,9 @@
       "name": "Google: Gemini Pro Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 10,
-        "cacheReadPer1M": 0.1
+        "input": 4,
+        "output": 20,
+        "cacheReadPer1M": 0.2
       },
       "inputModalities": [
         "audio",
@@ -7589,9 +8186,9 @@
       "name": "MoonshotAI: Kimi Latest",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.1824,
-        "output": 11.0055,
-        "cacheReadPer1M": 0.18
+        "input": 0.192,
+        "output": 15.9,
+        "cacheReadPer1M": 0.182
       },
       "inputModalities": [
         "text",
@@ -7755,9 +8352,9 @@
       "name": "Qwen: Qwen3.6 35B A3B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.1,
-        "output": 0.89,
-        "cacheReadPer1M": 0.035
+        "input": 0.116,
+        "output": 0.872,
+        "cacheReadPer1M": 0.105
       },
       "inputModalities": [
         "text",
@@ -7789,8 +8386,41 @@
       "name": "Qwen: Qwen3.6 27B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.32,
-        "output": 3.2
+        "input": 0.249,
+        "output": 2.43,
+        "cacheReadPer1M": 0.09462
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It features hybrid multimodal capabilities — accepting text, image, and video inputs...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen/qwen3.6-27b:tee",
+      "name": "Qwen: Qwen3.6 27B (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.249,
+        "output": 2.43,
+        "cacheReadPer1M": 0.09462
       },
       "inputModalities": [
         "text",
@@ -7950,9 +8580,9 @@
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.39053,
-        "output": 1.5791,
-        "cacheReadPer1M": 0.23
+        "input": 0.32969,
+        "output": 1.5086,
+        "cacheReadPer1M": 0.24
       },
       "inputModalities": [
         "text"
@@ -8177,9 +8807,9 @@
       "name": "Z.ai: GLM 5.1",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 1.4,
-        "output": 4.4,
-        "cacheReadPer1M": 0.26
+        "input": 0.9394,
+        "output": 2.9524,
+        "cacheReadPer1M": 0.17446
       },
       "inputModalities": [
         "text"
@@ -8201,14 +8831,43 @@
       "gdprSafe": false
     },
     {
+      "provider": "z-ai",
+      "model": "z-ai/glm-5.1:tee",
+      "name": "Z.ai: GLM 5.1 (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.94,
+        "output": 2.95,
+        "cacheReadPer1M": 0.17014
+      },
+      "inputModalities": [
+        "text"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 202752,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "agentic"
+      ],
+      "description": "GLM-5.1 delivers a major leap in coding capability, with particularly significant gains in handling long-horizon tasks. Unlike previous models built around minute-level interactions, GLM-5.1 can work independently and continuously on...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
       "provider": "google",
       "model": "google/gemma-4-26b-a4b-it",
       "name": "Google: Gemma 4 26B A4B ",
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.0675,
-        "output": 0.225,
-        "cacheReadPer1M": 0.0375
+        "output": 0.2025,
+        "cacheReadPer1M": 0.03375
       },
       "inputModalities": [
         "image",
@@ -8240,6 +8899,38 @@
         "unit": "per_1m_tokens",
         "input": 0,
         "output": 0
+      },
+      "inputModalities": [
+        "image",
+        "text",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind. Despite 25.2B total parameters, only 3.8B activate per token during inference — delivering near-31B quality at...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "google",
+      "model": "google/gemma-4-26b-a4b-it:tee",
+      "name": "Google: Gemma 4 26B A4B  (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.032,
+        "output": 0.117,
+        "cacheReadPer1M": 0.00864
       },
       "inputModalities": [
         "image",
@@ -8312,6 +9003,38 @@
         "text"
       ],
       "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with text output. Features a 256K token context window, configurable thinking/reasoning mode, native function...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "us",
+      "gdprSafe": false
+    },
+    {
+      "provider": "google",
+      "model": "google/gemma-4-31b-it:tee",
+      "name": "Google: Gemma 4 31B (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.096,
+        "output": 0.296,
+        "cacheReadPer1M": 0.05664
+      },
+      "inputModalities": [
+        "image",
+        "text",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 131072,
       "supportsTools": true,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -8875,9 +9598,9 @@
       "name": "Qwen: Qwen3.5-9B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.085,
-        "output": 0.125,
-        "cacheReadPer1M": 0.0765
+        "input": 0.083,
+        "output": 0.122,
+        "cacheReadPer1M": 0.075
       },
       "inputModalities": [
         "text",
@@ -8928,7 +9651,7 @@
         "frontier"
       ],
       "description": "GPT-5.4 Pro is OpenAI's most advanced model, building on GPT-5.4's unified architecture with enhanced reasoning capabilities for complex, high-stakes tasks. It features a 1M+ token context window (922K input, 128K...",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -9175,6 +9898,38 @@
         "unit": "per_1m_tokens",
         "input": 0.26,
         "output": 2.6
+      },
+      "inputModalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputModalities": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "supportsTools": true,
+      "supportsStructuredOutput": true,
+      "categories": [],
+      "goodFor": [
+        "vision",
+        "agentic"
+      ],
+      "description": "The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response times while balancing inference speed and performance. Its overall capabilities are comparable to those of...",
+      "isModerated": false,
+      "source": "openrouter",
+      "region": "cn",
+      "gdprSafe": false
+    },
+    {
+      "provider": "qwen",
+      "model": "qwen/qwen3.5-27b:tee",
+      "name": "Qwen: Qwen3.5-27B (TEE)",
+      "pricing": {
+        "unit": "per_1m_tokens",
+        "input": 0.18,
+        "output": 1.5,
+        "cacheReadPer1M": 0.045
       },
       "inputModalities": [
         "text",
@@ -9541,9 +10296,9 @@
       "name": "Qwen: Qwen3.5 397B A17B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.5,
-        "output": 3.6,
-        "cacheReadPer1M": 0.3
+        "input": 0.45,
+        "output": 3,
+        "cacheReadPer1M": 0.22
       },
       "inputModalities": [
         "text",
@@ -9731,8 +10486,9 @@
       "name": "MoonshotAI: Kimi K2.5",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.6,
-        "output": 3
+        "input": 0.5,
+        "output": 2.5,
+        "cacheReadPer1M": 0.15
       },
       "inputModalities": [
         "text",
@@ -9750,7 +10506,7 @@
         "agentic"
       ],
       "description": "Kimi K2.5 is Moonshot AI's native multimodal model, delivering state-of-the-art visual coding capability and a self-directed agent swarm paradigm. Built on Kimi K2 with continued pretraining over approximately 15T mixed...",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "cn",
       "gdprSafe": false
@@ -9914,9 +10670,9 @@
       "name": "Z.ai: GLM 4.7",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.6,
-        "output": 2.2,
-        "cacheReadPer1M": 0.11
+        "input": 0.4,
+        "output": 1.75,
+        "cacheReadPer1M": 0.08
       },
       "inputModalities": [
         "text"
@@ -9924,7 +10680,7 @@
       "outputModalities": [
         "text"
       ],
-      "contextLength": 204800,
+      "contextLength": 202752,
       "supportsTools": true,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -10205,37 +10961,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "mistralai",
-      "model": "mistralai/devstral-2512",
-      "name": "Mistral: Devstral 2 2512",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.4,
-        "output": 2,
-        "cacheReadPer1M": 0.04
-      },
-      "inputModalities": [
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic",
-        "coding"
-      ],
-      "description": "Devstral 2 is a state-of-the-art open-source model by Mistral AI specializing in agentic coding. It is a 123B-parameter dense transformer model supporting a 256K context window. Devstral 2 supports exploring...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "eu",
-      "gdprSafe": true
-    },
-    {
       "provider": "relace",
       "model": "relace/relace-search",
       "name": "Relace: Relace Search",
@@ -10334,8 +11059,8 @@
       "name": "Amazon: Nova 2 Lite",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 2.5
+        "input": 0.33,
+        "output": 2.75
       },
       "inputModalities": [
         "text",
@@ -10566,9 +11291,9 @@
       "name": "DeepSeek: DeepSeek V3.2",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.26,
-        "output": 0.38,
-        "cacheReadPer1M": 0.13
+        "input": 0.28,
+        "output": 0.42,
+        "cacheReadPer1M": 0.028
       },
       "inputModalities": [
         "text"
@@ -10826,37 +11551,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "amazon",
-      "model": "amazon/nova-premier-v1",
-      "name": "Amazon: Nova Premier 1.0",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2.5,
-        "output": 12.5,
-        "cacheReadPer1M": 0.625
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1000000,
-      "supportsTools": true,
-      "supportsStructuredOutput": false,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic"
-      ],
-      "description": "Amazon Nova Premier is the most capable of Amazon’s multimodal models for complex reasoning tasks and for use as the best teacher for distilling custom models.",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
       "provider": "perplexity",
       "model": "perplexity/sonar-pro-search",
       "name": "Perplexity: Sonar Pro Search",
@@ -10927,9 +11621,9 @@
       "name": "OpenAI: gpt-oss-safeguard-20b",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.075,
-        "output": 0.3,
-        "cacheReadPer1M": 0.0375
+        "input": 0.17,
+        "output": 0.36,
+        "cacheReadPer1M": 0.09
       },
       "inputModalities": [
         "text"
@@ -10947,41 +11641,6 @@
       ],
       "description": "gpt-oss-safeguard-20b is a safety reasoning model from OpenAI built upon gpt-oss-20b. This open-weight, 21B-parameter Mixture-of-Experts (MoE) model offers lower latency for safety tasks like content classification, LLM filtering, and trust...",
       "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-5-image-mini",
-      "name": "OpenAI: GPT-5 Image Mini",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2.5,
-        "output": 2,
-        "cacheReadPer1M": 0.25
-      },
-      "inputModalities": [
-        "file",
-        "image",
-        "text"
-      ],
-      "outputModalities": [
-        "image",
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "fast",
-        "edge",
-        "frontier"
-      ],
-      "description": "GPT-5 Image Mini combines OpenAI's advanced language capabilities, powered by [GPT-5 Mini](https://openrouter.ai/openai/gpt-5-mini), with GPT Image 1 Mini for efficient image generation. This natively multimodal model features superior instruction following, text...",
-      "isModerated": true,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -11088,39 +11747,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "openai",
-      "model": "openai/gpt-5-image",
-      "name": "OpenAI: GPT-5 Image",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 10,
-        "output": 10,
-        "cacheReadPer1M": 1.25
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "image",
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "frontier"
-      ],
-      "description": "[GPT-5](https://openrouter.ai/openai/gpt-5) Image combines OpenAI's GPT-5 model with state-of-the-art image generation capabilities. It offers major improvements in reasoning, code quality, and user experience while incorporating GPT Image 1's superior instruction following,...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
       "provider": "google",
       "model": "google/gemini-2.5-flash-image",
       "name": "Google: Nano Banana (Gemini 2.5 Flash Image)",
@@ -11186,70 +11812,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "openai",
-      "model": "openai/gpt-5-pro",
-      "name": "OpenAI: GPT-5 Pro",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 15,
-        "output": 120
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "frontier"
-      ],
-      "description": "GPT-5 Pro is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-5-pro:batch",
-      "name": "OpenAI: GPT-5 Pro (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 7.5,
-        "output": 60
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "frontier"
-      ],
-      "description": "GPT-5 Pro is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
       "provider": "z-ai",
       "model": "z-ai/glm-4.6",
       "name": "Z.ai: GLM 4.6",
@@ -11287,39 +11849,6 @@
         "input": 3,
         "output": 15,
         "cacheReadPer1M": 0.3
-      },
-      "inputModalities": [
-        "text",
-        "image",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1000000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "frontier"
-      ],
-      "description": "Claude Sonnet 4.5 is Anthropic’s most advanced Sonnet model to date, optimized for real-world agents and coding workflows. It delivers state-of-the-art performance on coding benchmarks such as SWE-bench Verified, with...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "anthropic",
-      "model": "anthropic/claude-sonnet-4.5:batch",
-      "name": "Anthropic: Claude Sonnet 4.5 (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 1.5,
-        "output": 7.5,
-        "cacheReadPer1M": 0.15
       },
       "inputModalities": [
         "text",
@@ -11522,9 +12051,8 @@
       "name": "Qwen: Qwen3 Next 80B A3B Instruct",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.1,
-        "output": 1.1,
-        "cacheReadPer1M": 0.07
+        "input": 0.09,
+        "output": 1.1
       },
       "inputModalities": [
         "text"
@@ -11542,34 +12070,6 @@
         "edge"
       ],
       "description": "Qwen3-Next-80B-A3B-Instruct is an instruction-tuned chat model in the Qwen3-Next series optimized for fast, stable responses without “thinking” traces. It targets complex tasks across reasoning, code generation, knowledge QA, and multilingual...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "cn",
-      "gdprSafe": false
-    },
-    {
-      "provider": "moonshotai",
-      "model": "moonshotai/kimi-k2-0905",
-      "name": "MoonshotAI: Kimi K2 0905",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.6,
-        "output": 2.5
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 262144,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Kimi K2 0905 is the September update of [Kimi K2 0711](moonshotai/kimi-k2). It is a large-scale Mixture-of-Experts (MoE) language model developed by Moonshot AI, featuring 1 trillion total parameters with 32...",
       "isModerated": false,
       "source": "openrouter",
       "region": "cn",
@@ -11692,40 +12192,7 @@
         "frontier"
       ],
       "description": "GPT-5 is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and accuracy...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-5:batch",
-      "name": "OpenAI: GPT-5 (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.625,
-        "output": 5,
-        "cacheReadPer1M": 0.0625
-      },
-      "inputModalities": [
-        "text",
-        "image",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "frontier"
-      ],
-      "description": "GPT-5 is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and accuracy...",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -11738,7 +12205,7 @@
         "unit": "per_1m_tokens",
         "input": 0.25,
         "output": 2,
-        "cacheReadPer1M": 0.025
+        "cacheReadPer1M": 0.03
       },
       "inputModalities": [
         "text",
@@ -11760,42 +12227,7 @@
         "frontier"
       ],
       "description": "GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instruction-following and safety-tuning benefits as GPT-5, but with reduced latency and cost....",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-5-mini:batch",
-      "name": "OpenAI: GPT-5 Mini (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.125,
-        "output": 1,
-        "cacheReadPer1M": 0.0125
-      },
-      "inputModalities": [
-        "text",
-        "image",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "fast",
-        "edge",
-        "frontier"
-      ],
-      "description": "GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instruction-following and safety-tuning benefits as GPT-5, but with reduced latency and cost....",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -11808,7 +12240,7 @@
         "unit": "per_1m_tokens",
         "input": 0.05,
         "output": 0.4,
-        "cacheReadPer1M": 0.005
+        "cacheReadPer1M": 0.01
       },
       "inputModalities": [
         "text",
@@ -11830,42 +12262,7 @@
         "frontier"
       ],
       "description": "GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, and ultra-low latency environments. While limited in reasoning depth compared to its larger...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-5-nano:batch",
-      "name": "OpenAI: GPT-5 Nano (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.025,
-        "output": 0.2,
-        "cacheReadPer1M": 0.0025
-      },
-      "inputModalities": [
-        "text",
-        "image",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 400000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "fast",
-        "edge",
-        "frontier"
-      ],
-      "description": "GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, and ultra-low latency environments. While limited in reasoning depth compared to its larger...",
-      "isModerated": true,
+      "isModerated": false,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -11876,9 +12273,8 @@
       "name": "OpenAI: gpt-oss-120b",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.05,
-        "output": 0.25,
-        "cacheReadPer1M": 0.05
+        "input": 0.09,
+        "output": 0.36
       },
       "inputModalities": [
         "text"
@@ -12120,8 +12516,8 @@
       "name": "Qwen: Qwen3 Coder 30B A3B Instruct",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.07,
-        "output": 0.28
+        "input": 0.15,
+        "output": 0.6
       },
       "inputModalities": [
         "text"
@@ -12140,7 +12536,7 @@
         "edge"
       ],
       "description": "Qwen3-Coder-30B-A3B-Instruct is a 30.5B parameter Mixture-of-Experts (MoE) model with 128 experts (8 active per forward pass), designed for advanced code generation, repository-scale understanding, and agentic tool use. Built on the...",
-      "isModerated": false,
+      "isModerated": true,
       "source": "openrouter",
       "region": "cn",
       "gdprSafe": false
@@ -12337,9 +12733,8 @@
       "name": "Qwen: Qwen3 235B A22B Instruct 2507",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.14,
-        "output": 0.8,
-        "cacheReadPer1M": 0.05
+        "input": 0.09,
+        "output": 0.55
       },
       "inputModalities": [
         "text"
@@ -12355,34 +12750,6 @@
         "agentic"
       ],
       "description": "Qwen3-235B-A22B-Instruct-2507 is a multilingual, instruction-tuned mixture-of-experts language model based on the Qwen3-235B architecture, with 22B active parameters per forward pass. It is optimized for general-purpose text generation, including instruction following,...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "cn",
-      "gdprSafe": false
-    },
-    {
-      "provider": "moonshotai",
-      "model": "moonshotai/kimi-k2",
-      "name": "MoonshotAI: Kimi K2 0711",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.57,
-        "output": 2.3
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 131072,
-      "supportsTools": true,
-      "supportsStructuredOutput": false,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Kimi K2 Instruct is a large-scale Mixture-of-Experts (MoE) language model developed by Moonshot AI, featuring 1 trillion total parameters with 32 billion active per forward pass. It is optimized for...",
       "isModerated": false,
       "source": "openrouter",
       "region": "cn",
@@ -12432,7 +12799,7 @@
       ],
       "contextLength": 131072,
       "supportsTools": false,
-      "supportsStructuredOutput": true,
+      "supportsStructuredOutput": false,
       "categories": [],
       "goodFor": [
         "reasoning"
@@ -12567,7 +12934,7 @@
       "outputModalities": [
         "text"
       ],
-      "contextLength": 256000,
+      "contextLength": 131072,
       "supportsTools": true,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -12582,113 +12949,6 @@
       "source": "openrouter",
       "region": "eu",
       "gdprSafe": true
-    },
-    {
-      "provider": "google",
-      "model": "google/gemini-2.5-flash",
-      "name": "Google: Gemini 2.5 Flash",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 2.5,
-        "cacheReadPer1M": 0.03
-      },
-      "inputModalities": [
-        "file",
-        "image",
-        "text",
-        "audio",
-        "video"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1048576,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "audio",
-        "agentic",
-        "fast",
-        "edge"
-      ],
-      "description": "Gemini 2.5 Flash is Google's state-of-the-art workhorse model, specifically designed for advanced reasoning, coding, mathematics, and scientific tasks. It includes built-in \"thinking\" capabilities, enabling it to provide responses with greater...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "google",
-      "model": "google/gemini-2.5-pro",
-      "name": "Google: Gemini 2.5 Pro",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 1.25,
-        "output": 10,
-        "cacheReadPer1M": 0.125
-      },
-      "inputModalities": [
-        "text",
-        "image",
-        "file",
-        "audio",
-        "video"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1048576,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "audio",
-        "agentic",
-        "fast",
-        "edge",
-        "frontier"
-      ],
-      "description": "Gemini 2.5 Pro is Google’s state-of-the-art AI model designed for advanced reasoning, coding, mathematics, and scientific tasks. It employs “thinking” capabilities, enabling it to reason through responses with enhanced accuracy...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/o3-pro",
-      "name": "OpenAI: o3 Pro",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 20,
-        "output": 80
-      },
-      "inputModalities": [
-        "text",
-        "file",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 200000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "frontier"
-      ],
-      "description": "The o-series of models are trained with reinforcement learning to think before they answer and perform complex reasoning. The o3-pro model uses more compute to think harder and provide consistently...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
     },
     {
       "provider": "google",
@@ -12733,8 +12993,9 @@
       "name": "DeepSeek: R1 0528",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.571,
-        "output": 2.286
+        "input": 0.5,
+        "output": 2.15,
+        "cacheReadPer1M": 0.35
       },
       "inputModalities": [
         "text"
@@ -12874,104 +13135,6 @@
     },
     {
       "provider": "openai",
-      "model": "openai/o3",
-      "name": "OpenAI: o3",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 8,
-        "cacheReadPer1M": 0.5
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 200000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic"
-      ],
-      "description": "o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following....",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/o3:batch",
-      "name": "OpenAI: o3 (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 1,
-        "output": 4,
-        "cacheReadPer1M": 0.25
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 200000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic"
-      ],
-      "description": "o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following....",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/o4-mini:batch",
-      "name": "OpenAI: o4 Mini (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.55,
-        "output": 2.2,
-        "cacheReadPer1M": 0.1375
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 200000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "fast",
-        "edge"
-      ],
-      "description": "OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retaining strong multimodal and agentic capabilities. It supports tool use and demonstrates competitive reasoning...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
       "model": "openai/gpt-4.1",
       "name": "OpenAI: GPT-4.1",
       "pricing": {
@@ -13009,8 +13172,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 1,
-        "output": 4,
-        "cacheReadPer1M": 0.25
+        "output": 4
       },
       "inputModalities": [
         "image",
@@ -13075,8 +13237,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.2,
-        "output": 0.8,
-        "cacheReadPer1M": 0.05
+        "output": 0.8
       },
       "inputModalities": [
         "image",
@@ -13132,40 +13293,6 @@
       ],
       "description": "For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 series. It delivers exceptional performance at a small size with its 1 million...",
       "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-4.1-nano:batch",
-      "name": "OpenAI: GPT-4.1 Nano (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.05,
-        "output": 0.2,
-        "cacheReadPer1M": 0.0125
-      },
-      "inputModalities": [
-        "image",
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 1047576,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic",
-        "fast",
-        "edge"
-      ],
-      "description": "For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 series. It delivers exceptional performance at a small size with its 1 million...",
-      "isModerated": true,
       "source": "openrouter",
       "region": "us",
       "gdprSafe": false
@@ -13297,9 +13424,8 @@
       "name": "Google: Gemma 3 4B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.04,
-        "output": 0.05,
-        "cacheReadPer1M": 0.02
+        "input": 0.05,
+        "output": 0.1
       },
       "inputModalities": [
         "text",
@@ -13553,36 +13679,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "mistralai",
-      "model": "mistralai/mistral-saba",
-      "name": "Mistral: Saba",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.2,
-        "output": 0.6,
-        "cacheReadPer1M": 0.02
-      },
-      "inputModalities": [
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 32768,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Mistral Saba is a 24B-parameter language model specifically designed for the Middle East and South Asia, delivering accurate and contextually relevant responses while maintaining efficient performance. Trained on curated regional...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "eu",
-      "gdprSafe": true
-    },
-    {
       "provider": "aion-labs",
       "model": "aion-labs/aion-rp-llama-3.1-8b",
       "name": "AionLabs: Aion-RP 1.0 (8B)",
@@ -13668,38 +13764,6 @@
       "isModerated": false,
       "source": "openrouter",
       "region": "cn",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/o3-mini:batch",
-      "name": "OpenAI: o3 Mini (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.55,
-        "output": 2.2,
-        "cacheReadPer1M": 0.275
-      },
-      "inputModalities": [
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 200000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic",
-        "fast",
-        "edge"
-      ],
-      "description": "OpenAI o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science, mathematics, and coding. This model supports the `reasoning_effort` parameter, which can be set to...",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
       "gdprSafe": false
     },
     {
@@ -13792,8 +13856,8 @@
       "name": "DeepSeek: DeepSeek V3",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.2574,
-        "output": 1.0287
+        "input": 0.32,
+        "output": 0.89
       },
       "inputModalities": [
         "text"
@@ -13995,37 +14059,6 @@
       "gdprSafe": false
     },
     {
-      "provider": "mistralai",
-      "model": "mistralai/mistral-large-2407",
-      "name": "Mistral Large 2407",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 6,
-        "cacheReadPer1M": 0.2
-      },
-      "inputModalities": [
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 131072,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic",
-        "frontier"
-      ],
-      "description": "This is Mistral AI's flagship model, Mistral Large 2 (version mistral-large-2407). It's a proprietary weights-available model and excels at reasoning, code, JSON, chat, and more. Read the launch announcement [here](https://mistral.ai/news/mistral-large-2407/)....",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "eu",
-      "gdprSafe": true
-    },
-    {
       "provider": "qwen",
       "model": "qwen/qwen-2.5-coder-32b-instruct",
       "name": "Qwen2.5 Coder 32B Instruct",
@@ -14074,33 +14107,6 @@
       "categories": [],
       "goodFor": [],
       "description": "UnslopNemo v4.1 is the latest addition from the creator of Rocinante, designed for adventure writing and role-play scenarios.",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "anthracite-org",
-      "model": "anthracite-org/magnum-v4-72b",
-      "name": "Magnum v4 72B",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2.5,
-        "output": 5,
-        "cacheReadPer1M": 2.5
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 32768,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [],
-      "description": "This is a series of models designed to replicate the prose quality of the Claude 3 models, specifically Sonnet(https://openrouter.ai/anthropic/claude-3.5-sonnet) and Opus(https://openrouter.ai/anthropic/claude-3-opus).\n\nThe model is fine-tuned on top of [Qwen2.5 72B](https://openrouter.ai/qwen/qwen-2.5-72b-instruct).",
       "isModerated": false,
       "source": "openrouter",
       "region": "other",
@@ -14217,32 +14223,6 @@
       "isModerated": true,
       "source": "openrouter",
       "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "sao10k",
-      "model": "sao10k/l3.1-euryale-70b",
-      "name": "Sao10K: Llama 3.1 Euryale 70B v2.2",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.85,
-        "output": 0.85
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 131072,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [],
-      "description": "Euryale L3.1 70B v2.2 is a model focused on creative roleplay from [Sao10k](https://ko-fi.com/sao10k). It is the successor of [Euryale L3 70B v2.1](/models/sao10k/l3-euryale-70b).",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
       "gdprSafe": false
     },
     {
@@ -14468,8 +14448,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 0.075,
-        "output": 0.3,
-        "cacheReadPer1M": 0.0375
+        "output": 0.3
       },
       "inputModalities": [
         "text",
@@ -14591,8 +14570,7 @@
       "pricing": {
         "unit": "per_1m_tokens",
         "input": 1.25,
-        "output": 5,
-        "cacheReadPer1M": 0.625
+        "output": 5
       },
       "inputModalities": [
         "text",
@@ -14617,218 +14595,13 @@
       "gdprSafe": false
     },
     {
-      "provider": "mistralai",
-      "model": "mistralai/mixtral-8x22b-instruct",
-      "name": "Mistral: Mixtral 8x22B Instruct",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 6,
-        "cacheReadPer1M": 0.2
-      },
-      "inputModalities": [
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 65536,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "Mistral's official instruct fine-tuned version of [Mixtral 8x22B](/models/mistralai/mixtral-8x22b). It uses 39B active parameters out of 141B, offering unparalleled cost efficiency for its size. Its strengths include: - strong math, coding,...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "eu",
-      "gdprSafe": true
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-4-turbo:batch",
-      "name": "OpenAI: GPT-4 Turbo (batch)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 5,
-        "output": 15
-      },
-      "inputModalities": [
-        "text",
-        "image"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 128000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "vision",
-        "agentic"
-      ],
-      "description": "The latest GPT-4 Turbo model with vision capabilities. Vision requests can now use JSON mode and function calling.\n\nTraining data: up to December 2023.",
-      "isModerated": true,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "mistralai",
-      "model": "mistralai/mistral-large",
-      "name": "Mistral Large",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 2,
-        "output": 6,
-        "cacheReadPer1M": 0.2
-      },
-      "inputModalities": [
-        "text",
-        "file"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 128000,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic",
-        "frontier"
-      ],
-      "description": "This is Mistral AI's flagship model, Mistral Large 2 (version `mistral-large-2407`). It's a proprietary weights-available model and excels at reasoning, code, JSON, chat, and more. Read the launch announcement [here](https://mistral.ai/news/mistral-large-2407/)....",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "eu",
-      "gdprSafe": true
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-3.5-turbo-0613",
-      "name": "OpenAI: GPT-3.5 Turbo (older v0613)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 1,
-        "output": 2
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 4095,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "GPT-3.5 Turbo is OpenAI's fastest model. It can understand and generate natural language or code, and is optimized for chat and traditional completion tasks.\n\nTraining data up to Sep 2021.",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-3.5-turbo-16k",
-      "name": "OpenAI: GPT-3.5 Turbo 16k",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 3,
-        "output": 4
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 16385,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "This model offers four times the context length of gpt-3.5-turbo, allowing it to support approximately 20 pages of text in a single request at a higher cost. Training data: up...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
-      "gdprSafe": false
-    },
-    {
-      "provider": "mancer",
-      "model": "mancer/weaver",
-      "name": "Mancer: Weaver (alpha)",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 0.5,
-        "cacheReadPer1M": 0.3
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 8000,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [],
-      "description": "An attempt to recreate Claude-style verbosity, but don't expect the same level of coherence or memory. Meant for use in roleplay/narrative situations.",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "undi95",
-      "model": "undi95/remm-slerp-l2-13b",
-      "name": "ReMM SLERP 13B",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 0.5,
-        "cacheReadPer1M": 0.2
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 6144,
-      "supportsTools": false,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "fast",
-        "edge"
-      ],
-      "description": "A recreation trial of the original MythoMax-L2-B13 but with updated models. #merge",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "other",
-      "gdprSafe": false
-    },
-    {
       "provider": "gryphe",
       "model": "gryphe/mythomax-l2-13b",
       "name": "MythoMax 13B",
       "pricing": {
         "unit": "per_1m_tokens",
-        "input": 0.3,
-        "output": 0.5,
-        "cacheReadPer1M": 0.2
+        "input": 0.08,
+        "output": 0.11
       },
       "inputModalities": [
         "text"
@@ -14836,7 +14609,7 @@
       "outputModalities": [
         "text"
       ],
-      "contextLength": 8192,
+      "contextLength": 4096,
       "supportsTools": false,
       "supportsStructuredOutput": true,
       "categories": [],
@@ -14848,34 +14621,6 @@
       "isModerated": false,
       "source": "openrouter",
       "region": "other",
-      "gdprSafe": false
-    },
-    {
-      "provider": "openai",
-      "model": "openai/gpt-4",
-      "name": "OpenAI: GPT-4",
-      "pricing": {
-        "unit": "per_1m_tokens",
-        "input": 30,
-        "output": 60
-      },
-      "inputModalities": [
-        "text"
-      ],
-      "outputModalities": [
-        "text"
-      ],
-      "contextLength": 8191,
-      "supportsTools": true,
-      "supportsStructuredOutput": true,
-      "categories": [],
-      "goodFor": [
-        "agentic"
-      ],
-      "description": "OpenAI's flagship model, GPT-4 is a large-scale multimodal language model capable of solving difficult problems with greater accuracy than previous models due to its broader general knowledge and advanced reasoning...",
-      "isModerated": false,
-      "source": "openrouter",
-      "region": "us",
       "gdprSafe": false
     },
     {

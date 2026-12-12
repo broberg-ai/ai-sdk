@@ -22,7 +22,7 @@ export interface LatestEntry {
   checkedAt: string;
 }
 
-const CHECKED = "2026-11-28";
+const CHECKED = "2026-12-12";
 
 export const LATEST: readonly LatestEntry[] = [
   // F097 — owner 2026-11-26: «både Deep og Anthropic kører igennem EU så vi skal bare bede
