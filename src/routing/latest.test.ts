@@ -56,6 +56,6 @@ test("F096 every pinned model has a price row and a registry row; listLatest/res
 });
 
 test("F096.2 every family was checked on the last model-research run", () => {
-  for (const e of LATEST) expect({ alias: e.alias, checkedAt: e.checkedAt }).toEqual({ alias: e.alias, checkedAt: "2026-11-28" });
+  for (const e of LATEST) expect({ alias: e.alias, checkedAt: e.checkedAt }).toEqual({ alias: e.alias, checkedAt: "2026-12-12" });
   expect(LATEST.find((e) => e.alias === "deepseek-flash-latest")?.model).toBe("deepseek/deepseek-v4.1-flash-1017");
 });
