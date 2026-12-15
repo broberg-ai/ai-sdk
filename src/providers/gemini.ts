@@ -3,6 +3,7 @@
 // maps to role "model". Token counts come from usageMetadata. Tools normalized
 // via F4.5. No @google/generative-ai package — plain fetch through httpTransport.
 import { DEFAULT_BASE_URLS } from "../cost/default-hosts.js";
+import { checkKeyWithGet } from "../key-check.js";
 import { httpTransport, errorBody } from "../transport/http.js";
 import { streamTransport } from "../transport/stream.js";
 import { toProviderTools, fromProviderToolCall } from "./tools.js";
@@ -21,6 +22,7 @@ import type {
   Message,
   ContentPart,
   ToolCall,
+  KeyCheckResult,
 } from "../types.js";
 import { env } from "../env.js";
 
@@ -363,7 +365,14 @@ export function geminiAdapter(
     return { url: videoUri, bytes, mimeType: "video/mp4", usage };
   }
 
-  return { name: "gemini", chat, chatStream, image, animate, vision: chat };
+  /** F114 — GET /models with the key in the x-goog-api-key HEADER, not ?key= like the calls
+   *  above: a key in a URL can surface in a fetch error. Bad key → 400 INVALID_ARGUMENT (2026-12-15). */
+  async function verifyKey(): Promise<KeyCheckResult> {
+    const apiKey = resolveKey();
+    return checkKeyWithGet({ provider: "gemini", url: `${baseUrl}/models`, headers: { "x-goog-api-key": apiKey }, key: apiKey, fetch: config.fetch });
+  }
+
+  return { name: "gemini", chat, chatStream, image, animate, vision: chat, verifyKey };
 }
 
 /** A Veo predictLongRunning operation result shape. */

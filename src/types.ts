@@ -763,6 +763,11 @@ export interface BatchResultItem {
 /** The thin contract every provider implements (F4). A provider need only
  *  support the capabilities it offers — `chat` is the baseline; vision/image/
  *  embedding are optional and absence is a typed capability gap. */
+/** F114 — result of a key check. `message` is the provider's own words with the key removed. */
+export type KeyCheckResult =
+  | { ok: true; provider: string }
+  | { ok: false; provider: string; status: number; code: string; message: string };
+
 export interface ProviderAdapter {
   readonly name: string;
   /** Every capability is optional — an adapter implements only what it supports
@@ -777,6 +782,9 @@ export interface ProviderAdapter {
    *  other provider). `to`/`from` are provider-specific: a chat-routed call
    *  accepts free-form names ("Danish"); DeepL requires real codes ("DA"). */
   translate?(req: TranslateRequest): Promise<TranslateResult>;
+  /** F114 — check the key this adapter holds with the provider's cheapest authenticated call
+   *  (no model needed). Call it through `verifyKey(adapter)`, which never throws. */
+  verifyKey?(): Promise<KeyCheckResult>;
   vision?(req: ChatRequest): Promise<ChatResult>;
   image?(req: ImageRequest): Promise<ImageResult>;
   /** Image-to-video generation (F024) — animate a still into a short clip. bfl

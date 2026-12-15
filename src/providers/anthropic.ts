@@ -3,6 +3,7 @@
 // Max plan, costUsd 0). Critical for the xrt81 vision pilot. Tools normalized
 // via F4.5. No @anthropic-ai/sdk package — plain fetch through httpTransport.
 import { DEFAULT_BASE_URLS } from "../cost/default-hosts.js";
+import { checkKeyWithGet } from "../key-check.js";
 import { httpTransport, errorBody } from "../transport/http.js";
 import { subprocessTransport } from "../transport/subprocess.js";
 import { streamTransport } from "../transport/stream.js";
@@ -16,6 +17,7 @@ import type {
   Message,
   ContentPart,
   ToolCall,
+  KeyCheckResult,
 } from "../types.js";
 import { env } from "../env.js";
 
@@ -307,7 +309,14 @@ export function anthropicAdapter(
     yield { type: "finish", reason: mapAnthropicStop(stopReason) };
   }
 
-  return { name: "anthropic", chat, chatStream, vision: chat };
+  /** F114 — GET /v1/models: 401 «invalid x-api-key» on a bad key (measured 2026-12-15). */
+  async function verifyKey(): Promise<KeyCheckResult> {
+    const apiKey = config.apiKey ?? env().ANTHROPIC_API_KEY;
+    if (!apiKey) throw new Error("anthropic adapter: API key not set (env ANTHROPIC_API_KEY)");
+    return checkKeyWithGet({ provider: "anthropic", url: `${baseUrl}/v1/models`, headers: { "x-api-key": apiKey, "anthropic-version": version }, key: apiKey, fetch: config.fetch });
+  }
+
+  return { name: "anthropic", chat, chatStream, vision: chat, verifyKey };
 }
 
 /** Anthropic Messages SSE event (only the fields we read). */

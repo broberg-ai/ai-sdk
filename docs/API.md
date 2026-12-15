@@ -197,6 +197,26 @@ run silently on our account, and nothing would fail.
   implicit fallback to the fleet's providers. The only fallback is one you pass in
   `fallback:` yourself — keep it empty or customer-only.
 
+**Check a pasted key before you save it — `verifyKey(adapter)` (F114).** One call, no model
+to pick: the provider's cheapest authenticated GET. Never throws.
+
+```ts
+import { verifyKey, byokAdapter, mistralAdapter } from "@broberg/ai-sdk";
+const r = await verifyKey(byokAdapter(mistralAdapter, { apiKey: pasted }));
+// { ok: true, provider } | { ok: false, provider, status, code, message }
+```
+
+- Built for mistral, deepinfra, openrouter, openai, anthropic and gemini. Measured live
+  2026-12-15 with a good and a bogus key on each: good → `ok:true`; bogus → 401 (gemini 400
+  `INVALID_ARGUMENT`) with the provider's own message.
+- Calls: `GET /models` (mistral, deepinfra, openai, gemini), `GET /v1/models` (anthropic),
+  `GET /key` (openrouter — its `/models` answers 200 to ANY key, measured the same day).
+- **The key never comes back.** It is sent only in a header (gemini too, not `?key=`), and
+  `message` is redacted: the key, any masked echo (OpenAI answers «Incorrect API key
+  provided: sk-…****abcd»), and any token carrying its first or last 6 characters.
+- Any other adapter answers `{ ok:false, code:"unsupported" }`; a network error or a
+  10 s timeout is `status: 0`, `code: "network" | "timeout"`.
+
 **What `byok` does NOT cover.** Non-secret settings still read env when you omit them:
 Azure's region (`AZURE_SPEECH_REGION`), Vertex's project/region. Those decide where data
 is processed, so pass them explicitly on a customer adapter.

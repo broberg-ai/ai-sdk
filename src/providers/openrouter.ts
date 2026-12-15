@@ -68,6 +68,8 @@ export function openrouterAdapter(config: OpenRouterAdapterConfig = {}): Provide
     costFromResponseField: true,
     // F101 — OpenRouter takes reasoning as an object ({effort} / {enabled:false}).
     reasoningObject: true,
+    // F114 — /models answers 200 to ANY key (measured 2026-12-15); /key needs a real one.
+    verifyPath: "/key",
   });
 
   async function image(req: ImageRequest): Promise<ImageResult> {

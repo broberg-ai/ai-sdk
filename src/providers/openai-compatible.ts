@@ -14,8 +14,10 @@ import type {
   ChatStreamEvent,
   Message,
   ToolCall,
+  KeyCheckResult,
 } from "../types.js";
 import { env } from "../env.js";
+import { checkKeyWithGet } from "../key-check.js";
 
 export interface OpenAICompatibleConfig {
   /** Provider name recorded on Usage (e.g. "openai", "deepinfra", "openrouter"). */
@@ -58,6 +60,9 @@ export interface OpenAICompatibleConfig {
   /** F110 — a local server that takes no key (embla-metal on 127.0.0.1): no key is required and NO
    *  Authorization header is sent. Its calls are a genuine $0 (costBasis "computed"), not «unpriced». */
   localNoAuth?: boolean;
+  /** F114 — path (under baseUrl) of the cheapest AUTHENTICATED GET for verifyKey. Default
+   *  "/models". OpenRouter sets "/key": its /models answers 200 to any key. */
+  verifyPath?: string;
 }
 
 /** Models that think before answering unless told not to (F074.3). Default sent: "low"
@@ -528,12 +533,26 @@ export function makeOpenAICompatibleAdapter(config: OpenAICompatibleConfig): Pro
     yield { type: "finish", reason: sawReasoning && !emittedText && toolAcc.size === 0 && reason !== "tool_calls" ? "length" : reason };
   }
 
+  /** F114 — the key check. A local no-key server (embla) has nothing to check. */
+  async function verifyKey(): Promise<KeyCheckResult> {
+    const apiKey = config.apiKey ?? env()[`${config.name.toUpperCase()}_API_KEY`];
+    if (!apiKey) throw new Error(`${config.name} adapter: API key not set (env ${config.name.toUpperCase()}_API_KEY)`);
+    return checkKeyWithGet({
+      provider: config.name,
+      url: `${config.baseUrl}${config.verifyPath ?? "/models"}`,
+      headers: { Authorization: `Bearer ${apiKey}`, ...config.extraHeaders },
+      key: apiKey,
+      fetch: config.fetch,
+    });
+  }
+
   return {
     name: config.name,
     chat,
     chatStream,
     // gpt-4o-class models are multimodal — vision shares the chat path.
     vision: chat,
+    ...(config.localNoAuth ? {} : { verifyKey }),
   };
 }
 
