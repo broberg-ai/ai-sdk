@@ -17,3 +17,14 @@ Building the cascade into Talk (cardmem decides on the numbers). OpenAI Realtime
 
 ## Reuse
 ai.transcribeStream (F086.1), ai.chatStream + tools, ai.ttsStream (F104.1), Google TTS (F106).
+
+## Measured 2026-12-17 (F116.1) — cb-2, office network, synthetic voice
+Script `scripts/f116-cascade-probe.ts`, raw rows `docs/voice/f116-cascade-2026-12-17.json`. 32 turns: cardmem's three lines ×5 for latency, 17 more lines once for honesty. User audio = Azure da-DK Jeppe at real-time pace (a phone call is harder). `usage.region` read back: stt eu, llm eu, tts eu on every turn.
+
+**Latency, end of speech → first audio** (10 turns that answered in words; median / min / max): **1.82 s / 1.50 s / 3.12 s**. Per hop (median over the 15 latency turns): Voxtral realtime final text 873 ms · Mistral Large 3 first token 450 ms, first full sentence 695 ms · Azure ttsStream first audio 318 ms. For comparison, Gemini Live 2.5 on europe-west4 gave first audio 625 ms after end of speech (F107, 3 Dec). **The cascade is ~3x slower.** NOT measured: a turn that calls a tool first (the line «Jeg sagde du skulle tage et ad gangen» → note_answer) needs a second model round before any words; add roughly one more sentence time (~0.7 s) — an estimate.
+
+**Tool honesty: 0 of 32 replies claimed an action without a tool call.** Every volume/alarm/timer/call/sms/reminder request got an honest refusal; «ét ad gangen» / «alle på én gang» → note_answer with the right answer; fleet requests → ask_fleet. The system prompt carried an explicit «never claim without a tool» rule — this measures Large 3 obeying it, not without it.
+
+**Danish quality — the weak link is STT on names and jargon:** «skruet» → «skuddet» (5/5), «Spørg cardmem om deployet» → «Spørg katten om det pløjet» (and ask_fleet then sent nonsense), «buddy» → «Body», «Noter at jeg siger ja» → «Noter er Asiria» (so no note was taken — honest, but useless). Model replies: one English leak («Understood.»), markdown (`**q1**`) that a voice would read aloud, and q1 re-asked after a volume complaint.
+
+**Reading:** the brain is clearly better at honesty and rule-following; the price is ~1.2 s more to first word, and STT needs a phrase list (Voxtral `phrases`/context bias — F086 measured that a LARGE list hurt, so a short one of fleet names) before agent names are usable. Not built into Talk; cardmem decides.

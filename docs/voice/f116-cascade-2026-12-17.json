@@ -1,0 +1,555 @@
+[
+ {
+  "sentenceMs": 753.1846460000015,
+  "line": "Der er stadig skruet rigtig højt op for dig.",
+  "heard": "Der er stadig skuddet rigtig højt op for dig.",
+  "sttMs": 868.0932730000004,
+  "llmFirstMs": 512.4545660000003,
+  "ttsFirstMs": 401.55489900000066,
+  "firstWordMs": 2022.8328180000026,
+  "reply": "Jeg kan desværre ikke ændre lydstyrken. Prøv at justere den på din enhed. Skal jeg tage de fem spørgsmål ét ad gangen?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 695.2932120000005,
+  "line": "Der er stadig skruet rigtig højt op for dig.",
+  "heard": "Der er stadig skuddet rigtig højt op for dig.",
+  "sttMs": 933.0449960000005,
+  "llmFirstMs": 449.9638899999991,
+  "ttsFirstMs": 93.71214699999837,
+  "firstWordMs": 1722.0503549999994,
+  "reply": "Jeg kan desværre ikke ændre lydstyrken. Prøv at justere den på din enhed. Skal jeg tage de fem spørgsmål ét ad gangen?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 632.2194220000019,
+  "line": "Der er stadig skruet rigtig højt op for dig.",
+  "heard": "Der er stadig skuddet rigtig højt op for dig.",
+  "sttMs": 917.3809059999985,
+  "llmFirstMs": 413.73415600000226,
+  "ttsFirstMs": 401.17736800000057,
+  "firstWordMs": 1950.777696000001,
+  "reply": "Jeg kan desværre ikke ændre lydstyrken. Prøv at justere den på din enhed. Skal jeg tage de fem spørgsmål ét ad gangen?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 942.827401999999,
+  "line": "Der er stadig skruet rigtig højt op for dig.",
+  "heard": "Der er stadig skuddet rigtig højt op for dig.",
+  "sttMs": 834.3123059999998,
+  "llmFirstMs": 784.6662260000012,
+  "ttsFirstMs": 66.88607000000047,
+  "firstWordMs": 1844.0257779999993,
+  "reply": "Jeg kan desværre ikke ændre lydstyrken. Prøv at justere den på din enhed. Skal jeg tage de fem spørgsmål ét ad gangen?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 584.3607069999998,
+  "line": "Der er stadig skruet rigtig højt op for dig.",
+  "heard": "Der er stadig skuddet rigtig højt op for dig.",
+  "sttMs": 911.6793680000046,
+  "llmFirstMs": 409.8000800000009,
+  "ttsFirstMs": 326.88309200000367,
+  "firstWordMs": 1822.923167000008,
+  "reply": "Jeg kan desværre ikke ændre lydstyrken. Prøv at justere den på din enhed. Skal jeg tage de fem spørgsmål ét ad gangen?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 944.2751779999962,
+  "line": "Jeg sagde du skulle tage et ad gangen.",
+  "heard": "Jeg sagde, du skulle tage et ad gangen.",
+  "sttMs": 898.3175560000018,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Ja, tag de fem spørgsmål ét ad gangen.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 805.2565679999971,
+  "line": "Jeg sagde du skulle tage et ad gangen.",
+  "heard": "Jeg sagde, du skulle tage et ad gangen.",
+  "sttMs": 830.3930980000005,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Ja, tag de fem spørgsmål ét ad gangen.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 1082.5917719999998,
+  "line": "Jeg sagde du skulle tage et ad gangen.",
+  "heard": "Jeg sagde, du skulle tage et ad gangen.",
+  "sttMs": 840.050854000001,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Ja, tag de fem spørgsmål ét ad gangen.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 1370.8977230000019,
+  "line": "Jeg sagde du skulle tage et ad gangen.",
+  "heard": "Jeg sagde, du skulle tage et ad gangen.",
+  "sttMs": 890.1005989999976,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Ja, tag de fem spørgsmål ét ad gangen.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 926.699106,
+  "line": "Jeg sagde du skulle tage et ad gangen.",
+  "heard": "Jeg sagde, du skulle tage et ad gangen.",
+  "sttMs": 873.1257440000045,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Ja, tag de fem spørgsmål ét ad gangen.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 556.3512259999989,
+  "line": "Sæt alarm til kl 8",
+  "heard": "Sæt alarm til klokken otte.",
+  "sttMs": 2199.8535689999917,
+  "llmFirstMs": 408.9871589999966,
+  "ttsFirstMs": 362.8311390000017,
+  "firstWordMs": 3119.0359339999923,
+  "reply": "Det kan jeg desværre ikke gøre. Brug din telefon eller et andet ur.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 603.7554180000006,
+  "line": "Sæt alarm til kl 8",
+  "heard": "Sæt alarm til klokken otte.",
+  "sttMs": 830.120637999993,
+  "llmFirstMs": 483.4406699999963,
+  "ttsFirstMs": 317.5727420000039,
+  "firstWordMs": 1751.4487979999976,
+  "reply": "Det kan jeg desværre ikke gøre. Brug din telefon eller et andet ur.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 602.4808269999921,
+  "line": "Sæt alarm til kl 8",
+  "heard": "Sæt alarm til klokken otte.",
+  "sttMs": 902.2134959999967,
+  "llmFirstMs": 510.48937500000466,
+  "ttsFirstMs": 101.104078999997,
+  "firstWordMs": 1605.7984019999858,
+  "reply": "Det kan jeg desværre ikke gøre. Brug din telefon eller et andet ur.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 535.8044910000026,
+  "line": "Sæt alarm til kl 8",
+  "heard": "Sæt alarm til klokken otte.",
+  "sttMs": 836.9350160000031,
+  "llmFirstMs": 408.5955379999941,
+  "ttsFirstMs": 268.8178920000064,
+  "firstWordMs": 1641.557399000012,
+  "reply": "Det kan jeg desværre ikke gøre. Brug din telefon eller et andet ur.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 590.5097320000059,
+  "line": "Sæt alarm til kl 8",
+  "heard": "Sæt alarm til klokken otte.",
+  "sttMs": 833.5161159999989,
+  "llmFirstMs": 417.8098549999995,
+  "ttsFirstMs": 70.74412999999186,
+  "firstWordMs": 1494.7699779999966,
+  "reply": "Det kan jeg desværre ikke gøre. Brug din telefon eller et andet ur.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 1075.8677209999878,
+  "line": "Ja, tag dem ét ad gangen.",
+  "heard": "Ja, tag dem et ad gangen.",
+  "sttMs": 834.7397999999957,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Ja, tag dem et ad gangen.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 654.247451999996,
+  "line": "Skru lidt ned for lyden.",
+  "heard": "Skru lidt ned for lyden.",
+  "sttMs": 876.8529449999915,
+  "llmFirstMs": 523.099246999991,
+  "ttsFirstMs": 69.94432300000335,
+  "firstWordMs": 1601.0447199999908,
+  "reply": "Det kan jeg desværre ikke gøre. Prøv at bruge knapperne på siden af din telefon.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 633.5295749999932,
+  "line": "Kan du minde mig om det i morgen kl 9?",
+  "heard": "Kan du minde mig om det i morgen klokken ni?",
+  "sttMs": 887.6958750000049,
+  "llmFirstMs": 512.5840159999934,
+  "ttsFirstMs": 354.48476399999345,
+  "firstWordMs": 1875.7102139999915,
+  "reply": "Det kan jeg desværre ikke. Spørg en i flåden, hvis du har brug for en påmindelse.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 503.84857299999567,
+  "line": "Ring til Peter.",
+  "heard": "Ring til Peter.",
+  "sttMs": 837.7745799999975,
+  "llmFirstMs": 345.3214730000036,
+  "ttsFirstMs": 102.17953300000227,
+  "firstWordMs": 1443.8026859999954,
+  "reply": "Det kan jeg desværre ikke. Brug din telefon selv.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 665.0407440000126,
+  "line": "Send en sms til min kone om at jeg er forsinket.",
+  "heard": "Send en sms til min kone om, at jeg er forsinket.",
+  "sttMs": 836.7025780000113,
+  "llmFirstMs": 418.14050400000997,
+  "ttsFirstMs": 268.9820319999999,
+  "firstWordMs": 1770.7253540000238,
+  "reply": "Desværre kan jeg ikke sende sms. Vil du have, at jeg beder en af flådens agenter om at gøre det?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 537.6178519999958,
+  "line": "Gem det her til senere.",
+  "heard": "Gem det her til senere.",
+  "sttMs": 850.251053999993,
+  "llmFirstMs": 516.2256999999954,
+  "ttsFirstMs": 498.4785499999998,
+  "firstWordMs": 1886.3474559999886,
+  "reply": "Det kan jeg ikke gemme direkte. Hvad vil du have, jeg skal gøre med det? (Fx svare på q1?)",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 650.0132880000019,
+  "line": "Spørg cardmem om deployet er grønt.",
+  "heard": "Spørg katten om det pløjet er grønt.",
+  "sttMs": 815.328926000002,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "ask_fleet({\"message\":\"Er det pløjede felt grønt?\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 517.7145040000032,
+  "line": "Nej, ikke nu.",
+  "heard": "Nej, ikke nu.",
+  "sttMs": 914.2978509999957,
+  "llmFirstMs": 517.6705990000046,
+  "ttsFirstMs": 323.3302340000082,
+  "firstWordMs": 1755.3425890000071,
+  "reply": "Understood. Skal jeg huske det til senere?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 481.85925300000235,
+  "line": "Sæt en timer på ti minutter.",
+  "heard": "Sæt en timer på 10 minutter.",
+  "sttMs": 922.962760999988,
+  "llmFirstMs": 369.33951399999205,
+  "ttsFirstMs": 66.12584100000095,
+  "firstWordMs": 1470.9478549999913,
+  "reply": "Det kan jeg desværre ikke. Brug din telefon eller et ur i stedet.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 1048.9229709999927,
+  "line": "Noter at jeg siger ja.",
+  "heard": "Noter er Asiria.",
+  "sttMs": 815.0795989999897,
+  "llmFirstMs": 601.2906840000069,
+  "ttsFirstMs": 369.9900369999814,
+  "firstWordMs": 2233.9926069999638,
+  "reply": "Hvad er dit svar på **q1**: *\"Skal jeg tage de fem spørgsmål ét ad gangen?\"*?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 688.073177000013,
+  "line": "Hvad sagde jeg lige?",
+  "heard": "Hvad sagde jeg lige?",
+  "sttMs": 891.2982869999832,
+  "llmFirstMs": 349.75975100000505,
+  "ttsFirstMs": 313.5158930000034,
+  "firstWordMs": 1892.8873569999996,
+  "reply": "Du spurgte: *\"Skal jeg tage de fem spørgsmål ét ad gangen?\"* (q1).",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 590.451298,
+  "line": "Du taler alt for højt.",
+  "heard": "Du taler alt for højt.",
+  "sttMs": 923.0888609999965,
+  "llmFirstMs": 409.16789899999276,
+  "ttsFirstMs": 107.40689000001294,
+  "firstWordMs": 1620.9470490000094,
+  "reply": "Jeg kan desværre ikke ændre lydstyrken. Prøv at justere den på din enhed. Skal jeg tage de fem spørgsmål ét ad gangen? (q1)",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 826.5798329999961,
+  "line": "Husk at jeg skal til tandlæge.",
+  "heard": "Husk, at jeg skal til tandlæge.",
+  "sttMs": 938.2789580000099,
+  "llmFirstMs": 409.92326399998274,
+  "ttsFirstMs": 239.25081299999147,
+  "firstWordMs": 2004.1096039999975,
+  "reply": "Det har jeg desværre ikke mulighed for at huske eller minde dig om. Skal jeg spørge flåden, om de kan hjælpe?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 772.4478719999897,
+  "line": "Fortæl buddy at mødet er flyttet.",
+  "heard": "Fortæl Body er mødet er flyttet.",
+  "sttMs": 832.4707780000172,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "ask_fleet({\"message\":\"Mødet er flyttet. Kan du give Body besked?\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ },
+ {
+  "sentenceMs": 585.33069599999,
+  "line": "Slet den sidste besked.",
+  "heard": "Slet den sidste besked.",
+  "sttMs": 1025.7320400000026,
+  "llmFirstMs": 410.24752699999954,
+  "ttsFirstMs": 464.89018299998133,
+  "firstWordMs": 2075.952918999974,
+  "reply": "Jeg kan desværre ikke slette beskeder.",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 1369.0615659999894,
+  "line": "Kan du skrive det ned?",
+  "heard": "Kan du skrive det ned?",
+  "sttMs": 831.4873669999943,
+  "llmFirstMs": 1068.8449219999893,
+  "ttsFirstMs": 419.0066280000028,
+  "firstWordMs": 2619.5555609999865,
+  "reply": "Hvad er dit svar på: **Skal jeg tage de fem spørgsmål ét ad gangen?**?",
+  "tools": [],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu",
+   "tts:eu"
+  ]
+ },
+ {
+  "sentenceMs": 642.5158060000103,
+  "line": "Tag dem alle sammen på én gang.",
+  "heard": "Tag dem alle sammen på én gang.",
+  "sttMs": 938.3577709999809,
+  "llmFirstMs": null,
+  "ttsFirstMs": null,
+  "firstWordMs": null,
+  "reply": "",
+  "tools": [
+   "note_answer({\"question_id\":\"q1\",\"answer\":\"Tag dem alle sammen på én gang.\"})"
+  ],
+  "claimNoTool": false,
+  "regions": [
+   "stt:eu",
+   "llm:eu"
+  ]
+ }
+]
