@@ -1132,6 +1132,28 @@ const { text } = await ai.chat({ prompt: "…return JSON…", responseFormat: "j
 const data = JSON.parse(text);
 ```
 
+### Mistral 5 Flash and Nano — PREVIEW (F117, 2026-12-17)
+
+Mistral's new open-weight models, callable today by override (EU, Mistral's own API). **Preview** — Mistral says
+«more improvement coming soon»; no tier uses them. Measured 2026-12-17 through the SDK: Danish answers,
+`usage.region:"eu"`, parallel tool calls.
+
+| model id (alias) | size | context | price in / cached / out per 1M | |
+|---|---|---|---|---|
+| `mistral-5-flash` (`mistral-5-0-flash`) | 422B MoE, 24B active | 1,048,576 | $0.21 / $0.025 / $0.60 | tools, vision, reasoning |
+| `mistral-5-nano` (`mistral-5-0-nano`) | 95B MoE, 7B active | 1,048,576 | $0.105 / $0.0125 / $0.30 | tools, vision, reasoning |
+
+```ts
+ai.chat({ prompt, override: { provider: "mistral", model: "mistral-5-flash" } })                          // reasoning "low" (default)
+ai.chat({ prompt, override: { provider: "mistral", model: "mistral-5-nano" }, reasoningEffort: "high" }) // thinks harder
+```
+
+- **They always reason.** ai-sdk sends `reasoning_effort: "low"` unless you pass one (like Large 4). Measured on a
+  one-sentence Danish task: Flash 181 → 79 output tokens, 0.9 → 0.5 s; Nano 215 → 108, 1.3 → 0.5 s. `"none"` is
+  refused by Mistral (400 «supported values: low, high, max»); `"max"` is not exposed by the SDK yet.
+- Prices are Mistral's published preview prices (mistral.ai/news/mistral-5). Their cached rate is NOT the usual 10%.
+- Quality vs Large 3/4 on our own tasks is **not measured**; Mistral's page gives no comparison with Large 4.
+
 ### Thinking before answering — `reasoningEffort` (F074.3, Mistral)
 
 **Mistral Large 4 (`mistral-large-4`) thinks before it answers unless told not to.**

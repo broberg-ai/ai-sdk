@@ -250,6 +250,12 @@ export const PRICING: Record<string, PricingEntry> = {
   // $0.70 input / M, $0.07 cached input / M, and $2.10 output / M tokens." Was 1.36/4.18 (8/10).
   "mistral:mistral-large-4": { inputPer1M: 0.7, cacheReadPer1M: 0.07, outputPer1M: 2.1, version: "2026-10-29-mistral-news-mail" },
   "mistral:mistral-large-4-0": { inputPer1M: 0.7, cacheReadPer1M: 0.07, outputPer1M: 2.1, version: "2026-10-29-mistral-news-mail" },
+  // F117 — Mistral 5 (PREVIEW), official prices from mistral.ai/news/mistral-5, read 2026-12-17. Ids and aliases measured
+  // on /v1/models the same day (mistral-5-flash ⇄ mistral-5-0-flash, mistral-5-nano ⇄ mistral-5-0-nano).
+  "mistral:mistral-5-flash": { inputPer1M: 0.21, cacheReadPer1M: 0.025, outputPer1M: 0.6, version: "2026-12-17-mistral-news" },
+  "mistral:mistral-5-0-flash": { inputPer1M: 0.21, cacheReadPer1M: 0.025, outputPer1M: 0.6, version: "2026-12-17-mistral-news" },
+  "mistral:mistral-5-nano": { inputPer1M: 0.105, cacheReadPer1M: 0.0125, outputPer1M: 0.3, version: "2026-12-17-mistral-news" },
+  "mistral:mistral-5-0-nano": { inputPer1M: 0.105, cacheReadPer1M: 0.0125, outputPer1M: 0.3, version: "2026-12-17-mistral-news" },
   "mistral:mistral-medium-latest": { inputPer1M: 1.5, cacheReadPer1M: 0.15, outputPer1M: 7.5, version: MS },
   "mistral:mistral-medium-3.5": { inputPer1M: 1.5, cacheReadPer1M: 0.15, outputPer1M: 7.5, version: MS },
   // F076.2 — Mistral's model API now lists mistral-medium-3 as an alias of Medium 3.5

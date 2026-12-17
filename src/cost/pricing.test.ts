@@ -147,3 +147,12 @@ test("Z.ai GLM 5.3 via Mistral is priced from Mistral's 2026-10-30 mail, all thr
     expect(getPrice("mistral", id)?.cacheReadPer1M).toBe(0.14);
   }
 });
+
+test("F117 Mistral 5 is priced at Mistral's official preview prices (2026-12-17), ids and aliases alike", () => {
+  for (const m of ["mistral-5-flash", "mistral-5-0-flash"]) {
+    expect(computeCost("mistral", m, 1_000_000, 1_000_000)).toBeCloseTo(0.81, 6);
+  }
+  for (const m of ["mistral-5-nano", "mistral-5-0-nano"]) {
+    expect(computeCost("mistral", m, 1_000_000, 1_000_000)).toBeCloseTo(0.405, 6);
+  }
+});

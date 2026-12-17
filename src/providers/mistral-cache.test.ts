@@ -87,8 +87,19 @@ describe("cached_tokens is read back — and not double-billed", () => {
 });
 
 describe("cached tokens bill at 10% of the input rate", () => {
-  test("every mistral row carries cacheReadPer1M at exactly 10% of its input rate", () => {
-    const rows = Object.entries(PRICING).filter(([k]) => k.startsWith("mistral:"));
+  // F117 — Mistral 5 is the first family whose OFFICIAL cached price is not 10%: $0.025 on $0.21 (Flash) and
+  // $0.0125 on $0.105 (Nano), mistral.ai/news/mistral-5, read 2026-12-17. Those rows are pinned to the published
+  // numbers instead; every other Mistral row still has to be exactly 10%.
+  const OFFICIAL_CACHE: Record<string, number> = {
+    "mistral:mistral-5-flash": 0.025, "mistral:mistral-5-0-flash": 0.025,
+    "mistral:mistral-5-nano": 0.0125, "mistral:mistral-5-0-nano": 0.0125,
+  };
+  test("Mistral 5 rows carry Mistral's published cached price", () => {
+    for (const [k, rate] of Object.entries(OFFICIAL_CACHE)) expect({ k, rate: PRICING[k]?.cacheReadPer1M }).toEqual({ k, rate });
+  });
+
+  test("every other mistral row carries cacheReadPer1M at exactly 10% of its input rate", () => {
+    const rows = Object.entries(PRICING).filter(([k]) => k.startsWith("mistral:") && !(k in OFFICIAL_CACHE));
     expect(rows.length).toBeGreaterThan(10);
     for (const [k, p] of rows) {
       if (p.inputPer1M === 0) continue; // per-page/per-call models

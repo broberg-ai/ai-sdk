@@ -76,7 +76,13 @@ export interface OpenAICompatibleConfig {
  *  moves an alias such as mistral-large-latest onto one of these, add the alias here —
  *  catching that move is F071.3's job. */
 // F085.2 — mistral-large-latest joined Large 4 on 12/11 (measured on /v1/models 2026-11-29).
-const REASONS_BY_DEFAULT = new Set(["mistral-large-4", "mistral-large-4-0", "mistral-large-latest"]);
+// F117 — Mistral 5 (preview, 2026-12-17) reasons by default too and refuses "none" ("supported values: low, high,
+// max"). Measured that day on a one-sentence Danish task: Flash 181 → 79 output tokens and 0.9 → 0.5 s with "low";
+// Nano 215 → 108 tokens, 1.3 → 0.5 s. Both ids AND their -0- aliases, so either spelling gets the same default.
+const REASONS_BY_DEFAULT = new Set([
+  "mistral-large-4", "mistral-large-4-0", "mistral-large-latest",
+  "mistral-5-flash", "mistral-5-0-flash", "mistral-5-nano", "mistral-5-0-nano",
+]);
 
 /** F101 — DeepSeek V4 FLASH on OpenRouter thinks before answering and the thinking is charged
  *  to max_tokens, so a small budget can be spent entirely on thoughts and no answer starts.

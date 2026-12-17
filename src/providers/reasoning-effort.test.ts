@@ -79,3 +79,10 @@ test("ai.vision forwards maxTokens and temperature (F087 — Anthropic otherwise
   expect(bodies[0]!.max_tokens).toBe(16000);
   expect(bodies[0]!.temperature).toBe(0.2);
 });
+
+test("F117 Mistral 5 Flash/Nano (and their -0- aliases) get 'low' by default; an explicit 'high' wins", () => {
+  for (const m of ["mistral-5-flash", "mistral-5-0-flash", "mistral-5-nano", "mistral-5-0-nano"]) {
+    expect(buildChatBody(req(m), MISTRAL).reasoning_effort).toBe("low");
+    expect(buildChatBody(req(m, "high"), MISTRAL).reasoning_effort).toBe("high");
+  }
+});
