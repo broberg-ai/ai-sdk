@@ -1152,6 +1152,10 @@ ai.chat({ prompt, override: { provider: "mistral", model: "mistral-5-nano" }, re
   one-sentence Danish task: Flash 181 → 79 output tokens, 0.9 → 0.5 s; Nano 215 → 108, 1.3 → 0.5 s. `"none"` is
   refused by Mistral (400 «supported values: low, high, max»); `"max"` is not exposed by the SDK yet.
 - Prices are Mistral's published preview prices (mistral.ai/news/mistral-5). Their cached rate is NOT the usual 10%.
+- **No `temperature`.** Mistral 5 refuses any value but 1.0 (400 «temperature is controlled by reasoning_effort for this
+  model», code 3051, measured 2026-12-17) — leave it out. So answers are not deterministic.
+- Measured on the fleet's 62-task pack (F118): Flash 56 / Nano 52 / Large 3 45 passed — but Flash cost ~27% MORE than
+  Large 3 on those short tasks (5x the output tokens from reasoning); Nano ~19% less.
 - Quality vs Large 3/4 on our own tasks is **not measured**; Mistral's page gives no comparison with Large 4.
 
 ### Thinking before answering — `reasoningEffort` (F074.3, Mistral)
