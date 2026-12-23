@@ -8,7 +8,7 @@ import { isFloatingRoute } from "./availability/registry.js";
 import { defaultProviders } from "./providers/registry.js";
 import { expandLatest } from "./routing/latest.js";
 import { computeCost } from "./cost/usage.js";
-import { BudgetGuard } from "./cost/budget.js";
+import { BudgetGuard, BudgetStoreError } from "./cost/budget.js";
 import { buildVisionMessages, VISION_DEFAULT_TIER } from "./capabilities/vision.js";
 import { buildVideoMessages, VIDEO_DEFAULT_TIER } from "./capabilities/video.js";
 import { buildTranslateMessages, TRANSLATE_DEFAULT_TIER } from "./capabilities/translate.js";
@@ -536,10 +536,11 @@ export function createAI(config: AiConfig = {}): AiClient {
         const res = await opts.invoke(spec);
         enrich(res.usage, opts.capability, i === 0 ? opts.tier : undefined, opts.purpose, performance.now() - t0, opts.labels);
         if (floating) res.usage.floating = true;
+        await report(res.usage); // before settle: a failing budget store must not hide the cost
         await settle(res.usage);
-        await report(res.usage);
         return res;
       } catch (e) {
+        if (e instanceof BudgetStoreError) throw e; // the provider answered — no retry, no fallback
         lastErr = e; // try the next fallback route
         const labels = { ...cfg.labels, ...opts.labels };
         await reportFailure(
@@ -652,13 +653,17 @@ export function createAI(config: AiConfig = {}): AiClient {
           if (ev.type === "usage") {
             enrich(ev.usage, "chat", i === 0 ? tier : undefined, input.purpose, performance.now() - t0, input.labels);
             if (floating) ev.usage.floating = true;
+            await report(ev.usage); // before settle: a failing budget store must not hide the cost
             await settle(ev.usage);
-            await report(ev.usage);
           }
           yield ev;
         }
         return; // stream completed cleanly
       } catch (raw) {
+        if (raw instanceof BudgetStoreError) {
+          yield errorEvent(raw); // the provider answered — no fallback
+          return;
+        }
         const e = abort.translate(raw, "ai.chatStream");
         lastErr = e;
         await reportFailure(

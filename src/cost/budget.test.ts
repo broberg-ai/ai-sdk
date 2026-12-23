@@ -1,6 +1,6 @@
 import { expect, test, afterEach } from "bun:test";
 import { existsSync, unlinkSync } from "node:fs";
-import { BudgetGuard, BudgetExceededError } from "./budget.js";
+import { BudgetGuard, BudgetExceededError, BudgetStoreError } from "./budget.js";
 import { sqliteBudgetStore } from "./budget-store.js";
 import { createAI as realCreateAI } from "../client.js";
 import { stubProviders } from "../providers/stub.js";
@@ -74,4 +74,64 @@ test("client allows a call within a generous per-call ceiling", async () => {
   const ai = createAI({ budget: { perCallUsd: 1.0 } });
   const res = await ai.chat({ prompt: "cheap enough" });
   expect(res.text).toContain("cheap enough");
+});
+
+// createAI used to drop `budget.store` (zod strips unknown keys), so the ceiling was
+// in-memory whatever the caller passed. These go through createAI on purpose.
+class SpentStore {
+  constructor(public spent: number) {}
+  getSpent() { return this.spent; }
+  addSpent(usd: number) { this.spent += usd; }
+}
+
+test("createAI honours budget.store: an exhausted store blocks the call", async () => {
+  const ai = createAI({ budget: { rollingUsd: 1, store: new SpentStore(999) } });
+  await expect(ai.chat({ prompt: "hi" })).rejects.toThrow(BudgetExceededError);
+});
+
+test("createAI honours budget.store: a new client on the same sqlite file sees earlier spend", async () => {
+  await sqliteBudgetStore({ dbPath: BUDGET_DB }).addSpent(999);
+  const ai = createAI({ budget: { rollingUsd: 1, store: sqliteBudgetStore({ dbPath: BUDGET_DB }) } });
+  await expect(ai.chat({ prompt: "hi" })).rejects.toThrow(BudgetExceededError);
+});
+
+test("createAI rejects a budget.store that is not a store", () => {
+  expect(() => createAI({ budget: { rollingUsd: 1, store: {} as never } })).toThrow(/budget\.store must have/);
+});
+
+test("a store that fails AFTER a successful call never sends the data to a fallback route", async () => {
+  const called: string[] = [];
+  const usage = (model: string) => ({
+    provider: "x", model, transport: "http" as const, inputTokens: 1, outputTokens: 1,
+    cacheReadTokens: 0, cacheCreationTokens: 0, costUsd: 0.001, latencyMs: 0, capability: "chat" as const, ts: "",
+  });
+  const adapter = {
+    name: "x",
+    async chat(req: { spec: { model: string } }) {
+      called.push(req.spec.model);
+      return { text: "ok", usage: usage(req.spec.model) };
+    },
+    async *chatStream(req: { spec: { model: string } }) {
+      called.push(req.spec.model);
+      yield { type: "usage" as const, costUsd: 0.001, model: req.spec.model, usage: usage(req.spec.model) };
+      yield { type: "finish" as const, reason: "stop" as const };
+    },
+  };
+  const booked: string[] = [];
+  const ai = realCreateAI({
+    providers: { x: adapter as never },
+    costSink: { record: (u) => void booked.push(u.model) },
+    budget: { rollingUsd: 1, store: { getSpent: () => 0, addSpent: () => { throw new Error("disk full"); } } },
+  });
+  const input = {
+    prompt: "hi",
+    override: { provider: "x", model: "first", transport: "http" as const },
+    fallback: [{ provider: "x", model: "second", transport: "http" as const }],
+  };
+  await expect(ai.chat(input)).rejects.toThrow(BudgetStoreError);
+  const events = [];
+  for await (const e of ai.chatStream(input)) events.push(e);
+  expect(events.at(-1)).toMatchObject({ type: "error", message: expect.stringContaining("disk full") });
+  expect(called).toEqual(["first", "first"]);
+  expect(booked).toEqual(["first", "first"]); // the money was spent, so the sink still hears it
 });

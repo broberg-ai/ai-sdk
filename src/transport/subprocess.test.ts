@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { parseClaudeCliJson } from "./subprocess.js";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseClaudeCliJson, subprocessTransport } from "./subprocess.js";
 
 test("parseClaudeCliJson extracts text + token usage, pins costUsd 0 + subprocess true", () => {
   const raw = JSON.stringify({
@@ -33,4 +36,59 @@ test("parseClaudeCliJson tolerates missing usage", () => {
 
 test("parseClaudeCliJson throws on non-JSON output", () => {
   expect(() => parseClaudeCliJson("not json at all")).toThrow(/could not parse/);
+});
+
+// The prompt may be a stranger's text, so the CLI must start as a bare model call.
+// Runs the real transport against a fake `claude` that records how it was started.
+test("claude -p starts without tools, MCP, settings, the app's directory or its secrets", async () => {
+  const bin = mkdtempSync(join(tmpdir(), "fake-claude-"));
+  const saved = { PATH: process.env.PATH, KEY: process.env.ANTHROPIC_API_KEY, SECRET: process.env.APP_TEST_SECRET };
+  try {
+    writeFileSync(
+      join(bin, "claude"),
+      `#!/bin/sh
+d='${bin}'
+for a in "$@"; do printf '%s\\n' "$a"; done > "$d/args"
+env > "$d/env"; pwd > "$d/cwd"; ls -A > "$d/ls"; cat > "$d/stdin"
+printf '{"result":"ok","usage":{"input_tokens":1,"output_tokens":1}}'
+`,
+    );
+    chmodSync(join(bin, "claude"), 0o755);
+    process.env.PATH = `${bin}:${saved.PATH}`;
+    process.env.ANTHROPIC_API_KEY = "sk-test-not-real";
+    process.env.APP_TEST_SECRET = "app-secret";
+
+    const r = await subprocessTransport({
+      spec: { provider: "anthropic", model: "some-model", transport: "subprocess" },
+      subprocess: { prompt: "hello", systemPrompt: "SYS" },
+    });
+    expect(r.text).toBe("ok");
+
+    const read = (f: string) => readFileSync(join(bin, f), "utf8");
+    const args = read("args").split("\n").slice(0, -1);
+    const valueOf = (flag: string) => args[args.indexOf(flag) + 1];
+    for (const flag of ["--tools", "--strict-mcp-config", "--setting-sources", "--restricted", "--disable-slash-commands", "--no-session-persistence"]) {
+      expect(args).toContain(flag);
+    }
+    expect(valueOf("--tools")).toBe("");
+    expect(valueOf("--setting-sources")).toBe("");
+    expect(valueOf("--model")).toBe("some-model");
+    expect(valueOf("--system-prompt")).toBe("SYS");
+    expect(read("stdin")).toBe("hello");
+
+    expect(read("env")).not.toContain("app-secret");
+    expect(read("env")).not.toContain("ANTHROPIC_API_KEY");
+    expect(read("env")).toContain("HOME=");
+
+    const cwd = read("cwd").trim();
+    expect(cwd).not.toBe(process.cwd());
+    expect(read("ls")).toBe(""); // empty
+    expect(existsSync(cwd)).toBe(false); // and removed afterwards
+  } finally {
+    for (const [name, value] of [["PATH", saved.PATH], ["ANTHROPIC_API_KEY", saved.KEY], ["APP_TEST_SECRET", saved.SECRET]] as const) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+    rmSync(bin, { recursive: true, force: true });
+  }
 });

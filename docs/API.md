@@ -231,6 +231,12 @@ The transport decides *how bytes travel*, never *what they contain*.
 spawns the local `claude -p` CLI (Max plan, `costUsd 0`, flagged
 `subprocess: true`). A `TierSpec`'s `transport` field selects it.
 
+The CLI runs locked down (0.88.1): no built-in tools, no MCP, no machine settings
+or skills, `--restricted` in a fresh empty directory, and an allowlisted
+environment. `ANTHROPIC_API_KEY` is not passed on, so the machine must be logged
+in to Claude (or set `CLAUDE_CODE_OAUTH_TOKEN`). A CLI that does not know these
+flags makes the call fail.
+
 ### 3.5 Cost engine
 - **`Usage`** — returned on every call: `{ provider, model, tier?, transport,
   inputTokens, outputTokens, cacheReadTokens, cacheCreationTokens, costUsd,
@@ -241,6 +247,9 @@ spawns the local `claude -p` CLI (Max plan, `costUsd 0`, flagged
 - **`BudgetGuard`** — pre-flight estimate; throws `BudgetExceededError`
   (`{ kind, limit, spent, requested }`) *before* the request fires. Backed by a
   pluggable `BudgetStore` (default in-memory; `sqliteBudgetStore` for persistent).
+  Up to 0.88.0 `createAI({ budget: { store } })` ignored `store`; use 0.88.1+. If
+  the store cannot save a completed call's cost, the call throws `BudgetStoreError`
+  (a stream yields an `error` event) and is never retried or sent to a fallback.
 - **`CostSink`** — `record(usage)`. A sink that fails *during* a call never
   crashes that call. A sink that can never work in this runtime is a different
   thing and says so at construction: `sqliteSink` and `getCostSummary` throw on

@@ -40,6 +40,18 @@ export class BudgetExceededError extends Error {
   }
 }
 
+/** The store could not save a cost AFTER the provider answered. Not a provider failure:
+ *  the client must neither retry nor send the data on to a fallback route. */
+export class BudgetStoreError extends Error {
+  constructor(cause: unknown) {
+    super(
+      `Budget store failed to record a completed call: ${cause instanceof Error ? cause.message : String(cause)}`,
+      { cause },
+    );
+    this.name = "BudgetStoreError";
+  }
+}
+
 export class BudgetGuard {
   private readonly store: BudgetStore;
 
@@ -65,7 +77,11 @@ export class BudgetGuard {
 
   /** Add an actual cost to the running total (after a successful call). */
   async record(actual: number): Promise<void> {
-    await this.store.addSpent(actual);
+    try {
+      await this.store.addSpent(actual);
+    } catch (e) {
+      throw new BudgetStoreError(e);
+    }
   }
 
   async totalSpent(): Promise<number> {

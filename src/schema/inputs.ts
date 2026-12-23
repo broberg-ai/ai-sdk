@@ -4,6 +4,7 @@
 // ZodError before any provider work happens.
 import { z } from "zod";
 import type {
+  BudgetStore,
   ProviderAdapter,
   CostSink,
   TranslateResult,
@@ -478,6 +479,16 @@ export const ttsInputSchema = z.object({
 export const budgetSchema = z.object({
   perCallUsd: z.number().positive().optional(),
   rollingUsd: z.number().positive().optional(),
+  // Must be listed: zod strips unknown keys, so without it a persistent store was dropped
+  // in silence and the ceiling restarted at 0 with the process. z.custom keeps the instance.
+  store: z
+    .custom<BudgetStore>(
+      (v) =>
+        typeof (v as BudgetStore | null)?.getSpent === "function" &&
+        typeof (v as BudgetStore | null)?.addSpent === "function",
+      "budget.store must have getSpent() and addSpent()",
+    )
+    .optional(),
 });
 
 /** F022 — opt-in proactive availability gate. Off by default so existing call

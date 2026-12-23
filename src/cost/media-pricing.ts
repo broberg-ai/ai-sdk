@@ -51,7 +51,15 @@ export interface MediaPrice {
 // deprecations page) — their rows below now only price the Vertex route; DeepL publishes
 // no official API price any more (row kept, unconfirmed); fal FLUX bills per megapixel
 // rounded up, so a 1024² image may bill as 2 MP (unresolved).
-export const MEDIA_PRICING_CHECKED_AT = "2026-11-17";
+//
+// Re-read 2026-12-23 against each vendor's current page; no number moved. Google TTS and
+// BFL's FLUX 3.1 row were read in the same pass. NOT confirmable that day, kept unchanged:
+//   - deepl:translate — DeepL's page shows subscriptions, no per-character API price
+//   - mistral:voxtral-mini-2507 / -2602 / -latest — the docs page no longer shows a price
+//   - mistral:image_generation — still not on Mistral's own pages
+//   - bfl:flux-pro-1.1-ultra-finetuned — BFL's page lists the model without a finetuned price
+// Also read: OpenAI has SHUT DOWN gpt-image-1 (2026-10-23) and retires whisper-1 on 2027-02-26.
+export const MEDIA_PRICING_CHECKED_AT = "2026-12-23";
 
 /** Veo per-second USD. Re-read 2026-11-17 on cloud.google.com/vertex-ai/generative-ai/pricing
  *  (720p rates). The consumer Gemini API SHUT DOWN these models 2026-10-22 (and the
@@ -124,8 +132,8 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
   "bfl:flux-3.1-image": {
     unit: "per_image",
     usd: 0.015,
-    checkedAt: "2026-12-07",
-    source: "measured 2026-12-07 on BFL's global host (US): submit cost 1.5 credits at 1024x1024; EU host answered 503 unavailable",
+    checkedAt: MEDIA_PRICING_CHECKED_AT,
+    source: "bfl.ai/pricing — Fast 1K $0.015 list price (25% off until 31 Dec 2026), read 2026-12-23; measured 2026-12-07 on BFL's global host (US): submit cost 1.5 credits at 1024x1024; EU host answered 503 unavailable",
   },
   "bfl:flux-3-image-klein": {
     unit: "per_image",
@@ -167,10 +175,10 @@ export const MEDIA_PRICING: Record<string, MediaPrice> = {
   // F106 — Google Cloud Text-to-Speech, read from cloud.google.com/text-to-speech/pricing itself 2026-12-03 (rows quoted:
   // Chirp 3: HD sku F977-2280-6F1B US$30 per 1 million chars; Neural2 sku FEBD-04B6-769B US$16; WaveNet sku 9D01-5995-B545 US$4;
   // Standard US$4). Billed per character sent; SSML tags count. Free tiers (1M / 1M / 4M / 4M chars) are NOT netted off.
-  "google:tts-chirp3-hd": { unit: "per_1k_chars", usd: 0.03, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — Chirp 3: HD US$30 per 1M chars (read 2026-12-03)" },
-  "google:tts-neural2": { unit: "per_1k_chars", usd: 0.016, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — Neural2 US$16 per 1M chars (read 2026-12-03)" },
-  "google:tts-wavenet": { unit: "per_1k_chars", usd: 0.004, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — WaveNet US$4 per 1M chars (read 2026-12-03)" },
-  "google:tts-standard": { unit: "per_1k_chars", usd: 0.004, checkedAt: "2026-12-03", source: "cloud.google.com/text-to-speech/pricing — Standard US$4 per 1M chars (read 2026-12-03)" },
+  "google:tts-chirp3-hd": { unit: "per_1k_chars", usd: 0.03, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "cloud.google.com/text-to-speech/pricing — Chirp 3: HD US$30 per 1M chars (read 2026-12-23)" },
+  "google:tts-neural2": { unit: "per_1k_chars", usd: 0.016, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "cloud.google.com/text-to-speech/pricing — Neural2 US$16 per 1M chars (read 2026-12-23)" },
+  "google:tts-wavenet": { unit: "per_1k_chars", usd: 0.004, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "cloud.google.com/text-to-speech/pricing — WaveNet US$4 per 1M chars (read 2026-12-23)" },
+  "google:tts-standard": { unit: "per_1k_chars", usd: 0.004, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "cloud.google.com/text-to-speech/pricing — Standard US$4 per 1M chars (read 2026-12-23)" },
   "elevenlabs:tts": { unit: "per_1k_chars", usd: 0.08, checkedAt: MEDIA_PRICING_CHECKED_AT, source: "elevenlabs.io/pricing/api — v3 Text to Speech $0.08/1k chars (the adapter uses eleven_v3)" },
 
   // Translation — per 1000 characters. Free tier (":fx" key, within quota) is truly $0;

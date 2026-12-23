@@ -87,7 +87,7 @@ export type {
   RefreshResult,
 } from "./availability/index.js";
 export { computeCost, freshUsage } from "./cost/usage.js";
-export { BudgetGuard, BudgetExceededError } from "./cost/budget.js";
+export { BudgetGuard, BudgetExceededError, BudgetStoreError } from "./cost/budget.js";
 export { sqliteBudgetStore } from "./cost/budget-store.js";
 export type { SqliteBudgetStoreConfig } from "./cost/budget-store.js";
 export {
