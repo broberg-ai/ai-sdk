@@ -22,20 +22,20 @@ export interface LatestEntry {
   checkedAt: string;
 }
 
-const CHECKED = "2026-12-12";
+const CHECKED = "2026-12-26";
 
 export const LATEST: readonly LatestEntry[] = [
   // F097 — owner 2026-11-26: «både Deep og Anthropic kører igennem EU så vi skal bare bede
   // om at bruge OpenRouter eller EU modeller». Claude via OpenRouter's EU host, not
   // Anthropic direct (US): every family below answers from the EU.
   { alias: "claude-haiku-latest", provider: "openrouter", model: "anthropic/claude-haiku-5.5", checkedAt: CHECKED },
-  { alias: "claude-sonnet-latest", provider: "openrouter", model: "anthropic/claude-sonnet-5.5", checkedAt: CHECKED },
-  { alias: "claude-opus-latest", provider: "openrouter", model: "anthropic/claude-opus-5.5", checkedAt: CHECKED },
+  { alias: "claude-sonnet-latest", provider: "openrouter", model: "anthropic/claude-sonnet-5.6", checkedAt: CHECKED },
+  { alias: "claude-opus-latest", provider: "openrouter", model: "anthropic/claude-opus-5.6", checkedAt: CHECKED },
   { alias: "mistral-large-latest", provider: "mistral", model: "mistral-large-4-0", checkedAt: CHECKED },
   // F096.2 — the newest DeepSeek Flash OpenRouter serves IN THE EU. v4.1-flash-1017 was
   // absent from eu.openrouter.ai on 2026-11-26 (so 0731 then) and present on 2026-11-28
-  // (live SDK call answered region eu) — moved by model-research.
-  { alias: "deepseek-flash-latest", provider: "openrouter", model: "deepseek/deepseek-v4.1-flash-1017", checkedAt: CHECKED },
+  // (live SDK call answered region eu) — moved by model-research. v4.1-flash-1214: same check 2026-12-26.
+  { alias: "deepseek-flash-latest", provider: "openrouter", model: "deepseek/deepseek-v4.1-flash-1214", checkedAt: CHECKED },
 ];
 
 const BY_ALIAS = new Map(LATEST.map((e) => [e.alias, e]));

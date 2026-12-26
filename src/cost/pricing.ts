@@ -180,8 +180,13 @@ export const PRICING: Record<string, PricingEntry> = {
   "openrouter:anthropic/claude-haiku-5.5": { inputPer1M: 0.1, outputPer1M: 0.5, cacheReadPer1M: 0.01, version: "2026-11-14-openrouter-catalogue" },
   "openrouter:anthropic/claude-sonnet-5.5": { inputPer1M: 2, outputPer1M: 10, cacheReadPer1M: 0.1, version: "2026-11-14-openrouter-catalogue" },
   "openrouter:anthropic/claude-opus-5.5": { inputPer1M: 4, outputPer1M: 20, cacheReadPer1M: 0.2, version: "2026-11-14-openrouter-catalogue" },
+  "openrouter:anthropic/claude-sonnet-5.6": { inputPer1M: 2, outputPer1M: 10, cacheReadPer1M: 0.1, version: "2026-12-26-openrouter-catalogue" },
+  "openrouter:anthropic/claude-opus-5.6": { inputPer1M: 4, outputPer1M: 20, cacheReadPer1M: 0.2, version: "2026-12-26-openrouter-catalogue" },
   "openrouter:deepseek/deepseek-v4-flash-0731": { inputPer1M: 0.0456, outputPer1M: 0.3, cacheReadPer1M: 0.035, version: "2026-11-28-openrouter-catalogue" }, // F099.1 — input was 0.0434
   "openrouter:deepseek/deepseek-v4.1-flash-1017": { inputPer1M: 0.15, outputPer1M: 0.6, version: "2026-11-05-openrouter-live" },
+  // Global catalogue price, like every OpenRouter row. The EU host we call listed $0.10/$0.45 the same day; a call is
+  // booked at the cost OpenRouter reports, so this row is only the estimate a budget check uses.
+  "openrouter:deepseek/deepseek-v4.1-flash-1214": { inputPer1M: 0.02, outputPer1M: 0.1, cacheReadPer1M: 0.018, version: "2026-12-26-openrouter-catalogue" },
   "openrouter:deepseek/deepseek-v4-flash": { inputPer1M: 0.09, outputPer1M: 0.18, version: "2026-11-28-openrouter-catalogue" }, // F099.1 — was 0.091/0.182
   // DeepSeek DIRECT API (provider "deepseek", F030 non-PII secondary). Rates from
   // api-docs.deepseek.com 2026-06-30 ($0.14/$0.28 per 1M; both map to deepseek-v4-flash).

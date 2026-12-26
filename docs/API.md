@@ -898,17 +898,17 @@ Choosing a version is never the consumer's job (owner, 2026-11-26).
 
 ```ts
 const { text, usage } = await ai.chat({ prompt, override: { model: "claude-sonnet-latest" } });
-usage.model;   // "claude-sonnet-5-5" — the dated model that actually answered
+usage.model;   // "anthropic/claude-sonnet-5.6" — the dated model that actually answered
 import { listLatest } from "@broberg/ai-sdk";   // also from "@broberg/ai-sdk/registry" for a picker
 ```
 
-| alias | provider | pinned model (checked 2026-11-28) |
+| alias | provider | pinned model (checked 2026-12-26) |
 |---|---|---|
 | `claude-haiku-latest` | openrouter (EU) | `anthropic/claude-haiku-5.5` |
-| `claude-sonnet-latest` | openrouter (EU) | `anthropic/claude-sonnet-5.5` |
-| `claude-opus-latest` | openrouter (EU) | `anthropic/claude-opus-5.5` |
+| `claude-sonnet-latest` | openrouter (EU) | `anthropic/claude-sonnet-5.6` |
+| `claude-opus-latest` | openrouter (EU) | `anthropic/claude-opus-5.6` |
 | `mistral-large-latest` | mistral (direct, EU) | `mistral-large-4-0` |
-| `deepseek-flash-latest` | openrouter (EU) | `deepseek/deepseek-v4.1-flash-1017` (CN-origin model on an EU endpoint; moved from 0731 on 2026-11-28 when 1017 reached the EU host) |
+| `deepseek-flash-latest` | openrouter (EU) | `deepseek/deepseek-v4.1-flash-1214` (CN-origin model on an EU endpoint; moved from 1017 on 2026-12-26) |
 
 **Since 0.78 (F097) every OpenRouter call goes to `https://eu.openrouter.ai/api/v1`**
 (owner, 2026-11-26; account on Business): `usage.region` = `"eu"`. Mistral is called
