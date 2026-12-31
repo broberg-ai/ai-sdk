@@ -222,6 +222,16 @@ test("vision: region override stays inside the EU and is honoured in the URL", a
   expect(cap.url).toContain("/locations/europe-west4/");
 });
 
+test("vision: London and Zurich are not reported as EU", async () => {
+  const regionFrom = async (region: string) => {
+    const adapter = vertexAdapter({ credentials: CREDS, project: "p", region, fetch: visionFetch({}) });
+    return (await adapter.vision!({ messages: [{ role: "user", content: "hej" }], spec: visionSpec })).usage.region;
+  };
+  expect(await regionFrom("europe-west2")).toBe("unknown");
+  expect(await regionFrom("europe-west6")).toBe("unknown");
+  expect(await regionFrom("europe-west4")).toBe("eu");
+});
+
 test("vision: an EU error propagates — never a silent retry in another region", async () => {
   const seen: string[] = [];
   const fetchMock = (async (url: string) => {

@@ -56,7 +56,9 @@ test("an untracked provider is unknown, never a guess in the reassuring directio
 
 test("region NAMES classify by the endpoint, and an unrecognised one is unknown", () => {
   expect(classifyRegionName("europe-west1")).toBe("eu");
-  expect(classifyRegionName("europe-north1")).toBe("eu");
+  for (const r of ["europe-central2", "europe-north1", "europe-north2", "europe-southwest1", "europe-west3", "europe-west4", "europe-west8", "europe-west9", "europe-west10", "europe-west12"]) {
+    expect({ r, region: classifyRegionName(r) }).toEqual({ r, region: "eu" });
+  }
   expect(classifyRegionName("westeurope")).toBe("eu");
   expect(classifyRegionName("swedencentral")).toBe("eu");
   expect(classifyRegionName("us-central1")).toBe("us");
@@ -65,6 +67,9 @@ test("region NAMES classify by the endpoint, and an unrecognised one is unknown"
   // something softer than it says, which is how a residency claim goes wrong.
   expect(classifyRegionName("uksouth")).toBe("unknown");
   expect(classifyRegionName("switzerlandnorth")).toBe("unknown");
+  expect(classifyRegionName("europe-west2")).toBe("unknown"); // London
+  expect(classifyRegionName("europe-west6")).toBe("unknown"); // Zurich
+  expect(classifyRegionName("europe-west99")).toBe("unknown"); // never by prefix
   expect(classifyRegionName("mars-central1")).toBe("unknown");
   expect(classifyRegionName(undefined)).toBe("unknown");
   expect(classifyRegionName("")).toBe("unknown");

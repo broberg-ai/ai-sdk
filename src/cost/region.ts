@@ -150,6 +150,19 @@ const EU_REGION_NAMES = new Set([
   "polandcentral",
   "italynorth",
   "spaincentral",
+  // Google Cloud, read 2026-12-31 on cloud.google.com/compute/docs/regions-zones. By name, never by the
+  // `europe-` prefix: europe-west2 is London and europe-west6 is Zurich. A new region is "unknown" until added.
+  "europe-central2", // Warsaw
+  "europe-north1", // Hamina
+  "europe-north2", // Stockholm
+  "europe-southwest1", // Madrid
+  "europe-west1", // St. Ghislain, Belgium
+  "europe-west3", // Frankfurt
+  "europe-west4", // Eemshaven
+  "europe-west8", // Milan
+  "europe-west9", // Paris
+  "europe-west10", // Berlin
+  "europe-west12", // Turin
 ]);
 
 const US_REGION_NAMES = new Set([
@@ -179,8 +192,7 @@ export function classifyRegionName(name: string | undefined): Region {
   // answering "unknown" to "eu" is the kind of confident wrong answer this module
   // keeps having to remove. Identity is the honest reply.
   if (n === "eu" || n === "us" || n === "cn" || n === "unknown") return n as Region;
-  // GCP-style: europe-west1, europe-north1, us-central1, …
-  if (n.startsWith("europe-")) return "eu";
+  // GCP-style us-central1, … — every `us-` region is in the US. `europe-` is NOT all EU, so those are listed by name.
   if (n.startsWith("us-")) return "us";
   if (EU_REGION_NAMES.has(n)) return "eu";
   if (US_REGION_NAMES.has(n)) return "us";

@@ -758,6 +758,8 @@ const { audio, mimeType, usage } = await ai.tts({
 - **Residency caveat:** `usage.region:"eu"` comes from the host. Google's endpoints page says data at rest and in use stays in
   the European boundary on a regional endpoint (read 2026-12-03; that page itself is old) — we cannot measure where the audio
   is processed. The EU boundary excludes the UK and Switzerland.
+- **Google region names:** `europe-west2` (London) and `europe-west6` (Zurich) report `"unknown"`. Up to 0.88.2 they
+  reported `"eu"`. EU regions are matched by name (list read 2026-12-31), so a new Google region is `"unknown"` until added.
 
 **Streaming speech — `ai.ttsStream` (F104.1, v0.81.0).** Audio chunks while Azure is still sending, so a live
 conversation can start playing before the sentence is complete. **Azure da-DK (EU) by default** — not the
